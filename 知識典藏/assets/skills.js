@@ -10,7 +10,7 @@ const SKILLS = {
       'dd',                                                   // 兩顆鑽石、四個階段
       'loops',                                                // 不是直線：回到起點、早期雛形、回饋
       'use-judge', 'use-team', 'use-plan',                    // 拿來做什麼：判斷專案、對照階段、規劃
-      'principles', 'dd-box', 'methods',                      // 框架裡的設計原則、雙鑽石、方法庫
+      'principles', 'dd-box',                                 // 框架裡的設計原則、雙鑽石
     ],
   },
   'conventional-commits': {
