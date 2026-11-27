@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 Conventional Commits</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="conventional-commits">
+<main>
+  <template data-for="overview">
+    <h2>本篇重點</h2>
+    <p class="lead">Conventional Commits 是加在 commit 訊息上的一套輕量約定。照固定的結構寫，歷史就清楚明確，工具也讀得懂；它和 SemVer 搭配，在訊息裡說出這次是加了功能、修了 bug，還是有破壞性變更。</p>
+    <div class="callout">
+      <strong>依據與授權</strong>
+      <p>整理自 conventionalcommits.org 的 1.0.0 規格頁、About 頁，以及 1.0.0 之前的五個 beta 版規格頁，2026-11-27 讀。原文以 CC BY 3.0 授權；本頁用自己的話改寫。commit 範例不是原文的：有的取自本 repo，其他是本頁寫的示意；原文的範例只描述它在說什麼。每則摘要附上依據。</p>
+    </div>
+    <p>點圖上的項目，下方會滑出它的摘要；點空白處或按 Esc 收起。</p>
+  </template>
+
+  <section class="part" id="spec">
+    <h2>規格</h2>
+    <div class="intro"><p>先學會讀寫一則訊息。四張圖一路往下：一則訊息分成哪三部分；標頭的型別怎麼決定下一版的版號；讓版號跳到 MAJOR 的破壞性變更怎麼標；最後用七個範例把前面的規則組合起來。</p><p class="lead">一則訊息分成標頭、內文、頁尾三部分，只有標頭必填。型別說明改動的性質：fix 對應 SemVer 的 PATCH，feat 對應 MINOR；任何型別只要帶了破壞性變更，就對應 MAJOR。原文用七則範例示範這些寫法。</p></div>
+
+    <section class="chart" id="anatomy">
+      <h3>訊息的三個部分</h3>
+      <div class="intro"><p>一則 commit 訊息由上到下分成三部分：第一行是標頭，必填；下面的內文和頁尾選填，部分之間各空一行。先看一則三部分都有的訊息，再對照下面的圖：圖把每個位置畫成一個方塊，方塊裡的小字是它的規則。小字的「必須」和「可以」，照 RFC 2119 讀作 MUST 和 MAY；<code>␣</code> 代表一個空格。</p><figure class="sample">
+        <figcaption>示意：三部分都有的一則訊息（本頁寫的，不是原文）</figcaption>
+        <div class="sample-row"><span class="sample-label">標頭</span><code class="slots"><span class="slot"><span>feat</span><small>type</small></span><span class="slot"><span>(api)</span><small>scope</small></span><span class="slot"><span>!</span><small>破壞性</small></span><span class="slot"><span>:␣</span><small>冒號加空格</small></span><span class="slot slot--text"><span>return amounts in cents</span><small>description</small></span></code></div>
+        <p class="sample-gap">空一行</p>
+        <div class="sample-row"><span class="sample-label">內文</span><code class="sample-text">Amounts were floats, which lost precision on large sums.
+Clients must read amount_cents instead.</code></div>
+        <p class="sample-gap">空一行</p>
+        <div class="sample-row"><span class="sample-label">頁尾</span><div class="sample-lines"><code class="slots"><span class="slot"><span>BREAKING CHANGE</span><small>token</small></span><span class="slot"><span>:␣</span><small>分隔符號</small></span><span class="slot slot--text"><span>the amount field is removed from every response</span><small>值</small></span></code><code class="slots"><span class="slot"><span>Refs</span><small>token</small></span><span class="slot"><span>␣#</span><small>分隔符號</small></span><span class="slot slot--text"><span>42</span><small>值</small></span></code></div></div>
+      </figure></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 342" role="group" aria-label="由上到下：標頭（必填），由 type、(scope)、!、冒號加空格、description 組成；空一行；內文（選填）；空一行；頁尾（選填），由 token、分隔符號、值組成">
+          <g class="phase" data-note="a-header"><rect class="phase-frame" x="6" y="8" width="588" height="100" rx="10"/><text class="phase-label" x="20" y="26">標頭（必填）</text></g>
+          <g class="node" data-note="a-type"><rect x="16" y="42" width="90" height="54" rx="8"/><text class="nt mono" x="61" y="59">type</text><text class="ns" x="61" y="81">必須</text></g>
+          <g class="node" data-note="a-scope"><rect x="112" y="42" width="110" height="54" rx="8"/><text class="nt mono" x="167" y="59">(scope)</text><text class="ns" x="167" y="81">可以</text></g>
+          <g class="node" data-note="b-bang"><rect x="228" y="42" width="44" height="54" rx="8"/><text class="nt mono" x="250" y="59">!</text><text class="ns" x="250" y="81">可以</text></g>
+          <g class="node" data-note="a-sep"><rect x="278" y="42" width="56" height="54" rx="8"/><text class="nt mono" x="306" y="59">:␣</text><text class="ns" x="306" y="81">必須</text></g>
+          <g class="node" data-note="a-desc"><rect x="340" y="42" width="244" height="54" rx="8"/><text class="nt mono" x="462" y="59">description</text><text class="ns" x="462" y="81">必須</text></g>
+          <path class="arr" d="M300 110V142M296 135L300 143L304 135"/>
+          <text class="edge-label start" x="312" y="127">空一行</text>
+          <g class="node" data-note="a-body"><rect x="6" y="144" width="588" height="54" rx="8"/><text class="nt" x="300" y="161">內文（選填）</text><text class="ns" x="300" y="183">自由格式，可分多段</text></g>
+          <path class="arr" d="M300 200V232M296 225L300 233L304 225"/>
+          <text class="edge-label start" x="312" y="217">空一行</text>
+          <g class="phase" data-note="a-footer"><rect class="phase-frame" x="6" y="234" width="588" height="100" rx="10"/><text class="phase-label" x="20" y="252">頁尾（選填，可多則）</text></g>
+          <g class="node" data-note="a-token"><rect x="16" y="268" width="180" height="54" rx="8"/><text class="nt mono" x="106" y="285">token</text><text class="ns" x="106" y="307">空白換成 -</text></g>
+          <g class="node" data-note="a-fsep"><rect x="202" y="268" width="110" height="54" rx="8"/><text class="nt mono" x="257" y="285">:␣ 或 ␣#</text><text class="ns" x="257" y="307">分隔符號</text></g>
+          <g class="node" data-note="a-value"><rect x="318" y="268" width="266" height="54" rx="8"/><text class="nt mono" x="451" y="285">value</text><text class="ns" x="451" y="307">可跨行，到下一個 token 為止</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">標頭必填，內文和頁尾選填，三部分之間各空一行。</p>
+        <p>本 repo 的一則 commit，三部分都有，頁尾的 token 是 <code>Co-Authored-By</code>：</p><pre><code>feat(site): colour diamond halves and mark timeline dates
+
+The Double Diamond is drawn as polygons split into diverging and
+converging halves, which the shell styled only as rectangles, and
+its history is a timeline with dates beside the axis.
+
+Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 1–10、15 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#are-the-types-in-the-commit-title-uppercase-or-lowercase" target="_blank" rel="noopener">FAQ：大小寫</a>）。</p>
+      </div>
+      <template data-for="a-header">
+        <h2>標頭</h2>
+        <p class="lead">必填的第一行：以型別開頭，可以加 scope 和 <code>!</code>，再接冒號、空格和 description。</p>
+        <p>例如本 repo 的 <code>docs(notes): add the Double Diamond page</code>。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 1、4、5 條</a>）。</p>
+      </template>
+      <template data-for="a-type">
+        <h2>type 型別</h2>
+        <p class="lead">必須以型別開頭。型別是一個名詞，例如 feat、fix。</p>
+        <p>型別大寫或小寫都可以，但要一致。實作工具不能把任何部分當成區分大小寫，只有 <code>BREAKING CHANGE</code> 必須大寫。</p>
+        <p>各型別代表什麼、和版號的關係，見「型別與版本」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 1、15 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#are-the-types-in-the-commit-title-uppercase-or-lowercase" target="_blank" rel="noopener">FAQ：大小寫</a>）。</p>
+      </template>
+      <template data-for="a-scope">
+        <h2>scope 範圍</h2>
+        <p class="lead">可以加在型別後面：一個描述程式碼哪一區的名詞，用括號包住，例如 <code>fix(parser):</code>。</p>
+        <p>本 repo 用的 scope 有 <code>site</code>、<code>notes</code>。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 4 條</a>）。</p>
+      </template>
+      <template data-for="b-bang">
+        <h2>標頭的 !</h2>
+        <p class="lead">可以加在冒號前，表示這是破壞性變更。</p>
+        <ul><li>必須緊接在冒號前，例如 <code>feat(site)!:</code>。</li><li>用了 <code>!</code>，頁尾可以不寫 <code>BREAKING CHANGE:</code>，這時 description 要說明破壞了什麼。</li><li>另一種標法見「頁尾的 BREAKING CHANGE」。</li></ul>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 1、13 條</a>）。</p>
+      </template>
+      <template data-for="a-sep">
+        <h2>冒號加空格</h2>
+        <p class="lead">型別、scope 和 <code>!</code> 之後，必須接一個冒號和一個空格。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 1 條</a>）。</p>
+      </template>
+      <template data-for="a-desc">
+        <h2>description 描述</h2>
+        <p class="lead">緊接在冒號和空格之後，簡短總結這次的改動。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 5 條</a>）。</p>
+      </template>
+      <template data-for="a-body">
+        <h2>內文</h2>
+        <p class="lead">可以加：在 description 之後空一行開始，補充這次改動的背景。</p>
+        <p>格式自由，可以有任意多段，段落之間用換行分開。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 6、7 條</a>）。</p>
+      </template>
+      <template data-for="a-footer">
+        <h2>頁尾</h2>
+        <p class="lead">可以有一則或多則，在內文之後空一行。每則由 token、分隔符號和值組成。</p>
+        <p>格式仿照 git trailer。本 repo 每則 commit 都有一則頁尾：<code>Co-Authored-By: …</code>。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 8 條</a>）。</p>
+      </template>
+      <template data-for="a-token">
+        <h2>token</h2>
+        <p class="lead">一個字：裡面的空白要換成 <code>-</code>，例如 <code>Acked-by</code>。</p>
+        <p>這樣才分得出頁尾和多段的內文。<code>BREAKING CHANGE</code> 例外，可以直接當 token，見「頁尾的 BREAKING CHANGE」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 9 條</a>）。</p>
+      </template>
+      <template data-for="a-fsep">
+        <h2>分隔符號</h2>
+        <p class="lead">token 之後接 <code>: </code>（冒號加空格）或 <code> #</code>（空格加井號），再接值。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 8 條</a>）。</p>
+      </template>
+      <template data-for="a-value">
+        <h2>值</h2>
+        <p class="lead">一段字串，可以有空白和換行；讀到下一組合法的 token 加分隔符號，這一則就結束。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 10 條</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="types">
+      <h3>型別與版本</h3>
+      <div class="intro"><p>標頭裡影響最大的是 type：發布工具靠它決定下一版的版號。圖由上往下是判斷順序：先問有沒有破壞性變更，有就是 MAJOR，不論型別；沒有才看型別，feat 是 MINOR，fix 是 PATCH，其他型別不動版號。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 286" role="group" aria-label="先問有沒有破壞性變更：有，不論型別都對應 MAJOR。沒有，就看型別：feat 對應 MINOR，fix 對應 PATCH，其他型別不影響版本">
+          <g class="node" data-note="q-breaking"><polygon points="80,56 200,10 320,56 200,102"/><text class="nt" x="200" y="56">有破壞性變更？</text></g>
+          <path class="arr" d="M320 56H428M421 52L429 56L421 60"/>
+          <text class="edge-label" x="375" y="42">有，不論型別</text>
+          <g class="node" data-note="q-breaking"><rect x="430" y="32" width="160" height="48" rx="8"/><text class="nt mono" x="510" y="56">MAJOR</text></g>
+          <path class="arr" d="M200 102V126M100 126H500"/>
+          <text class="edge-label start" x="210" y="114">沒有</text>
+          <path class="arr" d="M100 126V148M96 141L100 149L104 141"/>
+          <path class="arr" d="M300 126V148M296 141L300 149L304 141"/>
+          <path class="arr" d="M500 126V148M496 141L500 149L504 141"/>
+          <g class="node" data-note="t-feat"><rect x="10" y="150" width="180" height="50" rx="8"/><text class="nt mono" x="100" y="165">feat</text><text class="ns" x="100" y="187">新功能</text></g>
+          <g class="node" data-note="t-fix"><rect x="210" y="150" width="180" height="50" rx="8"/><text class="nt mono" x="300" y="165">fix</text><text class="ns" x="300" y="187">修 bug</text></g>
+          <g class="node" data-note="t-other"><rect x="410" y="150" width="180" height="50" rx="8"/><text class="nt" x="500" y="165">其他型別</text><text class="ns" x="500" y="187">例如 docs</text></g>
+          <path class="arr" d="M100 200V230M96 223L100 231L104 223"/>
+          <path class="arr" d="M300 200V230M296 223L300 231L304 223"/>
+          <path class="arr" d="M500 200V230M496 223L500 231L504 223"/>
+          <g class="node" data-note="t-feat"><rect x="10" y="232" width="180" height="44" rx="8"/><text class="nt mono" x="100" y="254">MINOR</text></g>
+          <g class="node" data-note="t-fix"><rect x="210" y="232" width="180" height="44" rx="8"/><text class="nt mono" x="300" y="254">PATCH</text></g>
+          <g class="node" data-note="t-other"><rect x="410" y="232" width="180" height="44" rx="8"/><text class="nt" x="500" y="254">不影響版本</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">fix 和 feat 是規格定義的兩個型別，分別對應 SemVer 的 PATCH 和 MINOR。其他型別可以用，但不影響版本；任何型別帶了破壞性變更，都對應 MAJOR。</p>
+        <p>圖上先問破壞性變更、再看型別，是本頁的畫法，因為原文說破壞性變更不論型別都對應 MAJOR。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 2、3、14 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-does-this-relate-to-semver" target="_blank" rel="noopener">FAQ：和 SemVer 的關係</a>）。</p>
+      </div>
+      <template data-for="q-breaking">
+        <h2>有破壞性變更：MAJOR</h2>
+        <p class="lead">不論型別，帶了破壞性變更的 commit 都對應 SemVer 的 MAJOR。</p>
+        <p>怎麼標，見「破壞性變更」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-does-this-relate-to-semver" target="_blank" rel="noopener">FAQ：和 SemVer 的關係</a>）。</p>
+      </template>
+      <template data-for="t-feat">
+        <h2>feat：MINOR</h2>
+        <p class="lead">替應用程式或函式庫加了新功能，必須用 feat；對應 SemVer 的 MINOR。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 2 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-does-this-relate-to-semver" target="_blank" rel="noopener">FAQ：和 SemVer 的關係</a>）。</p>
+      </template>
+      <template data-for="t-fix">
+        <h2>fix：PATCH</h2>
+        <p class="lead">修了應用程式的 bug，必須用 fix；對應 SemVer 的 PATCH。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 3 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-does-this-relate-to-semver" target="_blank" rel="noopener">FAQ：和 SemVer 的關係</a>）。</p>
+      </template>
+      <template data-for="t-other">
+        <h2>其他型別：不影響版本</h2>
+        <p class="lead">fix、feat 以外的型別可以用，例如 <code>docs:</code>。規格不強制有哪些型別，它們也不影響版本，除非帶了破壞性變更。</p>
+        <ul><li>@commitlint/config-conventional（以 Angular 慣例為基礎）建議 build、chore、ci、docs、style、refactor、perf、test 等。</li><li>原文只列出這些名字，沒有說明各自用在哪裡。</li><li>團隊可以自訂型別，日後再改，見「會不會被型別限制」。</li></ul>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 14 條</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#might-conventional-commits-lead-developers-to-limit-the-type-of-commits-they-make-because-theyll-be-thinking-in-the-types-provided" target="_blank" rel="noopener">FAQ：會不會被型別限制</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="breaking">
+      <h3>破壞性變更</h3>
+      <div class="intro"><p>上一張的第一個判斷是「有沒有破壞性變更」，這張講怎麼在訊息裡標出來。兩種標法：標頭冒號前加 !，或在頁尾寫 BREAKING CHANGE:；可以只用一種，也可以並用，任何型別都能帶。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 220" role="group" aria-label="任何型別的 commit 都能帶破壞性變更，有兩種標法：標頭的冒號前加驚嘆號，或頁尾寫 BREAKING CHANGE。兩種可以並用，都對應 MAJOR">
+          <g class="node" data-note="b-any"><rect x="6" y="80" width="130" height="60" rx="8"/><text class="nt" x="71" y="100">任何型別</text><text class="ns" x="71" y="122">都能帶</text></g>
+          <path class="arr" d="M136 110H160M160 49V171M160 49H184M177 45L185 49L177 53M160 171H184M177 167L185 171L177 175"/>
+          <g class="node" data-note="b-bang"><rect x="186" y="14" width="250" height="70" rx="8"/><text class="nt mono" x="311" y="39">type(scope)!: …</text><text class="ns" x="311" y="61">標頭：冒號前加 !</text></g>
+          <g class="node" data-note="b-both"><rect x="246" y="92" width="130" height="36" rx="8"/><text class="nt" x="311" y="110">兩種可並用</text></g>
+          <g class="node" data-note="b-footer"><rect x="186" y="136" width="250" height="70" rx="8"/><text class="nt mono" x="311" y="161">BREAKING CHANGE: …</text><text class="ns" x="311" y="183">頁尾：大寫的 token</text></g>
+          <path class="arr" d="M436 49H460V171H436M460 110H484M477 106L485 110L477 114"/>
+          <g class="node" data-note="q-breaking"><rect x="486" y="80" width="108" height="60" rx="8"/><text class="nt mono" x="540" y="110">MAJOR</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">破壞性變更有兩種標法：標頭的冒號前加 <code>!</code>，或在頁尾寫 <code>BREAKING CHANGE:</code>。兩種可以並用，任何型別都能帶。</p>
+        <p>示意（不是本 repo 的 commit），兩種並用：</p><pre><code>feat(site)!: rename the note ids
+
+BREAKING CHANGE: links to the old note ids no longer open a note.</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 11、12、13、16 條</a>）。</p>
+      </div>
+      <template data-for="b-any">
+        <h2>任何型別都能帶</h2>
+        <p class="lead">破壞性變更可以出現在任何型別的 commit 裡，而且一定要標出來。</p>
+        <p>要標在標頭，或寫成頁尾的一則。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 11 條</a>）。</p>
+      </template>
+      <template data-for="b-footer">
+        <h2>頁尾的 BREAKING CHANGE</h2>
+        <p class="lead">在頁尾寫大寫的 <code>BREAKING CHANGE</code>，接冒號、空格和說明。</p>
+        <ul><li>當作 token 時，<code>BREAKING-CHANGE</code> 和它同義。</li><li>它是唯一必須大寫的部分；其他部分，工具都不能區分大小寫。</li></ul>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 12、15、16 條</a>）。</p>
+      </template>
+      <template data-for="b-both">
+        <h2>兩種可並用</h2>
+        <p class="lead">標頭的 <code>!</code> 和頁尾的 <code>BREAKING CHANGE</code> 可以並用。</p>
+        <p>只用 <code>!</code> 時，description 要說明破壞了什麼。原文有四則範例示範這些標法，見「七個範例」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#examples" target="_blank" rel="noopener">Examples</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 13 條</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="examples">
+      <h3>七個範例</h3>
+      <div class="intro"><p>規則看完，看它們組合起來的樣子。七個範例分兩組：①～④ 是破壞性變更的四種標法，對應上一張；⑤～⑦ 是 scope、內文、頁尾有或沒有的寫法，對應第一張。點範例看完整的訊息。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 282" role="group" aria-label="兩組範例。標破壞性變更：只寫頁尾、只加驚嘆號、scope 後加驚嘆號、驚嘆號和頁尾並用。其他寫法：沒有內文、有 scope、多段內文和多則頁尾">
+          <g class="phase" data-note="ex-break"><rect class="phase-frame" x="6" y="8" width="290" height="266" rx="10"/><text class="phase-label" x="20" y="26">標破壞性變更</text></g>
+          <g class="phase" data-note="ex-other"><rect class="phase-frame" x="304" y="8" width="290" height="208" rx="10"/><text class="phase-label" x="318" y="26">其他寫法</text></g>
+          <g class="node" data-note="ex-1"><rect x="16" y="40" width="270" height="50" rx="8"/><text class="nt" x="151" y="55">① 只寫頁尾</text><text class="ns" x="151" y="77">feat: … ＋ BREAKING CHANGE:</text></g>
+          <g class="node" data-note="ex-2"><rect x="16" y="98" width="270" height="50" rx="8"/><text class="nt" x="151" y="113">② 只加 !</text><text class="ns" x="151" y="135">feat!: …</text></g>
+          <g class="node" data-note="ex-3"><rect x="16" y="156" width="270" height="50" rx="8"/><text class="nt" x="151" y="171">③ scope 後加 !</text><text class="ns" x="151" y="193">feat(api)!: …</text></g>
+          <g class="node" data-note="ex-4"><rect x="16" y="214" width="270" height="50" rx="8"/><text class="nt" x="151" y="229">④ ! 和頁尾並用</text><text class="ns" x="151" y="251">feat!: … ＋ BREAKING CHANGE:</text></g>
+          <g class="node" data-note="ex-5"><rect x="314" y="40" width="270" height="50" rx="8"/><text class="nt" x="449" y="55">⑤ 沒有內文</text><text class="ns" x="449" y="77">docs: …</text></g>
+          <g class="node" data-note="ex-6"><rect x="314" y="98" width="270" height="50" rx="8"/><text class="nt" x="449" y="113">⑥ 有 scope</text><text class="ns" x="449" y="135">feat(lang): …</text></g>
+          <g class="node" data-note="ex-7"><rect x="314" y="156" width="270" height="50" rx="8"/><text class="nt" x="449" y="171">⑦ 多段內文、多則頁尾</text><text class="ns" x="449" y="193">fix: … ＋ 兩段內文 ＋ 兩則頁尾</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">原文用七則 commit 示範規格：四則示範破壞性變更的標法，三則示範 scope、內文和頁尾的有無。</p>
+        <p>每則摘要先說原文的例子在說什麼，再附本頁寫的示意。示意除了 ⑥ 取自本 repo，都不是本 repo 的 commit。分成兩組是本頁的整理。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#examples" target="_blank" rel="noopener">Examples</a>）。</p>
+      </div>
+      <template data-for="ex-break">
+        <h2>標破壞性變更</h2>
+        <p class="lead">四則示範破壞性變更的標法：只寫頁尾、只加 <code>!</code>、scope 後加 <code>!</code>、兩種並用。</p>
+        <p>規則見「破壞性變更」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#examples" target="_blank" rel="noopener">Examples</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 11、12、13 條</a>）。</p>
+      </template>
+      <template data-for="ex-other">
+        <h2>其他寫法</h2>
+        <p class="lead">三則示範 scope、內文和頁尾的有無：只有標頭、有 scope、多段內文加多則頁尾。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#examples" target="_blank" rel="noopener">Examples</a>）。</p>
+      </template>
+      <template data-for="ex-1">
+        <h2>① 只寫頁尾</h2>
+        <p class="lead">description 加上頁尾的 <code>BREAKING CHANGE</code>。</p>
+        <p>原文的例子：feat：讓設定物件可以繼承其他設定；頁尾說明設定檔的 <code>extends</code> 鍵現在用來繼承其他設定檔。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>feat: let a note link to a note on another page
+
+BREAKING CHANGE: note links now start with the page id.</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-description-and-breaking-change-footer" target="_blank" rel="noopener">Examples：頁尾</a>）。</p>
+      </template>
+      <template data-for="ex-2">
+        <h2>② 只加 !</h2>
+        <p class="lead">只用標頭的 <code>!</code> 標出破壞性變更，沒有頁尾。</p>
+        <p>原文的例子：<code>feat!:</code>：商品出貨時寄信給客戶。沒有頁尾，所以 description 本身要說明破壞了什麼。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>feat!: drop the print stylesheet</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with--to-draw-attention-to-breaking-change" target="_blank" rel="noopener">Examples：!</a>）。</p>
+      </template>
+      <template data-for="ex-3">
+        <h2>③ scope 後加 !</h2>
+        <p class="lead">有 scope 時，<code>!</code> 加在 scope 的括號之後、冒號之前。</p>
+        <p>原文的例子：和 ② 同一句，加了 scope <code>api</code>。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>feat(site)!: drop the print stylesheet</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-scope-and--to-draw-attention-to-breaking-change" target="_blank" rel="noopener">Examples：scope 和 !</a>）。</p>
+      </template>
+      <template data-for="ex-4">
+        <h2>④ ! 和頁尾並用</h2>
+        <p class="lead">標頭的 <code>!</code> 和頁尾的 <code>BREAKING CHANGE</code> 一起用。</p>
+        <p>原文的例子：<code>feat!:</code>：不再支援 Node 6；頁尾說明改用了 Node 6 沒有的 JavaScript 功能。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>feat!: require a template for every note
+
+BREAKING CHANGE: a node without a matching template no longer renders.</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-both--and-breaking-change-footer" target="_blank" rel="noopener">Examples：! 和頁尾</a>）。</p>
+      </template>
+      <template data-for="ex-5">
+        <h2>⑤ 沒有內文</h2>
+        <p class="lead">只有一行標頭，沒有內文，也沒有頁尾。</p>
+        <p>原文的例子：<code>docs:</code>：修正 CHANGELOG 的拼字。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>docs: fix a typo in the README</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-no-body" target="_blank" rel="noopener">Examples：沒有內文</a>）。</p>
+      </template>
+      <template data-for="ex-6">
+        <h2>⑥ 有 scope</h2>
+        <p class="lead">型別後面加 scope。</p>
+        <p>原文的例子：<code>feat(lang):</code>：加入波蘭語。</p><p>本 repo 的 commit 就是這種寫法：</p><pre><code>docs(notes): add the Trunk-Based Development page</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-scope" target="_blank" rel="noopener">Examples：scope</a>）。</p>
+      </template>
+      <template data-for="ex-7">
+        <h2>⑦ 多段內文、多則頁尾</h2>
+        <p class="lead">內文分兩段，頁尾有兩則。</p>
+        <p>原文的例子：<code>fix:</code>：避免請求互相競爭。內文第一段說明加了請求 id、只接受最新請求的回應；第二段說移除了原本用來緩解的 timeout。頁尾有 <code>Reviewed-by</code> 和 <code>Refs</code> 兩則。</p><p>本頁的示意（不是本 repo 的 commit）：</p><pre><code>fix(site): keep the open note after a resize
+
+Resizing the window re-ran the layout and closed the open note.
+Remember the selected note and reopen it after the layout.
+
+Remove the delay that used to hide the problem; it is no longer needed.
+
+Reviewed-by: Z
+Refs: #12</code></pre>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#commit-message-with-multi-paragraph-body-and-multiple-footers" target="_blank" rel="noopener">Examples：多段內文和多則頁尾</a>）。</p>
+      </template>
+    </section>
+  </section>
+
+  <section class="part" id="adopt">
+    <h2>採用</h2>
+    <div class="intro"><p>規格講怎麼寫；這一部分講照著寫能得到什麼，以及實際採用時會碰到什麼。順序是：結構化的歷史拿來做什麼、讀這些訊息的工具、有哪些專案在用、常見問題。</p><p class="lead">結構化的歷史讓工具能自動產出 CHANGELOG、決定版號、觸發發布，也讓人看懂改了什麼。About 頁列了 40 個工具和 23 個採用的專案；FAQ 回答怎麼寫、寫錯或撤回時怎麼辦、團隊怎麼開始用。</p></div>
+
+    <section class="chart" id="why">
+      <h3>拿來做什麼</h3>
+      <div class="intro"><p>規格要求固定的結構，換來的是一份兩種讀者都看得懂的歷史。這張分兩邊：給工具的（產出 CHANGELOG、決定版號、觸發建置與發布），和給人的（知道改了什麼、更容易參與）。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 348" role="group" aria-label="結構化的 commit 歷史，給工具：自動產出 CHANGELOG、依型別決定版號、觸發建置與發布；給人：讓別人知道改了什麼、讓別人更容易參與">
+          <g class="node" data-note="w-history"><rect x="6" y="142" width="150" height="64" rx="8"/><text class="nt" x="81" y="164">結構化的歷史</text><text class="ns" x="81" y="186">commit 照規範寫</text></g>
+          <path class="arr" d="M156 174H176M176 101V273M176 101H194M187 97L195 101L187 105M176 273H194M187 269L195 273L187 277"/>
+          <g class="phase" data-note="w-tools"><rect class="phase-frame" x="196" y="8" width="398" height="186" rx="10"/><text class="phase-label" x="210" y="26">給工具</text></g>
+          <g class="node" data-note="w-changelog"><rect x="216" y="40" width="358" height="42" rx="8"/><text class="nt" x="395" y="61">自動產出 CHANGELOG</text></g>
+          <g class="node" data-note="w-bump"><rect x="216" y="90" width="358" height="42" rx="8"/><text class="nt" x="395" y="111">依型別決定版號</text></g>
+          <g class="node" data-note="w-build"><rect x="216" y="140" width="358" height="42" rx="8"/><text class="nt" x="395" y="161">觸發建置與發布</text></g>
+          <g class="phase" data-note="w-people"><rect class="phase-frame" x="196" y="206" width="398" height="134" rx="10"/><text class="phase-label" x="210" y="224">給人</text></g>
+          <g class="node" data-note="w-communicate"><rect x="216" y="238" width="358" height="42" rx="8"/><text class="nt" x="395" y="259">讓別人知道改了什麼</text></g>
+          <g class="node" data-note="w-contribute"><rect x="216" y="288" width="358" height="42" rx="8"/><text class="nt" x="395" y="309">讓別人更容易參與</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">結構化的 commit 歷史，一邊給工具讀，一邊給人讀。</p>
+        <p>分成兩組是本頁的整理，原文是五點並列。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </div>
+      <template data-for="w-history">
+        <h2>結構化的歷史</h2>
+        <p class="lead">照規範寫 commit，就得到一份明確的歷史。</p>
+        <p>原文說這套規則簡單，目的就是讓上層的自動化工具好寫。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>）。</p>
+      </template>
+      <template data-for="w-tools">
+        <h2>給工具</h2>
+        <p class="lead">訊息有固定的結構，工具就能讀出這次改了什麼。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#summary" target="_blank" rel="noopener">Summary</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-changelog">
+        <h2>自動產出 CHANGELOG</h2>
+        <p class="lead">依 commit 自動產出 CHANGELOG。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-bump">
+        <h2>依型別決定版號</h2>
+        <p class="lead">依這次合進來的 commit 型別，自動決定 SemVer 的版號要升哪一位。</p>
+        <p>對應方式見「型別與版本」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-build">
+        <h2>觸發建置與發布</h2>
+        <p class="lead">用 commit 觸發建置和發布的流程。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-people">
+        <h2>給人</h2>
+        <p class="lead">同一份結構，人也讀得懂。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-communicate">
+        <h2>讓別人知道改了什麼</h2>
+        <p class="lead">讓隊友、大眾和其他利害關係人知道改動的性質。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="w-contribute">
+        <h2>讓別人更容易參與</h2>
+        <p class="lead">歷史有結構，別人更容易探索，也更容易參與專案。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#why-use-conventional-commits" target="_blank" rel="noopener">Why Use Conventional Commits</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="tools">
+      <h3>工具</h3>
+      <div class="intro"><p>上一張說工具讀得懂這種歷史；這張是 About 頁列的 40 個工具，依它們在流程裡的位置排：寫訊息和檢查訊息的工具作用在 commit 上，解析、決定版號與發布、產出 CHANGELOG 的工具讀這些 commit。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 220" role="group" aria-label="寫訊息的 8 個工具和檢查訊息的 8 個工具，作用在照規範的 commit 上；解析的 4 個、決定版號和發布的 14 個、產出 CHANGELOG 的 7 個工具，讀這些 commit">
+          <g class="node" data-note="tl-write"><rect x="6" y="34" width="160" height="56" rx="8"/><text class="nt" x="86" y="52">寫訊息</text><text class="ns" x="86" y="74">8 個</text></g>
+          <g class="node" data-note="tl-lint"><rect x="6" y="126" width="160" height="56" rx="8"/><text class="nt" x="86" y="144">檢查訊息</text><text class="ns" x="86" y="166">8 個</text></g>
+          <path class="arr" d="M166 62H193V108H218M211 104L219 108L211 112M166 154H193V108"/>
+          <g class="node" data-note="tl-commit"><rect x="220" y="80" width="150" height="56" rx="8"/><text class="nt" x="295" y="108">照規範的 commit</text></g>
+          <path class="arr" d="M370 108H397M397 38V178M397 38H422M415 34L423 38L415 42M397 108H422M415 104L423 108L415 112M397 178H422M415 174L423 178L415 182"/>
+          <g class="node" data-note="tl-parse"><rect x="424" y="10" width="170" height="56" rx="8"/><text class="nt" x="509" y="28">解析</text><text class="ns" x="509" y="50">4 個</text></g>
+          <g class="node" data-note="tl-version"><rect x="424" y="80" width="170" height="56" rx="8"/><text class="nt" x="509" y="98">決定版號、發布</text><text class="ns" x="509" y="120">14 個</text></g>
+          <g class="node" data-note="tl-log"><rect x="424" y="150" width="170" height="56" rx="8"/><text class="nt" x="509" y="168">產出 CHANGELOG</text><text class="ns" x="509" y="190">7 個</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">About 頁列了 40 個支援這份規格的工具：有的幫人寫訊息、有的檢查訊息、有的解析訊息，最多的是依 commit 決定版號和發布、產出 CHANGELOG。</p>
+        <p>分類是本頁的整理，原文是一份清單。EasyBuild 是一組工具，拆成兩個分別歸類，所以五類合計 41 個。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </div>
+      <template data-for="tl-commit">
+        <h2>照規範的 commit</h2>
+        <p class="lead">前面的工具幫人寫出、檢查這樣的 commit；後面的工具讀它，解析、決定版號、產出 CHANGELOG。</p>
+        <p>前後兩段的畫法是本頁的整理。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="tl-write">
+        <h2>寫訊息：8 個</h2>
+        <p class="lead">幫人寫出符合規格的訊息：互動式的 CLI，或編輯器的外掛。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>commitizen/cz-cli</td><td>Node.js 工具，產生符合規格的訊息</td></tr><tr><td>commitizen-tools/commitizen</td><td>Python 工具：訂 commit 規則，也自動升版號、產出 changelog</td></tr><tr><td>php-commitizen</td><td>PHP 工具；可當 composer 依賴，也可全域裝給非 PHP 專案用</td></tr><tr><td>cz-git</td><td>可自訂的 CLI，產生訊息</td></tr><tr><td>Turbogit</td><td>CLI，幫人照規範的流程做</td></tr><tr><td>Conventional Commit</td><td>JetBrains 外掛：在所有 JetBrains IDE 的 commit 對話框裡補全、套範本、檢查</td></tr><tr><td>Git Commit Template</td><td>讓 JetBrains 的編輯器（IntelliJ IDEA、PyCharm、PhpStorm 等）支援規格</td></tr><tr><td>VSCode Conventional Commits</td><td>讓 VS Code 支援規格</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="tl-lint">
+        <h2>檢查訊息：8 個</h2>
+        <p class="lead">檢查 commit 訊息是否符合規格：linter、hook，或放在 CI 裡跑。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>commitlint</td><td>linter，檢查訊息是否符合格式</td></tr><tr><td>gitlint</td><td>Python 寫的訊息 linter，可設定成強制這份規格</td></tr><tr><td>conform</td><td>對 git repo 強制政策，包括這份規格</td></tr><tr><td>commitsar</td><td>Go 工具，檢查分支上的 commit 是否合規；附 Docker image 給 CI 用</td></tr><tr><td>Conventional Commits Linter</td><td>不限工具和語言的 git commit linter</td></tr><tr><td>sh-conventional-commits</td><td>在本機驗證訊息的 hook，另附一支用 commit 算語意化版號的 shell script</td></tr><tr><td>EasyBuild.CommitLinter</td><td>.NET CLI，檢查訊息</td></tr><tr><td>ramsey/conventional-commits</td><td>PHP 函式庫，建立和驗證訊息</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="tl-parse">
+        <h2>解析：4 個</h2>
+        <p class="lead">把訊息解析成資料，給其他工具用。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>go-conventionalcommits</td><td>Go 的解析器</td></tr><tr><td>go-conventional-commit</td><td>Go 函式庫，解析訊息</td></tr><tr><td>detect-next-version</td><td>解析訊息、判斷下一版，取得更多中繼資料</td></tr><tr><td>git-commits-since</td><td>取出某段時間以來、或預設從最新的 SemVer tag 以來的所有 commit，支援外掛</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="tl-version">
+        <h2>決定版號、發布：14 個</h2>
+        <p class="lead">依 commit 的型別算出下一個版號，有的一路做到發布。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>semantic-release</td><td>自動化整個套件發布流程：決定下一版號、產出 release notes、發布套件</td></tr><tr><td>python-semantic-release</td><td>semantic-release 的 Python 版，給 Python 專案自動語意化版號</td></tr><tr><td>standard-version</td><td>自動升版號、管理 CHANGELOG，搭配 GitHub 的 squash 按鈕和建議的流程</td></tr><tr><td>fastlane-plugin</td><td>照規格管理版本、自動產出 changelog</td></tr><tr><td>recommended-bump</td><td>依訊息算出建議的版號升級</td></tr><tr><td>git-mkver</td><td>依訊息自動替 git repo 套用語意化版號</td></tr><tr><td>git-semver</td><td>CLI，依最新的訊息算出下一個語意化版號，把 changelog 印到 stdout</td></tr><tr><td>Conventional Commits Next Version</td><td>不限工具和語言，依上一版以來的訊息算下一版號；支援 monorepo</td></tr><tr><td>Versio</td><td>支援 monorepo，依訊息和專案間的依賴更新版號，也能產生 tag 和 changelog</td></tr><tr><td>Uplift</td><td>用訊息做語意化版號，為 CI 設計</td></tr><tr><td>Pyhist</td><td>Python 工具，從 git 歷史自動更新套件版號並產出 changelog</td></tr><tr><td>sv4git</td><td>CLI：驗證訊息、升版號、建立 tag、產出 changelog</td></tr><tr><td>Cocogitto</td><td>一組給這份規格和 SemVer 用的 CLI</td></tr><tr><td>Monopub</td><td>給 monorepo 的發布工具：版號和 changelog</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="tl-log">
+        <h2>產出 CHANGELOG：7 個</h2>
+        <p class="lead">從 git 歷史產出 CHANGELOG。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>go-conventional-commits</td><td>把訊息解析成 changelog</td></tr><tr><td>chglog</td><td>從 git 歷史解析訊息，轉成可套範本的 changelog</td></tr><tr><td>php-conventional-changelog</td><td>從 commit 歷史和中繼資料產出 changelog，並用 SemVer 自動化版號；用法同 php-commitizen</td></tr><tr><td>change</td><td>產生和更新 changelog</td></tr><tr><td>git-cliff</td><td>Rust 寫的 changelog 產生器，可高度自訂</td></tr><tr><td>Git Changelog Lib</td><td>Java 函式庫，用 Handlebars helper 產出 changelog；用在 Gradle、Maven、Jenkins 的外掛，也有命令列、Docker 和 GitHub Action 版</td></tr><tr><td>EasyBuild.ChangelogGen</td><td>.NET CLI，依 git 歷史產出 changelog</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#tooling-for-conventional-commits" target="_blank" rel="noopener">Tooling for Conventional Commits</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="users">
+      <h3>誰在用</h3>
+      <div class="intro"><p>誰在用：About 頁列了 23 個採用的專案，依類型分成開發工具與函式庫、應用與網站、範本三組。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 214" role="group" aria-label="23 個採用的專案，分成開發工具與函式庫 16 個、應用與網站 5 個、範本 2 個">
+          <g class="node" data-note="us-all"><rect x="6" y="76" width="200" height="60" rx="8"/><text class="nt" x="106" y="96">採用的專案</text><text class="ns" x="106" y="118">23 個</text></g>
+          <path class="arr" d="M206 106H264M264 38V174M264 38H312M305 34L313 38L305 42M264 106H312M305 102L313 106L305 110M264 174H312M305 170L313 174L305 178"/>
+          <g class="node" data-note="us-dev"><rect x="314" y="10" width="280" height="56" rx="8"/><text class="nt" x="454" y="28">開發工具與函式庫</text><text class="ns" x="454" y="50">16 個</text></g>
+          <g class="node" data-note="us-app"><rect x="314" y="78" width="280" height="56" rx="8"/><text class="nt" x="454" y="96">應用與網站</text><text class="ns" x="454" y="118">5 個</text></g>
+          <g class="node" data-note="us-template"><rect x="314" y="146" width="280" height="56" rx="8"/><text class="nt" x="454" y="164">範本</text><text class="ns" x="454" y="186">2 個</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">About 頁列了 23 個採用這份規格的專案，從 Electron、Jenkins X、freeCodeCamp 到個人履歷範本都有。想列進去，就送 PR。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#projects-using-conventional-commits" target="_blank" rel="noopener">Projects Using Conventional Commits</a>）。分類是本頁的整理；uPortal 的兩個專案原文寫在同一項，算一個。清單最後附了一個「Conventional Commits 1.0.0」的徽章，連回規格網站。</p>
+      </div>
+      <template data-for="us-all">
+        <h2>採用的專案：23 個</h2>
+        <p class="lead">原文一份清單，本頁分成三類：開發工具與函式庫、應用與網站、範本。</p>
+        <p>想把自己的專案列進去，原文請大家對網站的 repo 送 pull request。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#projects-using-conventional-commits" target="_blank" rel="noopener">Projects Using Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="us-dev">
+        <h2>開發工具與函式庫：16 個</h2>
+        <p class="lead">About 頁列出的專案裡，屬於開發工具與函式庫的。</p>
+        <table><thead><tr><th>專案</th><th>是什麼</th></tr></thead><tbody><tr><td>electron</td><td>用 JavaScript、HTML、CSS 做跨平台桌面應用程式</td></tr><tr><td>Jenkins X</td><td>pipeline 自動化、內建 GitOps 和預覽環境</td></tr><tr><td>Uno Platform</td><td>用 C# 和 XAML 做行動、桌面和 WebAssembly 應用程式</td></tr><tr><td>Tina CMS</td><td>替網站加上前端內容管理的開源工具組</td></tr><tr><td>NFPM</td><td>Go 寫的 deb、rpm、apk 打包工具</td></tr><tr><td>yargs</td><td>命令列參數解析器，主題是海盜</td></tr><tr><td>istanbuljs</td><td>替 JavaScript 測試加上覆蓋率的工具和函式庫</td></tr><tr><td>massive.js</td><td>Node 和 PostgreSQL 的資料存取函式庫</td></tr><tr><td>scroll-utility</td><td>捲動工具：把元素捲到中間、平滑動畫</td></tr><tr><td>Blaze UI</td><td>不依賴框架的開源 UI 工具組</td></tr><tr><td>mhy</td><td>零設定、多用途的工具箱和開發環境</td></tr><tr><td>@tandil/diffparse</td><td>解析 unified diff 格式</td></tr><tr><td>@tandil/diffsplit</td><td>把 .diff、.patch 依檔案拆開</td></tr><tr><td>@thi.ng/umbrella</td><td>約 185 個 TypeScript 專案的 monorepo</td></tr><tr><td>Changeloguru</td><td>Go 寫的工具，依訊息自動產出 changelog</td></tr><tr><td>GearLock</td><td>給 Android-x86 的自訂 recovery 替代品</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#projects-using-conventional-commits" target="_blank" rel="noopener">Projects Using Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="us-app">
+        <h2>應用與網站：5 個</h2>
+        <p class="lead">About 頁列出的專案裡，屬於應用與網站的。</p>
+        <table><thead><tr><th>專案</th><th>是什麼</th></tr></thead><tbody><tr><td>freeCodeCamp</td><td>非營利社群，靠做專案學寫程式</td></tr><tr><td>Monica</td><td>開源的個人人際關係管理系統</td></tr><tr><td>Nintex Forms</td><td>建立動態的線上表單</td></tr><tr><td>Belajarpython</td><td>開源的印尼文 Python 教學網站</td></tr><tr><td>uPortal-home、uPortal-application-framework</td><td>選用的補充介面，加強 Apereo uPortal 的使用者介面</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#projects-using-conventional-commits" target="_blank" rel="noopener">Projects Using Conventional Commits</a>）。</p>
+      </template>
+      <template data-for="us-template">
+        <h2>範本：2 個</h2>
+        <p class="lead">About 頁列出的專案裡，屬於範本的。</p>
+        <table><thead><tr><th>專案</th><th>是什麼</th></tr></thead><tbody><tr><td>yii2-basic-firestarter</td><td>加強版的 Yii2 應用程式範本</td></tr><tr><td>dcyou/resume</td><td>快速做線上履歷的範本</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#projects-using-conventional-commits" target="_blank" rel="noopener">Projects Using Conventional Commits</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="faq">
+      <h3>常見問題</h3>
+      <div class="intro"><p>實際照著寫時會冒出的問題。FAQ 分三組：寫法與擴充（一則 commit 怎麼分、大小寫）、寫錯或撤回時怎麼辦、團隊怎麼開始用。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 266" role="group" aria-label="三類問題。寫法與擴充：符合好幾種型別、會不會被型別限制、大寫還是小寫、擴充規格的版號。寫錯或撤回：用錯規格內的型別、用了規格外的型別、revert 怎麼處理。團隊怎麼開始：還在初期開發、會不會拖慢開發、每個人都要照做嗎">
+          <g class="phase" data-note="f-choose"><rect class="phase-frame" x="6" y="8" width="192" height="250" rx="10"/><text class="phase-label" x="20" y="26">寫法與擴充</text></g>
+          <g class="node" data-note="f-split"><rect x="16" y="40" width="172" height="44" rx="8"/><text class="nt" x="102" y="62">符合好幾種型別</text></g>
+          <g class="node" data-note="f-limit"><rect x="16" y="92" width="172" height="44" rx="8"/><text class="nt" x="102" y="114">會不會被型別限制</text></g>
+          <g class="node" data-note="f-case"><rect x="16" y="144" width="172" height="44" rx="8"/><text class="nt" x="102" y="166">大寫還是小寫</text></g>
+          <g class="node" data-note="f-extend"><rect x="16" y="196" width="172" height="44" rx="8"/><text class="nt" x="102" y="218">擴充規格的版號</text></g>
+          <g class="phase" data-note="f-mistake"><rect class="phase-frame" x="204" y="8" width="192" height="250" rx="10"/><text class="phase-label" x="218" y="26">寫錯或撤回</text></g>
+          <g class="node" data-note="f-wrong"><rect x="214" y="40" width="172" height="44" rx="8"/><text class="nt" x="300" y="62">用錯規格內的型別</text></g>
+          <g class="node" data-note="f-unknown"><rect x="214" y="92" width="172" height="44" rx="8"/><text class="nt" x="300" y="114">用了規格外的型別</text></g>
+          <g class="node" data-note="f-revert"><rect x="214" y="144" width="172" height="44" rx="8"/><text class="nt" x="300" y="166">revert 怎麼處理</text></g>
+          <g class="phase" data-note="f-team"><rect class="phase-frame" x="402" y="8" width="192" height="250" rx="10"/><text class="phase-label" x="416" y="26">團隊怎麼開始</text></g>
+          <g class="node" data-note="f-early"><rect x="412" y="40" width="172" height="44" rx="8"/><text class="nt" x="498" y="62">還在初期開發</text></g>
+          <g class="node" data-note="f-speed"><rect x="412" y="92" width="172" height="44" rx="8"/><text class="nt" x="498" y="114">會不會拖慢開發</text></g>
+          <g class="node" data-note="f-everyone"><rect x="412" y="144" width="172" height="44" rx="8"/><text class="nt" x="498" y="166">每個人都要照做？</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">FAQ 的問題可以分成三類：寫法與擴充、寫錯或撤回時怎麼辦、團隊怎麼開始用。</p>
+        <p>分類是本頁的整理。另一題問和 SemVer 的關係，見「型別與版本」。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#faq" target="_blank" rel="noopener">FAQ</a>）。</p>
+      </div>
+      <template data-for="f-choose">
+        <h2>寫法與擴充</h2>
+        <p class="lead">一則 commit 怎麼分、型別能不能自訂、大小寫，以及擴充這份規格時怎麼編版號。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#faq" target="_blank" rel="noopener">FAQ</a>）。</p>
+      </template>
+      <template data-for="f-split">
+        <h2>一則 commit 符合好幾種型別</h2>
+        <p class="lead">盡量拆成好幾個 commit。</p>
+        <p>這份規範的好處之一，就是促使 commit 和 PR 更有條理。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#what-do-i-do-if-the-commit-conforms-to-more-than-one-of-the-commit-types" target="_blank" rel="noopener">FAQ：符合好幾種型別</a>）。</p>
+      </template>
+      <template data-for="f-limit">
+        <h2>會不會被型別限制</h2>
+        <p class="lead">它鼓勵多做某些型別，例如修正；除此之外很有彈性。</p>
+        <p>團隊可以自訂型別，日後再改。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#might-conventional-commits-lead-developers-to-limit-the-type-of-commits-they-make-because-theyll-be-thinking-in-the-types-provided" target="_blank" rel="noopener">FAQ：會不會被型別限制</a>）。</p>
+      </template>
+      <template data-for="f-case">
+        <h2>大寫還是小寫</h2>
+        <p class="lead">都可以，但要一致。</p>
+        <p>規格也要求工具不能區分大小寫，只有 <code>BREAKING CHANGE</code> 必須大寫。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#are-the-types-in-the-commit-title-uppercase-or-lowercase" target="_blank" rel="noopener">FAQ：大小寫</a>、<a href="https://www.conventionalcommits.org/en/v1.0.0/#specification" target="_blank" rel="noopener">Specification 第 15 條</a>）。</p>
+      </template>
+      <template data-for="f-extend">
+        <h2>擴充規格的版號</h2>
+        <p class="lead">用 SemVer 發布自己的擴充；原文也鼓勵大家擴充。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-should-i-version-my-extensions-to-the-conventional-commits-specification-eg-jameswomackconventional-commit-spec" target="_blank" rel="noopener">FAQ：擴充的版號</a>）。</p>
+      </template>
+      <template data-for="f-mistake">
+        <h2>寫錯或撤回</h2>
+        <p class="lead">用錯型別、打錯型別，或要撤回 commit 時怎麼辦。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#faq" target="_blank" rel="noopener">FAQ</a>）。</p>
+      </template>
+      <template data-for="f-wrong">
+        <h2>用錯規格內的型別</h2>
+        <p class="lead">例如該用 feat 卻用了 fix：合併或發布前，用 <code>git rebase -i</code> 修改歷史。</p>
+        <p>發布後怎麼清理，要看用的工具和流程。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#what-do-i-do-if-i-accidentally-use-the-wrong-commit-type" target="_blank" rel="noopener">FAQ：用錯型別</a>）。</p>
+      </template>
+      <template data-for="f-unknown">
+        <h2>用了規格外的型別</h2>
+        <p class="lead">例如把 feat 打成 feet：最壞也不是世界末日。</p>
+        <p>只是依規格運作的工具會漏掉這則 commit。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#what-do-i-do-if-i-accidentally-use-the-wrong-commit-type" target="_blank" rel="noopener">FAQ：用錯型別</a>）。</p>
+      </template>
+      <template data-for="f-revert">
+        <h2>revert 怎麼處理</h2>
+        <p class="lead">規格刻意不定義，留給工具作者用型別和頁尾自己設計。</p>
+        <ul><li>撤回很複雜：是撤回好幾個 commit 嗎？撤回一個功能，下一版該改發 patch 嗎？</li><li>原文的一個建議是用 <code>revert</code> 型別，頁尾用 <code>Refs:</code> 列出被撤回的 commit SHA。</li></ul>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-does-conventional-commits-handle-revert-commits" target="_blank" rel="noopener">FAQ：revert</a>）。</p>
+      </template>
+      <template data-for="f-team">
+        <h2>團隊怎麼開始</h2>
+        <p class="lead">什麼時候開始用、會不會拖慢開發、每個人是不是都要照做。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#faq" target="_blank" rel="noopener">FAQ</a>）。</p>
+      </template>
+      <template data-for="f-early">
+        <h2>還在初期開發</h2>
+        <p class="lead">當作已經發布。</p>
+        <p>總有人在用，就算只是其他開發者；他們也想知道修了什麼、哪裡會壞。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#how-should-i-deal-with-commit-messages-in-the-initial-development-phase" target="_blank" rel="noopener">FAQ：初期開發</a>）。</p>
+      </template>
+      <template data-for="f-speed">
+        <h2>會不會拖慢開發</h2>
+        <p class="lead">它阻止的是沒有條理的快。</p>
+        <p>長期來看，跨專案、跨貢獻者也能快。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#doesnt-this-discourage-rapid-development-and-fast-iteration" target="_blank" rel="noopener">FAQ：會不會拖慢</a>）。</p>
+      </template>
+      <template data-for="f-everyone">
+        <h2>每個人都要照做嗎</h2>
+        <p class="lead">不用。用 squash 合併的話，主要維護者在合併時整理訊息就好。</p>
+        <p>一般貢獻者不必多做事。常見做法是 PR 自動 squash，再讓維護者填合併的訊息。</p>
+        <p>依據：conventionalcommits.org 的 1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#do-all-my-contributors-need-to-use-the-conventional-commits-specification" target="_blank" rel="noopener">FAQ：每個人都要照做嗎</a>）。</p>
+      </template>
+    </section>
+  </section>
+
+  <section class="part" id="history">
+    <h2>來歷</h2>
+    <div class="intro"><p>最後回頭看規格從哪來、怎麼走到 1.0.0。前一張看起源，後一張看五次 beta 的修改；改最多的兩處，正是第一部分講的破壞性變更和頁尾。</p><p class="lead">規格以 Angular 的 commit 準則為基礎，和幾個 commit 工具的作者一起起草。從 1.0.0-beta 到 1.0.0 改了五次，破壞性變更的標法和頁尾的格式改得最多。</p></div>
+
+    <section class="chart" id="origin">
+      <h3>由來</h3>
+      <div class="intro"><p>四個來源匯成初稿：Angular 的 commit 準則、一起起草的五個 commit 工具、最早寫下的動機，以及最早設想的讀者：開源專案的維護者。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 262" role="group" aria-label="四個來源匯成 Conventional Commits 的初稿：Angular 的 commit 準則、一起起草的五個工具、最早寫下的動機、最早的對象是開源維護者">
+          <g class="node" data-note="o-angular"><rect x="6" y="10" width="270" height="52" rx="8"/><text class="nt" x="141" y="26">Angular 的 commit 準則</text><text class="ns" x="141" y="48">受它啟發，大量沿用</text></g>
+          <g class="node" data-note="o-tools"><rect x="6" y="72" width="270" height="52" rx="8"/><text class="nt" x="141" y="88">五個工具的貢獻者</text><text class="ns" x="141" y="110">一起起草</text></g>
+          <g class="node" data-note="o-motive"><rect x="6" y="134" width="270" height="52" rx="8"/><text class="nt" x="141" y="150">最早的動機</text><text class="ns" x="141" y="172">跨專案追查 bug</text></g>
+          <g class="node" data-note="o-audience"><rect x="6" y="196" width="270" height="52" rx="8"/><text class="nt" x="141" y="212">最早的對象</text><text class="ns" x="141" y="234">開源維護者</text></g>
+          <path class="arr" d="M276 36H330M276 98H330M276 160H330M276 222H330M330 36V222M330 129H382M375 125L383 129L375 133"/>
+          <g class="node" data-note="v-b0"><rect x="384" y="99" width="210" height="60" rx="8"/><text class="nt" x="489" y="119">Conventional Commits</text><text class="ns" x="489" y="141">初稿，1.0.0-beta</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">這份規格以 Angular 的 commit 準則為基礎，初稿是和五個 commit 工具的貢獻者一起寫的。最早的版本還寫了動機：bug 多半出在應用程式之間的邊界，可讀的 commit 歷史和 CHANGELOG 能幫忙追查。</p>
+        <p>四個來源的分法是本頁的整理。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#about" target="_blank" rel="noopener">開頭</a>）；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>。</p>
+      </div>
+      <template data-for="o-angular">
+        <h2>Angular 的 commit 準則</h2>
+        <p class="lead">規格受 Angular Commit Guidelines 啟發，大量以它為基礎。</p>
+        <p>其他型別的建議清單也一直跟著 Angular 慣例：1.0.0-beta 直接引 Angular，beta.2 起改引以 Angular 慣例為基礎的 @commitlint/config-conventional。</p>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#about" target="_blank" rel="noopener">開頭</a>）；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.2/" target="_blank" rel="noopener">beta.2 規格</a>。</p>
+      </template>
+      <template data-for="o-tools">
+        <h2>五個工具的貢獻者</h2>
+        <p class="lead">初稿是和這五個工具的部分貢獻者一起寫的。</p>
+        <table><thead><tr><th>工具</th><th>做什麼</th></tr></thead><tbody><tr><td>conventional-changelog</td><td>從 git 歷史解析訊息的一組工具</td></tr><tr><td>parse-commit-message</td><td>解析、轉回字串、驗證訊息</td></tr><tr><td>bumped</td><td>發布工具，方便在發布新版前後執行動作</td></tr><tr><td>unleash</td><td>Netflix 的工具，自動化發布和上架流程</td></tr><tr><td>lerna</td><td>管理 monorepo，從 Babel 專案長出來</td></tr></tbody></table>
+        <p>依據：conventionalcommits.org 的 About 頁（<a href="https://www.conventionalcommits.org/en/about/#about" target="_blank" rel="noopener">開頭</a>）。</p>
+      </template>
+      <template data-for="o-motive">
+        <h2>最早的動機</h2>
+        <p class="lead">1.0.0-beta 的 Introduction 說：bug 最常出在應用程式之間的邊界，追查時需要可讀的 commit 歷史。</p>
+        <ul><li>單元測試能測維護者知道的互動，卻抓不到社群各種意想不到的用法。</li><li>升級某個依賴的 patch 版，應用程式就開始不斷回 500 錯誤；這時要追查，可讀的 commit 歷史很重要，最好還有維護良好的 CHANGELOG（原文連到 Keep a Changelog 0.3.0）。</li><li>所以提議在 commit 訊息上加一層標準化的輕量約定，和 SemVer 搭配，讓開發者在訊息裡寫出功能、修正和破壞性變更。</li><li>有了共同語言，跨專案邊界除錯更容易。</li><li>這段 Introduction 在 beta.3 拿掉了。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.3/" target="_blank" rel="noopener">beta.3 規格</a>。</p>
+      </template>
+      <template data-for="o-audience">
+        <h2>最早的對象</h2>
+        <p class="lead">1.0.0-beta 的摘要寫給開源維護者：把 feature branch squash 到 <code>master</code> 時，順便寫標準化的訊息。</p>
+        <p>beta.3 起，摘要改成現在的寫法，不再指定對象。FAQ 到 1.0.0 仍保留 squash 的建議，見「每個人都要照做嗎」。</p>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.3/" target="_blank" rel="noopener">beta.3 規格</a>；1.0.0 規格（<a href="https://www.conventionalcommits.org/en/v1.0.0/#do-all-my-contributors-need-to-use-the-conventional-commits-specification" target="_blank" rel="noopener">FAQ：每個人都要照做嗎</a>）。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="versions">
+      <h3>版本沿革</h3>
+      <div class="intro"><p>由上到下是時間。破壞性變更的規則一路放寬：beta.1 從只限 fix、feat 擴大到任何型別，beta.4 加上 !；1.0.0 再把頁尾改成仿照 git trailer 的格式。對照第一部分，就知道現在的寫法是怎麼定下來的。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 394" role="group" aria-label="六個版本由上到下：1.0.0-beta 第一版，beta.1 破壞性變更擴到任何型別，beta.2 加上範例，beta.3 摘要改寫，beta.4 加上驚嘆號，1.0.0 頁尾改成 git trailer 格式">
+          <g class="node" data-note="v-b0"><rect x="6" y="8" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="22">1.0.0-beta</text><text class="ns" x="300" y="44">第一版：寫給開源維護者</text></g>
+          <path class="arr" d="M300 56V72M296 65L300 73L304 65"/>
+          <g class="node" data-note="v-b1"><rect x="6" y="74" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="88">beta.1</text><text class="ns" x="300" y="110">破壞性變更擴到任何型別</text></g>
+          <path class="arr" d="M300 122V138M296 131L300 139L304 131"/>
+          <g class="node" data-note="v-b2"><rect x="6" y="140" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="154">beta.2</text><text class="ns" x="300" y="176">加上範例；頁尾放 issue 參照</text></g>
+          <path class="arr" d="M300 188V204M296 197L300 205L304 197"/>
+          <g class="node" data-note="v-b3"><rect x="6" y="206" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="220">beta.3</text><text class="ns" x="300" y="242">摘要改寫；建議 improvement 型別</text></g>
+          <path class="arr" d="M300 254V270M296 263L300 271L304 263"/>
+          <g class="node" data-note="v-b4"><rect x="6" y="272" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="286">beta.4</text><text class="ns" x="300" y="308">加上 !；不分大小寫</text></g>
+          <path class="arr" d="M300 320V336M296 329L300 337L304 329"/>
+          <g class="node" data-note="v-v1"><rect x="6" y="338" width="588" height="48" rx="8"/><text class="nt mono" x="300" y="352">1.0.0</text><text class="ns" x="300" y="374">頁尾改成 git trailer 格式</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">1.0.0 之前有五個 beta 版。破壞性變更從只能在 fix、feat 上，擴大到任何型別，標法也多了 <code>!</code>；頁尾從一段放中繼資訊的文字，變成仿照 git trailer 的多則 token。</p>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.1/" target="_blank" rel="noopener">beta.1 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.2/" target="_blank" rel="noopener">beta.2 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.3/" target="_blank" rel="noopener">beta.3 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0-beta.4/" target="_blank" rel="noopener">beta.4 規格</a>；<a href="https://www.conventionalcommits.org/en/v1.0.0/" target="_blank" rel="noopener">1.0.0 規格</a>。本頁逐段比對相鄰兩版的原文整理出來，原站沒有版本說明。</p>
+      </div>
+      <template data-for="v-b0">
+        <h2>1.0.0-beta</h2>
+        <p class="lead">第一版。摘要寫給開源維護者，附一段 Introduction 說明動機。</p>
+        <ul><li><code>BREAKING CHANGE:</code> 寫在內文或頁尾的開頭，只能出現在 fix 或 feat。</li><li>其他型別引 Angular 慣例的 docs、style、refactor、perf、test、chore。</li><li>description 描述的是 PR；頁尾放 PR 的其他資訊，例如修了哪些 issue。</li><li>這一版就有、一直留到 1.0.0 的：feat 對應 MINOR、fix 對應 PATCH、破壞性變更對應 MAJOR；<code>BREAKING CHANGE</code> 後面必須有說明；FAQ 的大部分題目。</li><li>動機和對象見「最早的動機」、「最早的對象」。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta/" target="_blank" rel="noopener">1.0.0-beta 規格</a>。</p>
+      </template>
+      <template data-for="v-b1">
+        <h2>beta.1</h2>
+        <p class="lead">破壞性變更可以出現在任何型別的 commit，例如 fix、feat、chore。</p>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta.1/" target="_blank" rel="noopener">beta.1 規格</a>。</p>
+      </template>
+      <template data-for="v-b2">
+        <h2>beta.2</h2>
+        <p class="lead">加上 Examples，並把 description、內文、頁尾的意思寫得更明確。</p>
+        <ul><li>Examples 共四則：內文帶破壞性變更、沒有內文、有 scope、用 issue 編號的 fix。</li><li>其他型別改引 @commitlint/config-conventional。</li><li>description 改成描述程式碼的改動，內文要補充背景。</li><li>頁尾放 issue 參照，例如 <code>Fixes #13</code>，而且只能放 <code>BREAKING CHANGE</code>、外部連結、issue 參照和其他中繼資訊。</li><li>沒有內文時，頁尾直接接在 description 後面。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta.2/" target="_blank" rel="noopener">beta.2 規格</a>。</p>
+      </template>
+      <template data-for="v-b3">
+        <h2>beta.3</h2>
+        <p class="lead">摘要改成現在的寫法，拿掉 Introduction。</p>
+        <ul><li>摘要：輕量約定、讓工具好寫、和 SemVer 搭配。</li><li>建議加一個 <code>improvement</code> 型別，給改善既有實作、但不是新功能也不是修 bug 的 commit。</li><li>頁尾的規則拿掉「沒有內文時接在 description 後面」這句。</li><li>FAQ 加上大小寫一題。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta.3/" target="_blank" rel="noopener">beta.3 規格</a>。</p>
+      </template>
+      <template data-for="v-b4">
+        <h2>beta.4</h2>
+        <p class="lead">加上 <code>!</code>：可以加在冒號前強調破壞性變更，但內文或頁尾仍必須寫 <code>BREAKING CHANGE:</code> 和說明。</p>
+        <ul><li>範例加了一則用 <code>!</code> 的。</li><li>scope 必須是名詞。</li><li>工具不能區分大小寫，只有 <code>BREAKING CHANGE</code> 要大寫。</li><li>頁尾可以多行，一行一則中繼資訊，例如相關的 PR、審查者、破壞性變更。</li><li><code>BREAKING CHANGE</code> 可以寫在內文開頭，或頁尾某一行的開頭。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0-beta.4/" target="_blank" rel="noopener">beta.4 規格</a>。</p>
+      </template>
+      <template data-for="v-v1">
+        <h2>1.0.0</h2>
+        <p class="lead">頁尾改成 git trailer 格式的多則 token，破壞性變更的標法定案。</p>
+        <ul><li>頁尾：空白換成 <code>-</code>、分隔符號 <code>: </code> 或 <code> #</code>、值可以跨行。</li><li>只用 <code>!</code> 時可以不寫 <code>BREAKING CHANGE</code>；<code>BREAKING-CHANGE</code> 和它同義。</li><li>破壞性變更只能標在標頭或頁尾，不再寫在內文開頭。</li><li>內文明訂可以多段。</li><li>拿掉 <code>improvement</code> 的建議。</li><li>範例改成七則，FAQ 加上 revert 一題。</li></ul>
+        <p>依據：conventionalcommits.org 的 <a href="https://www.conventionalcommits.org/en/v1.0.0/" target="_blank" rel="noopener">1.0.0 規格</a>。</p>
+      </template>
+    </section>
+  </section>
+</main>
+<script src="assets/course.js"></script>
+<script src="assets/skills.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
