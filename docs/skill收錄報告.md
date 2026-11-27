@@ -2,7 +2,7 @@
 
 > 2026-11-27。網頁知識庫收齊了三個網站的全部內容，這份報告說明其中**哪些部分會寫進 skill、為什麼**。
 > 圈選清單在 [`知識典藏/assets/skills.js`](../知識典藏/assets/skills.js)，網頁上直接標出來。
-> `/double-diamond-principle` 已照這份清單寫成（未驗證），另外兩個 skill 還沒寫；實際用過之後的第二輪再精煉。下面的取捨是我的判斷，邊界上的項目在最後一節列出，可以改。
+> `/double-diamond-principle`、`/git-conventional-commit` 已照這份清單寫成（未驗證），`/trunk-based-development` 還沒寫；實際用過之後的第二輪再精煉。下面的取捨是我的判斷，邊界上的項目在最後一節列出，可以改。
 
 ## 總覽
 
