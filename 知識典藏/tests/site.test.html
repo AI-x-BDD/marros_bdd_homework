@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>site.js tests</title>
+</head>
+<body>
+<h1>site.js</h1>
+<pre id="result">not run</pre>
+<script src="../assets/site.js"></script>
+<script>
+const COURSE_FIXTURE = {
+  pages: [
+    { id: 'overview', label: '課程總覽', title: '課程', page: 'index.html' },
+    { id: 'first', title: '第一個主題', page: 'first.html', chapter: 'c1' },
+    { id: 'second', label: '補充', title: '第二個主題', page: 'second.html', chapter: 'c1' },
+    { id: 'third', title: '第三個主題', page: 'third.html', chapter: 'c2' },
+  ],
+  chapters: [{ id: 'c1', label: '章一', title: '起步' }, { id: 'c2', label: '章二', title: '進階' }],
+  lessons: { '01': '第一課', '02': '第二課' },
+};
+const ALPHA = heading => `
+    <section class="chart" id="alpha" data-lesson="01">
+      <${heading}>甲圖</${heading}>
+      <div class="canvas"><svg>
+        <g class="phase" data-note="a1"></g>
+        <g class="node node--human" data-note="a2"></g>
+        <g class="node node--human" data-note="a2"></g>
+      </svg></div>
+      <div class="note detail"><p class="lead">甲圖在說什麼。</p></div>
+      <template data-for="a1"><h2>第一項</h2><p>內容一</p></template>
+      <template data-for="a2"><h2>第二項</h2></template>
+    </section>`;
+const BETA = heading => `
+    <section class="chart" id="beta" data-lesson="01 02">
+      <${heading}>乙圖</${heading}>
+      <div class="canvas"><svg>
+        <g class="edge" data-note="b1"></g>
+        <g class="node node--ai" data-note="a2"></g>
+      </svg></div>
+      <div class="note detail"><p class="lead">乙圖在說什麼。</p></div>
+      <template data-for="b1"><h2>第三項</h2></template>
+    </section>`;
+const OVERVIEW_NOTE = '<template data-for="overview"><h2>主題總覽</h2></template>';
+const PAGE = `<main>${OVERVIEW_NOTE}
+    <section class="part" id="one">
+      <h2>第一部</h2>
+      <div class="intro"><p>先看甲圖。</p><p class="lead">第一部在說什麼。</p></div>
+      ${ALPHA('h3')}
+    </section>
+    <section class="part" id="two">
+      <h2>第二部</h2>
+      <div class="intro"><p>再看乙圖。</p></div>
+      ${BETA('h3')}
+    </section></main>`;
+// A page short enough to need no parts.
+const FLAT = `<main>${OVERVIEW_NOTE}${ALPHA('h2')}${BETA('h2')}</main>`;
+// An example for after the first chart.
+const EXAMPLE = `
+    <section class="chart" id="sample" data-example>
+      <h3>範例圖</h3>
+      <div class="canvas"><svg><g class="node node--ai" data-note="s1"></g><g class="node" data-note="s2"></g></svg></div>
+      <div class="note detail"><p>範例在說什麼。</p></div>
+      <template data-for="s1"><h2>範例一</h2></template>
+      <template data-for="s2"><h2>範例二</h2></template>
+    </section>`;
+
+// Shapes for the skill picks: a frame, a box, a polygon box and an arrow; a2 is drawn twice.
+const SKILL_PAGE = `<main>${OVERVIEW_NOTE}
+    <section class="part" id="one">
+      <h2>第一部</h2>
+      <section class="chart" id="alpha">
+        <h3>甲圖</h3>
+        <div class="canvas"><svg>
+          <g class="phase" data-note="a1"><rect class="phase-frame" x="60" y="0" width="30" height="40"/></g>
+          <g class="node" data-note="a2"><rect x="10" y="10" width="40" height="20"/><text>二</text></g>
+          <g class="node node--human" data-note="a3"><polygon points="0,0 10,0 5,8"/></g>
+          <g class="edge" data-note="a4"><rect class="hit" x="0" y="0" width="5" height="5"/><path class="arr" d="M0 0H5"/></g>
+        </svg></div>
+        <template data-for="a1"><h2>第一項</h2></template>
+        <template data-for="a2"><h2>第二項</h2><p>內容二</p></template>
+        <template data-for="a3"><h2>第三項</h2></template>
+        <template data-for="a4"><h2>第四項</h2></template>
+      </section>
+    </section>
+    <section class="part" id="two">
+      <h2>第二部</h2>
+      <section class="chart" id="beta">
+        <h3>乙圖</h3>
+        <div class="canvas"><svg>
+          <g class="node" data-note="a2"><rect x="0" y="0" width="40" height="20"/></g>
+          <g class="node" data-note="b1"><rect x="50" y="0" width="40" height="20"/></g>
+        </svg></div>
+        <template data-for="b1"><h2>乙一</h2></template>
+      </section>
+      <section class="chart" id="gamma">
+        <h3>丙圖</h3>
+        <div class="canvas"><svg>
+          <g class="phase" data-note="g1"><rect class="phase-frame" x="0" y="0" width="200" height="100"/></g>
+          <g class="phase" data-note="g2"><rect class="phase-frame" x="10" y="10" width="80" height="80"/></g>
+          <g class="node" data-note="g3"><rect x="20" y="20" width="40" height="20"/></g>
+          <g class="node" data-note="b1"><rect x="20" y="60" width="40" height="20"/></g>
+          <g class="node" data-note="g4"><polygon points="100,20 140,20 120,40"/></g>
+          <g class="edge" data-note="g5"><rect class="hit" x="60" y="45" width="80" height="10"/><path class="arr" d="M60 50H140"/></g>
+          <g class="node" data-note="g6"><rect x="220" y="20" width="40" height="20"/></g>
+          <g class="node" data-note="g7"><rect x="180" y="80" width="40" height="10"/></g>
+        </svg></div>
+      </section>
+    </section></main>`;
+// A chart that lists its items below the drawing, drawn as a second drawing at the same scale.
+// The drawing has d1, d2 and d9, which has no entry. The listing holds d1 in a group without
+// a note, and d3 and d4 in the group d2.
+const LIST_PAGE = `<main>${OVERVIEW_NOTE}
+    <section class="part" id="one">
+      <h2>第一部</h2>
+      <section class="chart" id="delta">
+        <h3>丁圖</h3>
+        <div class="canvas"><svg>
+          <g class="node" data-note="d1"><rect x="0" y="0" width="300" height="20"/></g>
+          <g class="node" data-note="d2"><rect x="0" y="30" width="300" height="20"/></g>
+          <g class="node" data-note="d9"><rect x="0" y="60" width="300" height="20"/></g>
+        </svg><svg class="listing">
+          <g class="phase"><rect class="phase-frame" x="0" y="0" width="300" height="30"/><text class="phase-label" x="4" y="4">一生</text></g>
+          <g class="node" data-note="d1"><rect x="10" y="5" width="280" height="20"/></g>
+          <g class="phase" data-note="d2"><rect class="phase-frame" x="0" y="40" width="300" height="60"/></g>
+          <g class="node" data-note="d3"><rect x="10" y="45" width="280" height="20"/></g>
+          <g class="node" data-note="d4"><rect x="10" y="70" width="280" height="20"/></g>
+        </svg></div>
+        <div class="note detail"><p class="lead">丁圖在說什麼。</p></div>
+        <template data-for="d1"><h2>丁一</h2></template>
+        <template data-for="d2"><h2>一組</h2></template>
+        <template data-for="d3"><h2>丁三</h2></template>
+        <template data-for="d4"><h2>丁四</h2></template>
+        <template data-for="d9"><h2>只畫在圖裡</h2></template>
+      </section>
+    </section></main>`;
+const DRAWN = 'svg:not(.listing)';
+// The chart with a listing, laid out as placed() lays out its page.
+function listed(over = {}) {
+  const doc = framed(LIST_PAGE, LAID_OUT);
+  Site.start(doc, COURSE_FIXTURE, fakeEnv(over));
+  const main = doc.querySelector('main');
+  return { doc, main, from: selector => Math.round(doc.querySelector(selector).getBoundingClientRect().top - main.getBoundingClientRect().top) };
+}
+function picked(picks) {
+  const doc = page(SKILL_PAGE);
+  const main = doc.querySelector('main');
+  Site.markSkill(doc, main, { skill: 'demo-skill', picks });
+  return { doc, main, chart: id => main.querySelector(`#${id}`) };
+}
+function page(html = PAGE) {
+  const doc = document.implementation.createHTMLDocument('fixture');
+  doc.body.dataset.page = 'first';
+  doc.body.innerHTML = html;
+  return doc;
+}
+function pageWithExample() {
+  const doc = page();
+  doc.querySelector('#alpha').insertAdjacentHTML('afterend', EXAMPLE);
+  return doc;
+}
+function startWithExample(over) {
+  const doc = pageWithExample();
+  const env = fakeEnv(over);
+  Site.start(doc, COURSE_FIXTURE, env);
+  return { doc, env, folded: () => doc.querySelector('#sample .fold').hidden, shown: () => doc.querySelector('.sheet-body h2').textContent,
+    next: () => doc.querySelector('.sheet-nav .next').click(), prev: () => doc.querySelector('.sheet-nav .prev').click() };
+}
+// A page in a frame of its own, for what needs a live document, such as focus.
+function framed(html = PAGE, css = '') {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position: absolute; left: -9999px; width: 800px; height: 600px';
+  document.body.append(frame);
+  const doc = frame.contentDocument;
+  doc.body.dataset.page = 'first';
+  doc.body.innerHTML = html;
+  doc.head.append(Object.assign(doc.createElement('style'), { textContent: css }));
+  return doc;
+}
+// A laid-out page for placing the sheet: the page area is 400px tall, a drawing unit is a
+// pixel, and there is room to scroll any block to the top.
+const LAID_OUT = `body { margin: 0 } main { display: block; height: 400px; overflow: auto }
+  .part { padding-bottom: 800px } svg { display: block; width: 300px; height: 100px }`;
+function placed(over = {}, css = '') {
+  const doc = framed(SKILL_PAGE, LAID_OUT + css);
+  const env = fakeEnv(over);
+  Site.start(doc, COURSE_FIXTURE, env);
+  const main = doc.querySelector('main');
+  return {
+    doc, env, main,
+    // How far below the top of the page area the element at selector stands.
+    from: selector => Math.round(doc.querySelector(selector).getBoundingClientRect().top - main.getBoundingClientRect().top),
+    height: () => doc.querySelector('.stage').style.getPropertyValue('--sheet-height'),
+  };
+}
+// A real layout: the directory, its edge and the rest, 1200px wide.
+function laidOut(run) {
+  const areas = document.createElement('div');
+  areas.className = 'areas';
+  areas.style.cssText = 'display: grid; width: 1200px; grid-template-columns: var(--directory-width, 372px) 0 1fr';
+  areas.innerHTML = '<nav class="directory"></nav>';
+  areas.append(Site.buildSplitter(document), document.createElement('div'));
+  document.body.append(areas);
+  const env = fakeEnv();
+  const changed = [];
+  try { Site.attachSplitter(document, areas, env, () => changed.push(widthOf(areas))); run(areas, env, changed); } finally { areas.remove(); }
+}
+function widthOf(areas) {
+  return areas.querySelector('.directory').offsetWidth;
+}
+function drag(areas, by) {
+  const x = areas.querySelector('.directory').getBoundingClientRect().right + 2;
+  areas.querySelector('.splitter').dispatchEvent(new PointerEvent('pointerdown', { clientX: x, button: 0, bubbles: true }));
+  if (by) document.dispatchEvent(new PointerEvent('pointermove', { clientX: x + by }));
+  document.dispatchEvent(new PointerEvent('pointerup', { clientX: x + by }));
+}
+function pressOn(target, key) {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+}
+// Which parts of the outline in the directory show their charts.
+function unfolded(doc) {
+  return [...doc.querySelectorAll('.outline .to-part > ol')].map(ol => !ol.hidden);
+}
+function click(doc, selector) {
+  doc.querySelector(selector).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}
+function press(doc, key) {
+  doc.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+}
+// What anchorOf keeps in view for the element at selector: [block, item], each by its note, id, class or tag.
+function anchored(html, selector) {
+  const { block, item } = Site.anchorOf(page(html).querySelector(selector));
+  const label = el => el && (el.dataset.note ?? (el.id || el.getAttribute('class') || el.localName));
+  return [label(block), label(item)];
+}
+function fakeEnv(over = {}) {
+  const store = new Map();
+  return {
+    store, recorded: [],
+    hash: () => '',
+    record(id) { this.recorded.push(id); },
+    load: key => store.get(key) ?? null,
+    save: (key, value) => store.set(key, value),
+    wide: () => true,
+    narrow: () => false,
+    onHashChange() {},
+    onResize() {},
+    ...over,
+  };
+}
+function same(actual, expected) {
+  const [a, e] = [JSON.stringify(actual), JSON.stringify(expected)];
+  if (a !== e) throw new Error(`expected ${e}, got ${a}`);
+}
+const tests = {
+  'el builds an element with attributes and children'() {
+    const node = Site.el(document, 'a', { href: '#x' }, '字');
+    same(node.outerHTML, '<a href="#x">字</a>');
+  },
+  'findPage returns the page'() {
+    same(Site.findPage(COURSE_FIXTURE.pages, 'first').title, '第一個主題');
+  },
+  'findPage names the file to fix when the page is unknown'() {
+    let message = '';
+    try { Site.findPage(COURSE_FIXTURE.pages, 'other'); } catch (e) { message = e.message; }
+    same(message.includes('other') && message.includes('course.js'), true);
+  },
+  'lessonsOf lists the lessons a chart comes from'() {
+    const doc = pageWithExample();
+    same(['#alpha', '#beta', '#sample'].map(id => Site.lessonsOf(doc.querySelector(id))), [['01'], ['01', '02'], []]);
+  },
+  'lessonTag names the lessons, with their titles on hover'() {
+    const doc = page();
+    const tag = id => Site.lessonTag(doc, COURSE_FIXTURE.lessons, doc.querySelector(id));
+    same([tag('#alpha').textContent, tag('#alpha').title], ['第 01 堂', '第 01 堂 第一課']);
+    same([tag('#beta').textContent, tag('#beta').title], ['第 01、02 堂', '第 01 堂 第一課\n第 02 堂 第二課']);
+  },
+  'lessonTag is nothing for a chart without a lesson'() {
+    const doc = pageWithExample();
+    same(Site.lessonTag(doc, COURSE_FIXTURE.lessons, doc.querySelector('#sample')), null);
+  },
+  'lessonTag names the file to fix when the lesson is unknown'() {
+    const doc = page();
+    let message = '';
+    try { Site.lessonTag(doc, {}, doc.querySelector('#alpha')); } catch (e) { message = e.message; }
+    same(message.includes('01') && message.includes('course.js'), true);
+  },
+  'enhanceChart tags the lesson beside the title, not in it'() {
+    const doc = page();
+    const chart = doc.querySelector('#beta');
+    Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons);
+    same([Site.titleOf(chart), chart.querySelector('h3 > .lesson').textContent], ['乙圖', '第 01、02 堂']);
+  },
+  'letterTag is the letter of a chart that opens up a box, and nothing for other charts'() {
+    const doc = page();
+    doc.querySelector('#beta').dataset.letter = 'B';
+    same(Site.letterTag(doc, doc.querySelector('#beta')).textContent, 'B');
+    same(Site.letterTag(doc, doc.querySelector('#alpha')), null);
+  },
+  'enhanceChart puts the letter before the title, not in it'() {
+    const doc = page();
+    const chart = doc.querySelector('#beta');
+    chart.dataset.letter = 'B';
+    Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons);
+    same([Site.titleOf(chart), chart.querySelector('h3').firstChild.className], ['乙圖', 'letter']);
+  },
+  'chartsIn lists the charts in page order'() {
+    same(Site.chartsIn(page()).map(c => c.id), ['alpha', 'beta']);
+  },
+  'itemsOf lists each clickable item once'() {
+    same(Site.itemsOf(page().querySelector('#alpha')), ['a1', 'a2']);
+  },
+  'partsIn lists the parts in page order, and none when there are none'() {
+    same([Site.partsIn(page()).map(p => p.id), Site.partsIn(page(FLAT))], [['one', 'two'], []]);
+  },
+  'isPart tells a part from a chart'() {
+    const doc = page();
+    same([Site.isPart(doc.querySelector('#one')), Site.isPart(doc.querySelector('#alpha'))], [true, false]);
+  },
+  'sectionsIn lists the top level: parts, and charts outside any part'() {
+    same(Site.sectionsIn(page()).map(s => s.id), ['one', 'two']);
+    same(Site.sectionsIn(page(FLAT)).map(s => s.id), ['alpha', 'beta']);
+    const mixed = page();
+    mixed.querySelector('#one').insertAdjacentHTML('beforebegin', EXAMPLE);
+    same(Site.sectionsIn(mixed).map(s => s.id), ['sample', 'one', 'two']);
+  },
+  'noteOrder follows the page and counts a shared item once'() {
+    same(Site.noteOrder(page()), ['overview', 'one', 'alpha', 'a1', 'a2', 'two', 'beta', 'b1']);
+    same(Site.noteOrder(page(FLAT)), ['overview', 'alpha', 'a1', 'a2', 'beta', 'b1']);
+  },
+  'neighbours gives the notes before and after'() {
+    same(Site.neighbours(['x', 'y', 'z'], 'y'), { prev: 'x', next: 'z' });
+    same(Site.neighbours(['x', 'y'], 'x'), { prev: null, next: 'y' });
+    same(Site.neighbours(['x', 'y'], 'y'), { prev: 'x', next: null });
+  },
+  'chartOf finds the chart of a chart or an item, and none for a part or the overview'() {
+    const doc = page();
+    same([Site.chartOf(doc, 'beta').id, Site.chartOf(doc, 'a1').id, Site.chartOf(doc, 'one'), Site.chartOf(doc, 'overview')],
+      ['beta', 'alpha', null, null]);
+  },
+  'headingOf finds the heading of a part or a chart, at either level'() {
+    const heading = (html, id) => Site.headingOf(page(html).querySelector(id)).outerHTML;
+    same([heading(PAGE, '#one'), heading(PAGE, '#alpha'), heading(FLAT, '#alpha')], ['<h2>第一部</h2>', '<h3>甲圖</h3>', '<h2>甲圖</h2>']);
+  },
+  'titleOf reads the heading before and after start puts tags beside it'() {
+    const doc = page();
+    const titles = () => ['#one', '#alpha', '#beta'].map(id => Site.titleOf(doc.querySelector(id)));
+    same(titles(), ['第一部', '甲圖', '乙圖']);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same(titles(), ['第一部', '甲圖', '乙圖']);
+  },
+  'start leaves the heading of a part a heading'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same(doc.querySelector('#one h2 button'), null);
+  },
+  'noteTemplate finds the note of an id, or nothing'() {
+    const doc = page();
+    same([Site.noteTemplate(doc, 'b1').dataset.for, Site.noteTemplate(doc, 'nope')], ['b1', null]);
+  },
+  'noteTitle reads the note heading, and is empty for a missing note'() {
+    same([Site.noteTitle(page(), 'a1'), Site.noteTitle(page(), 'nope')], ['第一項', '']);
+  },
+  'crumbOf says where an item sits in its chart'() {
+    same(['a2', 'b1'].map(id => Site.crumbOf(page(), id)), ['甲圖　2／2', '乙圖　1／2']);
+  },
+  'crumbOf follows the chart that was clicked for a shared item'() {
+    const doc = page();
+    same(Site.crumbOf(doc, 'a2', doc.querySelector('#beta')), '乙圖　2／2');
+  },
+  'resolveNote accepts known notes and falls back to the overview'() {
+    const order = ['overview', 'a1'];
+    same([Site.resolveNote(order, '#a1'), Site.resolveNote(order, '#nope'), Site.resolveNote(order, ''), Site.resolveNote(order, '#%E0%A4%A')],
+      ['a1', 'overview', 'overview', 'overview']);
+  },
+  'legendOf lists only what the chart uses'() {
+    const doc = page();
+    same(Site.legendOf(doc.querySelector('#alpha')).map(l => l.name), ['human', 'phase']);
+    same(Site.legendOf(doc.querySelector('#beta')).map(l => l.name), ['ai']);
+  },
+  'legendOf tells an opened box from a block, and explains the letters'() {
+    const doc = page();
+    const chart = doc.querySelector('#alpha');
+    chart.querySelector('.phase').classList.add('phase--ai');
+    chart.querySelector('svg').insertAdjacentHTML('beforeend', '<a class="letter" href="#beta"></a>');
+    same(Site.legendOf(chart).map(l => l.name), ['human', 'letter']);
+  },
+  'enhanceChart makes the items operable'() {
+    const doc = page();
+    const chart = doc.querySelector('#alpha');
+    Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons);
+    const item = chart.querySelector('[data-note="a1"]');
+    same([item.getAttribute('role'), item.getAttribute('tabindex'), item.getAttribute('aria-label')], ['button', '0', '第一項']);
+    same(chart.querySelectorAll('.legend span').length, 2);
+  },
+  'enhanceChart leaves the heading of a chart a heading'() {
+    const doc = page();
+    const chart = doc.querySelector('#alpha');
+    Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons);
+    same(chart.querySelector('h3 button'), null);
+  },
+  'enhanceChart makes the heading of an example a button that folds it, and opens no note'() {
+    const doc = pageWithExample();
+    Site.enhanceChart(doc, doc, doc.querySelector('#sample'), COURSE_FIXTURE.lessons);
+    const button = doc.querySelector('#sample h3 button');
+    same([button.getAttribute('aria-expanded'), button.hasAttribute('data-note')], ['false', false]);
+  },
+  'enhanceChart folds an example with its legend and its note, and leaves other charts alone'() {
+    const doc = pageWithExample();
+    doc.querySelectorAll('.chart').forEach(chart => Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons));
+    const fold = doc.querySelector('#sample .fold');
+    same([fold.hidden, ...['svg', '.legend', '.detail'].map(s => fold.querySelector(s) !== null)], [true, true, true, true]);
+    same(doc.querySelector('#alpha .fold'), null);
+  },
+  'setExample opens and closes an example, and ignores other charts'() {
+    const doc = pageWithExample();
+    doc.querySelectorAll('.chart').forEach(chart => Site.enhanceChart(doc, doc, chart, COURSE_FIXTURE.lessons));
+    const chart = doc.querySelector('#sample');
+    Site.setExample(chart, true);
+    same([Site.isFolded(chart), chart.querySelector('h3 button').getAttribute('aria-expanded')], [false, 'true']);
+    Site.setExample(chart, false);
+    same([Site.isFolded(chart), chart.querySelector('h3 button').getAttribute('aria-expanded')], [true, 'false']);
+    Site.setExample(doc.querySelector('#alpha'), false);
+  },
+  'isFolded is never true of a chart that is no example'() {
+    same(Site.isFolded(page().querySelector('#alpha')), false);
+  },
+  'an example starts folded'() {
+    same(startWithExample().folded(), true);
+  },
+  'the heading of an example opens it, and closes it again'() {
+    const { doc, folded } = startWithExample();
+    const heading = doc.querySelector('#sample h3 button');
+    heading.click();
+    const opened = folded();
+    heading.click();
+    same([opened, folded()], [false, true]);
+  },
+  'the heading of an example leaves the sheet closed'() {
+    const { doc } = startWithExample();
+    doc.querySelector('#sample h3 button').click();
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'the heading of an example leaves the address alone'() {
+    const { doc, env } = startWithExample();
+    doc.querySelector('#sample h3 button').click();
+    same(env.recorded, []);
+  },
+  'folding an example puts away the sheet that shows one of its items'() {
+    const { doc } = startWithExample();
+    doc.querySelector('#sample h3 button').click();
+    click(doc, '[data-note="s1"]');
+    doc.querySelector('#sample h3 button').click();
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'previous and next walk an open example'() {
+    const { doc, shown, next } = startWithExample();
+    doc.querySelector('#sample h3 button').click();
+    click(doc, '[data-note="s1"]');
+    next();
+    same(shown(), '範例二');
+  },
+  'an address that names an example, or an item in it, opens it'() {
+    same(startWithExample({ hash: () => '#sample' }).folded(), false);
+    const { folded, shown } = startWithExample({ hash: () => '#s2' });
+    same([folded(), shown()], [false, '範例二']);
+  },
+  'following a link in the directory opens the example'() {
+    let hash = '', follow;
+    const { folded } = startWithExample({ hash: () => hash, onHashChange: handler => { follow = handler; } });
+    hash = '#sample';
+    follow();
+    same(folded(), false);
+  },
+  'a link to the address already shown opens the example again'() {
+    const { doc, folded } = startWithExample({ hash: () => '#sample' });
+    doc.querySelector('#sample h3 button').click();
+    doc.querySelector('.directory a[href="#sample"]').click();
+    same(folded(), false);
+  },
+  'a link to the address already shown still closes the directory on a narrow screen'() {
+    const { doc } = startWithExample({ hash: () => '#sample', narrow: () => true });
+    doc.querySelector('.directory a[href="#sample"]').click();
+    same(doc.querySelector('.directory').hidden, true);
+  },
+  'buildTopbar shows the title first, then the directory button'() {
+    const bar = Site.buildTopbar(document, COURSE_FIXTURE.pages[1]);
+    same([bar.querySelector('h1').textContent, bar.querySelector('.no')], ['第一個主題', null]);
+    same(bar.lastElementChild.className, 'toggle');
+  },
+  'buildTopbar puts a label before the title when the page has one'() {
+    same(Site.buildTopbar(document, COURSE_FIXTURE.pages[0]).querySelector('h1').textContent, '課程總覽課程');
+  },
+  'nameOf is the title, after the label if there is one'() {
+    same(COURSE_FIXTURE.pages.slice(0, 3).map(p => Site.nameOf(document, p).map(n => n.textContent)), [['課程總覽', '課程'], ['第一個主題'], ['補充', '第二個主題']]);
+  },
+  'buildDirectory marks the current page and lists only its outline'() {
+    const nav = Site.buildDirectory(document, COURSE_FIXTURE, 'first', page());
+    same([...nav.querySelectorAll('a[href$=".html"]')].map(a => a.getAttribute('href')), ['index.html', 'first.html', 'second.html', 'third.html']);
+    same(nav.querySelector('[aria-current="page"]').getAttribute('href'), 'first.html');
+    same([...nav.querySelectorAll('.outline a')].map(a => a.getAttribute('href')), ['#one', '#alpha', '#two', '#beta']);
+  },
+  'buildDirectory puts the pages under their chapter, after those in none'() {
+    const nav = Site.buildDirectory(document, COURSE_FIXTURE, 'first', page());
+    same([...nav.querySelectorAll(':scope > ol > li > a')].map(a => a.getAttribute('href')), ['index.html']);
+    const chapters = [...nav.querySelectorAll(':scope > ol > li.chapter')];
+    same(chapters.map(c => c.querySelector('summary').textContent), ['章一起步', '章二進階']);
+    same(chapters.map(c => [...c.querySelectorAll(':scope > details > ol > li > a')].map(a => a.getAttribute('href'))),
+      [['first.html', 'second.html'], ['third.html']]);
+  },
+  'buildDirectory opens the chapter of the current page and folds the others'() {
+    const nav = Site.buildDirectory(document, COURSE_FIXTURE, 'third', page());
+    same([...nav.querySelectorAll('.chapter details')].map(d => d.open), [false, true]);
+  },
+  'buildDirectory opens every chapter on a page in none'() {
+    const nav = Site.buildDirectory(document, COURSE_FIXTURE, 'overview', page());
+    same([...nav.querySelectorAll('.chapter details')].map(d => d.open), [true, true]);
+  },
+  'buildDirectory lists the pages alone when the course has no chapters'() {
+    const course = { pages: [COURSE_FIXTURE.pages[0], { id: 'first', title: '第一個主題', page: 'first.html' }] };
+    const nav = Site.buildDirectory(document, course, 'first', page());
+    same([[...nav.querySelectorAll(':scope > ol > li > a')].map(a => a.getAttribute('href')), nav.querySelector('.chapter')], [['index.html', 'first.html'], null]);
+  },
+  'outlineLinks folds the charts of each part under its name, and puts an example apart'() {
+    const list = Site.outlineLinks(document, pageWithExample());
+    same([...list.querySelectorAll('.to-part > .part-name > a')].map(a => a.textContent), ['第一部', '第二部']);
+    same([...list.querySelectorAll('.to-part:first-child > ol a')].map(a => a.textContent), ['甲圖', '範例圖']);
+    same(list.querySelector('.to-example').textContent, '範例圖');
+  },
+  'outlineLinks starts with every part folded'() {
+    const list = Site.outlineLinks(document, page());
+    same([...list.querySelectorAll('.to-part > ol')].map(ol => ol.hidden), [true, true]);
+    same([...list.querySelectorAll('.part-name > button')].map(b => b.getAttribute('aria-expanded')), ['false', 'false']);
+  },
+  'outlineLinks names the button of a part for what it folds'() {
+    same(Site.outlineLinks(document, page()).querySelector('.part-name > button').getAttribute('aria-label'), '第一部的圖');
+  },
+  'setOutlinePart unfolds and folds a part, and says which'() {
+    const item = Site.outlineLinks(document, page()).querySelector('.to-part');
+    const state = () => [item.querySelector('ol').hidden, item.querySelector('button').getAttribute('aria-expanded')];
+    Site.setOutlinePart(item, true);
+    const opened = state();
+    Site.setOutlinePart(item, false);
+    same([opened, state()], [[false, 'true'], [true, 'false']]);
+  },
+  'start opens the part of the address in the directory, and only that one'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#b1' }));
+    same(unfolded(doc), [false, true]);
+  },
+  'following a link opens its part in the directory'() {
+    let hash = '', follow;
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => hash, onHashChange: handler => { follow = handler; } }));
+    hash = '#alpha';
+    follow();
+    same(unfolded(doc), [true, false]);
+  },
+  'clicking an item opens its part in the directory'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="b1"]');
+    same(unfolded(doc), [false, true]);
+  },
+  'the button beside a part unfolds it, and folds it again'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    const button = doc.querySelector('.outline .part-name > button');
+    button.click();
+    const opened = unfolded(doc);
+    button.click();
+    same([opened, unfolded(doc)], [[true, false], [false, false]]);
+  },
+  'choosing the name of an open part leaves it open'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#two' }));
+    doc.querySelector('.outline a[href="#two"]').click();
+    same(unfolded(doc), [false, true]);
+  },
+  'outlineLinks lists the charts of a page without parts'() {
+    const list = Site.outlineLinks(document, page(FLAT));
+    same([...list.children].map(li => [li.className, li.textContent]), [['to-chart', '甲圖'], ['to-chart', '乙圖']]);
+  },
+  'buildOverview shows the note of the page'() {
+    same(Site.buildOverview(document, page().querySelector('main')).querySelector('h2').textContent, '主題總覽');
+  },
+  'buildOverview leaves the outline to the directory'() {
+    same(Site.buildOverview(document, page().querySelector('main')).querySelector('.note-list, h3'), null);
+  },
+  'buildOverview styles its content as a note'() {
+    same(Site.buildOverview(document, page().querySelector('main')).className, 'overview note');
+  },
+  'buildOverview puts the skill count under the title'() {
+    const { doc, main } = picked(['a2', 'b1']);
+    same(Site.buildOverview(doc, main).querySelector('h2 + .skill-note').textContent, '這一頁有 2 項收進 /demo-skill。');
+  },
+  'start puts the overview first in the page'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same(doc.querySelector('main').firstElementChild.querySelector('h2').textContent, '主題總覽');
+  },
+  'buildSheet has a place for the crumb, the close button, the note and the navigation'() {
+    const sheet = Site.buildSheet(document);
+    same(['.crumb', '.close', '.sheet-body', '.sheet-nav'].map(s => sheet.querySelector(s) !== null), [true, true, true, true]);
+  },
+  'buildSheet labels its close button, and names it for what it closes'() {
+    const button = Site.buildSheet(document).querySelector('.close');
+    same([button.textContent, button.getAttribute('aria-label')], ['收起', '收起摘要']);
+  },
+  'start puts the sheet after the page, both inside the stage, in place of the panel'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same([[...doc.querySelector('.stage').children].map(c => c.matches('main') ? 'main' : c.className), doc.querySelector('.panel')], [['main', 'sheet'], null]);
+  },
+  'setDirectory hides the directory and relabels the button'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    Site.setDirectory(doc, false);
+    same([doc.querySelector('.directory').hidden, doc.querySelector('.toggle').textContent, doc.querySelector('.toggle').getAttribute('aria-expanded')],
+      [true, '展開目錄', 'false']);
+    Site.setDirectory(doc, true);
+    same([doc.querySelector('.directory').hidden, doc.querySelector('.toggle').textContent], [false, '收合目錄']);
+  },
+  'setDirectory hides the edge of the directory with it'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    Site.setDirectory(doc, false);
+    const hidden = [doc.querySelector('.splitter').hidden];
+    Site.setDirectory(doc, true);
+    same([...hidden, doc.querySelector('.splitter').hidden], [true, false]);
+  },
+  'start puts the edge of the directory between it and the page'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same([...doc.querySelector('.areas').children].map(c => c.classList[0]), ['directory', 'splitter', 'stage']);
+  },
+  'start restores the remembered width and ignores an unusable one'() {
+    const opened = saved => {
+      const doc = page();
+      Site.start(doc, COURSE_FIXTURE, fakeEnv({ load: key => key === 'course-notes-directory-width' ? saved : null }));
+      return doc.querySelector('.areas').style.getPropertyValue('--directory-width');
+    };
+    same([opened('420'), opened(''), opened(null), opened('wide'), opened('-5')], ['420px', '', '', '', '']);
+  },
+  'clampWidth leaves both the directory and the page usable'() {
+    same([Site.clampWidth(400.4, 720), Site.clampWidth(100, 720), Site.clampWidth(900, 720), Site.clampWidth(400, 100)], [400, 200, 720, 200]);
+  },
+  'roomFor is what the narrowest page leaves'() {
+    laidOut(areas => same(Site.roomFor(areas), 720));
+  },
+  'buildSplitter is a vertical separator the keyboard can reach'() {
+    const splitter = Site.buildSplitter(document);
+    same(['role', 'aria-orientation', 'tabindex', 'aria-label'].map(a => splitter.getAttribute(a)), ['separator', 'vertical', '0', '調整目錄寬度']);
+  },
+  'setDirectoryWidth sets the width, or returns to the default'() {
+    laidOut(areas => {
+      const now = () => [widthOf(areas), areas.querySelector('.splitter').getAttribute('aria-valuenow')];
+      Site.setDirectoryWidth(areas, 500);
+      const set = now();
+      Site.setDirectoryWidth(areas, null);
+      same([set, now()], [[500, '500'], [372, '372']]);
+    });
+  },
+  'dragging the edge resizes the directory and is remembered'() {
+    laidOut((areas, env) => {
+      drag(areas, 100);
+      same([widthOf(areas), env.store.get('course-notes-directory-width'), areas.classList.contains('is-resizing')], [472, '472', false]);
+    });
+  },
+  'dragging the edge stops at the narrowest directory and the narrowest page'() {
+    laidOut(areas => {
+      drag(areas, -5000);
+      const narrowest = widthOf(areas);
+      drag(areas, 5000);
+      same([narrowest, widthOf(areas)], [200, 720]);
+    });
+  },
+  'the edge stops following once released'() {
+    laidOut(areas => {
+      drag(areas, 50);
+      document.dispatchEvent(new PointerEvent('pointermove', { clientX: 0 }));
+      same(widthOf(areas), 422);
+    });
+  },
+  'a press on the edge without a drag changes nothing'() {
+    laidOut((areas, env, changed) => {
+      drag(areas, 0);
+      same([areas.style.getPropertyValue('--directory-width'), env.store.has('course-notes-directory-width'), changed], ['', false, []]);
+    });
+  },
+  'arrow keys move the edge a step and are remembered'() {
+    laidOut((areas, env) => {
+      pressOn(areas.querySelector('.splitter'), 'ArrowRight');
+      const wider = [widthOf(areas), env.store.get('course-notes-directory-width')];
+      pressOn(areas.querySelector('.splitter'), 'ArrowLeft');
+      same([wider, widthOf(areas)], [[396, '396'], 372]);
+    });
+  },
+  'a double click on the edge returns to the default and forgets the width'() {
+    laidOut((areas, env) => {
+      drag(areas, 100);
+      areas.querySelector('.splitter').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      same([widthOf(areas), env.store.get('course-notes-directory-width')], [372, '']);
+    });
+  },
+  'moving the edge tells the page each new width'() {
+    laidOut((areas, env, changed) => {
+      drag(areas, 100);
+      pressOn(areas.querySelector('.splitter'), 'ArrowRight');
+      areas.querySelector('.splitter').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+      same(changed, [472, 496, 372]);
+    });
+  },
+  'initialOpen prefers the remembered choice, then the screen width'() {
+    same(Site.initialOpen(fakeEnv({ load: () => 'false' })), false);
+    same(Site.initialOpen(fakeEnv({ load: () => 'true', wide: () => false })), true);
+    same(Site.initialOpen(fakeEnv({ wide: () => false })), false);
+  },
+  'browserEnv survives storage that throws'() {
+    const env = Site.browserEnv({ get localStorage() { throw new Error('blocked'); } });
+    env.save('k', 'v');
+    same(env.load('k'), null);
+  },
+  'start opens on the overview with the sheet closed'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same([doc.querySelector('.sheet').hidden, doc.title], [true, '第一個主題']);
+  },
+  'start puts the label of a page in the window title'() {
+    const doc = page(FLAT);
+    doc.body.dataset.page = 'overview';
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same(doc.title, '課程總覽 課程');
+  },
+  'start opens on the note in the address'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#a1' }));
+    same([doc.querySelector('.sheet').hidden, doc.querySelector('.sheet-body').textContent.includes('內容一')], [false, true]);
+  },
+  'clicking an item shows its note and marks it'() {
+    const doc = page();
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    doc.querySelector('[data-note="a1"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    same(doc.querySelector('.sheet-body h2').textContent, '第一項');
+    same([...doc.querySelectorAll('.is-selected')].map(n => n.dataset.note), ['a1']);
+    same(env.recorded, ['a1']);
+    same(doc.querySelector('.outline [aria-current="true"]').getAttribute('href'), '#alpha');
+  },
+  'an address naming a part leaves the sheet closed'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#two' }));
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'an address naming a chart leaves the sheet closed'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#beta' }));
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'an address naming a part marks it in the directory'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#two' }));
+    same(doc.querySelector('.outline [aria-current="true"]').getAttribute('href'), '#two');
+  },
+  'following a link to a chart puts the sheet away'() {
+    let hash = '#a1', follow;
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => hash, onHashChange: handler => { follow = handler; } }));
+    hash = '#beta';
+    follow();
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'start works on a page without parts'() {
+    const doc = page(FLAT);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#b1' }));
+    same([doc.querySelector('.sheet-body h2').textContent, doc.querySelector('.sheet .crumb').textContent], ['第三項', '乙圖　1／2']);
+  },
+  'Enter on an item works like a click'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    doc.querySelector('[data-note="b1"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    same(doc.querySelector('.sheet-body h2').textContent, '第三項');
+  },
+  'the next button walks through the items of the chart'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#a1' }));
+    doc.querySelector('.sheet-nav .next').click();
+    same([doc.querySelector('.sheet-body h2').textContent, doc.querySelector('.sheet-nav .prev').textContent], ['第二項', '上一項第一項']);
+  },
+  'the first item of a chart has no previous button'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#a1' }));
+    same(doc.querySelector('.sheet-nav .prev'), null);
+  },
+  'the last item of a chart has no next button'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => '#a2' }));
+    same(doc.querySelector('.sheet-nav .next'), null);
+  },
+  'previous and next follow the chart that was clicked for a shared item'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '#beta [data-note="a2"]');
+    same([doc.querySelector('.sheet-nav .prev').textContent, doc.querySelector('.sheet-nav .next')], ['上一項第三項', null]);
+  },
+  'the next button keeps to the chart that was clicked for a shared item'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '#beta [data-note="b1"]');
+    doc.querySelector('.sheet-nav .next').click();
+    same(doc.querySelector('.sheet .crumb').textContent, '乙圖　2／2');
+  },
+  'clicking an item opens the sheet'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    same(doc.querySelector('.sheet').hidden, false);
+  },
+  'opening the sheet marks the stage, so the page leaves room under it'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    const stage = doc.querySelector('.stage');
+    const before = stage.classList.contains('sheet-open');
+    click(doc, '[data-note="a1"]');
+    same([before, stage.classList.contains('sheet-open')], [false, true]);
+  },
+  'clicking another item while the sheet is open shows that note instead'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    click(doc, '[data-note="b1"]');
+    same([doc.querySelector('.sheet').hidden, doc.querySelector('.sheet-body h2').textContent], [false, '第三項']);
+  },
+  'the close button closes the sheet'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    doc.querySelector('.sheet .close').click();
+    same([doc.querySelector('.sheet').hidden, doc.querySelector('.stage').classList.contains('sheet-open')], [true, false]);
+  },
+  'closing the sheet clears the address'() {
+    const doc = page();
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    click(doc, '[data-note="a1"]');
+    doc.querySelector('.sheet .close').click();
+    same(env.recorded, ['a1', 'overview']);
+  },
+  'closing the sheet clears the selection'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    doc.querySelector('.sheet .close').click();
+    same(doc.querySelectorAll('.is-selected').length, 0);
+  },
+  'closing the sheet returns focus to the item that opened it'() {
+    const doc = framed();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    const item = doc.querySelector('[data-note="a1"]');
+    item.focus();
+    click(doc, '[data-note="a1"]');
+    doc.querySelector('.sheet .close').focus();
+    doc.querySelector('.sheet .close').click();
+    same(doc.activeElement === item, true);
+  },
+  'a click on blank space in the page closes the sheet'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    click(doc, '#one');
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'a click on blank space in a drawing closes the sheet'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    click(doc, '#beta svg');
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'a click on blank space clears the address'() {
+    const doc = page();
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    click(doc, '[data-note="a1"]');
+    click(doc, '#one');
+    same(env.recorded, ['a1', 'overview']);
+  },
+  'a click inside the sheet leaves it open'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    click(doc, '.sheet-body p');
+    same(doc.querySelector('.sheet').hidden, false);
+  },
+  'a click in the directory leaves the sheet open'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    click(doc, '.directory');
+    same(doc.querySelector('.sheet').hidden, false);
+  },
+  'a click on a link in the page leaves the sheet open'() {
+    const doc = page();
+    doc.querySelector('#one').insertAdjacentHTML('beforeend', '<p><a href="https://example.com/">原站</a></p>');
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    doc.querySelector('#one a[href^="https"]').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    same(doc.querySelector('.sheet').hidden, false);
+  },
+  'a click that ends a text selection in the page leaves the sheet open'() {
+    const doc = framed(PAGE.replace('<h2>第一部</h2>', '<h2>第一部</h2><p class="intro">一段說明。</p>'));
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    doc.getSelection().selectAllChildren(doc.querySelector('#one .intro'));
+    click(doc, '#one .intro');
+    same(doc.querySelector('.sheet').hidden, false);
+  },
+  'Escape closes the sheet'() {
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '[data-note="a1"]');
+    press(doc, 'Escape');
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'Escape leaves the address alone while the sheet is closed'() {
+    const doc = page();
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    press(doc, 'Escape');
+    same(env.recorded, []);
+  },
+  'an address with no note closes the sheet'() {
+    let hash = '#a1', follow;
+    const doc = page();
+    Site.start(doc, COURSE_FIXTURE, fakeEnv({ hash: () => hash, onHashChange: handler => { follow = handler; } }));
+    hash = '';
+    follow();
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'the directory button toggles and is remembered'() {
+    const doc = page();
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    doc.querySelector('.toggle').click();
+    same([doc.querySelector('.directory').hidden, env.store.get('course-notes-directory-open')], [true, 'false']);
+  },
+  'markSkill marks every place a picked item is drawn'() {
+    const { main } = picked(['a2']);
+    same([...main.querySelectorAll('[data-skill]')].map(n => [n.dataset.note, n.dataset.skill]), [['a2', 'demo-skill'], ['a2', 'demo-skill']]);
+  },
+  'markSkill takes every item of a chart picked by its id, wherever the item is drawn'() {
+    const { main } = picked(['alpha']);
+    same([...main.querySelectorAll('svg [data-skill]')].map(n => n.dataset.note), ['a1', 'a2', 'a3', 'a4', 'a2']);
+  },
+  'markSkill marks a chart picked whole, and only that chart'() {
+    const { chart } = picked(['alpha']);
+    same([chart('alpha').dataset.skill, chart('beta').dataset.skill ?? null], ['demo-skill', null]);
+  },
+  'markSkill names the skill on the page'() {
+    const { main } = picked(['b1']);
+    same(main.dataset.skill, 'demo-skill');
+  },
+  'markSkill circles a box with a copy of its shape behind it'() {
+    const box = picked(['a2']).chart('alpha').querySelector('[data-note="a2"]');
+    const ring = box.firstElementChild;
+    same([[...box.children].map(c => c.getAttribute('class') ?? c.tagName), ['x', 'y', 'width', 'height'].map(a => ring.getAttribute(a)), ring.getAttribute('aria-hidden')],
+      [['skill-ring', 'rect', 'text'], ['10', '10', '40', '20'], 'true']);
+  },
+  'markSkill circles a polygon box with a polygon'() {
+    const box = picked(['a3']).chart('alpha').querySelector('[data-note="a3"]');
+    same([...box.children].map(c => [c.tagName, c.getAttribute('class'), c.getAttribute('points')]),
+      [['polygon', 'skill-ring', '0,0 10,0 5,8'], ['polygon', null, '0,0 10,0 5,8']]);
+  },
+  'markSkill marks frames and arrows without a ring'() {
+    const { main } = picked(['a1', 'a4']);
+    same([main.querySelectorAll('svg [data-skill]').length, main.querySelectorAll('.skill-ring').length], [2, 0]);
+  },
+  'markSkill circles a box once when it is picked twice'() {
+    const { chart } = picked(['a2', 'a2']);
+    same(chart('alpha').querySelectorAll('[data-note="a2"] .skill-ring').length, 1);
+  },
+  'markSkill circles no box of a chart taken whole, but circles the same item elsewhere'() {
+    const { chart } = picked(['a2', 'alpha']);
+    same([chart('alpha').querySelectorAll('.skill-ring').length, chart('beta').querySelectorAll('[data-note="a2"] .skill-ring').length], [0, 1]);
+  },
+  'markSkill names the file to fix when a pick is not on the page'() {
+    let message = '';
+    try { picked(['zz']); } catch (e) { message = e.message; }
+    same(message.includes('zz') && message.includes('skills.js'), true);
+  },
+  'membersOf lists the items drawn wholly inside a frame'() {
+    const { chart } = picked([]);
+    same(Site.membersOf(chart('gamma').querySelector('[data-note="g1"]')).map(i => i.dataset.note), ['g2', 'g3', 'b1', 'g4', 'g5']);
+  },
+  'membersOf of a frame inside a frame lists only what it encloses'() {
+    const { chart } = picked([]);
+    same(Site.membersOf(chart('gamma').querySelector('[data-note="g2"]')).map(i => i.dataset.note), ['g3', 'b1']);
+  },
+  'membersOf of a box is empty'() {
+    const { chart } = picked([]);
+    same(Site.membersOf(chart('gamma').querySelector('[data-note="g3"]')), []);
+  },
+  'membersOf of a frame drawn without a shape is empty'() {
+    same(Site.membersOf(page().querySelector('#alpha [data-note="a1"]')), []);
+  },
+  'anchorOf keeps the innermost group of an item in view, or else the item'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g3"]'), ['g2', 'g3']);
+  },
+  'anchorOf keeps the one group of an item in view'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g4"]'), ['g1', 'g4']);
+  },
+  'anchorOf keeps the group of an arrow drawn inside it in view'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g5"]'), ['g1', 'g5']);
+  },
+  'anchorOf keeps a clicked group itself in view'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g2"]'), ['g2', 'g2']);
+  },
+  'anchorOf keeps the whole drawing in view for an item in no group'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g6"]'), ['canvas', 'g6']);
+  },
+  'anchorOf counts an item across the edge of a group as outside it'() {
+    same(anchored(SKILL_PAGE, '#gamma [data-note="g7"]'), ['canvas', 'g7']);
+  },
+  'anchorOf keeps the whole drawing in view on a chart whose frame has no shape'() {
+    same(anchored(PAGE, '#alpha [data-note="a2"]'), ['canvas', 'a2']);
+  },
+  'placeOf finds an item where it is drawn in the chart given'() {
+    const main = page(SKILL_PAGE).querySelector('main');
+    same(Site.placeOf(main, 'a2', main.querySelector('#beta')).closest('.chart').id, 'beta');
+  },
+  'placeOf finds an item in the first chart that draws it, when no chart is given'() {
+    const main = page(SKILL_PAGE).querySelector('main');
+    same(Site.placeOf(main, 'a2').closest('.chart').id, 'alpha');
+  },
+  'placeOf finds nothing for the overview'() {
+    same(Site.placeOf(page().querySelector('main'), 'overview'), null);
+  },
+  'sheetPlan makes the sheet half the page area'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 300 }, item: { top: 1100, height: 40 } }).height, 400);
+  },
+  'sheetPlan keeps the sheet at least 240px tall on a short page area'() {
+    same(Site.sheetPlan({ view: { height: 400 }, block: { top: 1000, height: 100 }, item: { top: 1100, height: 40 } }).height, 240);
+  },
+  'sheetPlan puts the block in the middle of the room above the sheet'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 300 }, item: { top: 1100, height: 40 } }).scrollTop, 950);
+  },
+  'sheetPlan keeps a block that leaves exactly a gap above and below it'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 368 }, item: { top: 1100, height: 40 } }).scrollTop, 984);
+  },
+  'sheetPlan puts the item in the middle in place of a block too tall for the room'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 369 }, item: { top: 1100, height: 40 } }).scrollTop, 920);
+  },
+  'sheetPlan does not scroll above the start of the page'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 8, height: 300 }, item: { top: 20, height: 40 } }).scrollTop, 0);
+  },
+  'sheetPlan starts an item too tall for the room a gap below the top'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 500, height: 900 }, item: { top: 500, height: 700 } }), { scrollTop: 484, height: 400 });
+  },
+  'sheetPlan leaves an open sheet alone while the block is in view above it'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 300 }, item: { top: 1100, height: 40 }, current: { scrollTop: 980, height: 400 } }),
+      { scrollTop: 980, height: 400 });
+  },
+  'sheetPlan moves an open sheet when the block runs under it'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 300 }, item: { top: 1100, height: 40 }, current: { scrollTop: 900, height: 450 } }),
+      { scrollTop: 950, height: 400 });
+  },
+  'sheetPlan moves an open sheet when the block starts above the page area'() {
+    same(Site.sheetPlan({ view: { height: 800 }, block: { top: 1000, height: 300 }, item: { top: 1100, height: 40 }, current: { scrollTop: 1010, height: 400 } }),
+      { scrollTop: 950, height: 400 });
+  },
+  'acrossPlan leaves a drawing alone when the item is in view'() {
+    same(Site.acrossPlan({ width: 150, scrollLeft: 10, item: { left: 40, width: 40 } }), 10);
+  },
+  'acrossPlan scrolls a drawing left until the item is a gap inside its right edge'() {
+    same(Site.acrossPlan({ width: 150, scrollLeft: 0, item: { left: 220, width: 40 } }), 126);
+  },
+  'acrossPlan scrolls a drawing right until the item is a gap inside its left edge'() {
+    same(Site.acrossPlan({ width: 150, scrollLeft: 200, item: { left: 20, width: 40 } }), 4);
+  },
+  'acrossPlan does not scroll before the start of a drawing'() {
+    same(Site.acrossPlan({ width: 150, scrollLeft: 100, item: { left: 8, width: 40 } }), 0);
+  },
+  'acrossPlan shows the start of an item wider than the drawing'() {
+    same(Site.acrossPlan({ width: 150, scrollLeft: 0, item: { left: 100, width: 300 } }), 84);
+  },
+  'showing an item puts its group in the middle of the room above the sheet'() {
+    const { doc, from } = placed();
+    click(doc, '#gamma [data-note="g3"]');
+    same(from('#gamma [data-note="g2"]'), 40);
+  },
+  'showing an item makes the sheet half the page area'() {
+    const { doc, height } = placed({}, 'main { height: 600px }');
+    click(doc, '#gamma [data-note="g3"]');
+    same(height(), '300px');
+  },
+  'showing an item keeps the sheet 240px tall on a short page area'() {
+    const { doc, height } = placed();
+    click(doc, '#gamma [data-note="g3"]');
+    same(height(), '240px');
+  },
+  'a group too tall to fit above the sheet leaves the place to the item'() {
+    const { doc, from } = placed({}, 'main { height: 300px }');
+    click(doc, '#gamma [data-note="g3"]');
+    same(from('#gamma [data-note="g3"]'), 20);
+  },
+  'an item whose group is in view above the sheet leaves the page and the sheet as they are'() {
+    const { doc, main, height } = placed();
+    click(doc, '#gamma [data-note="g4"]'); // g1 in place; g2 inside it
+    const before = [main.scrollTop, height()];
+    click(doc, '#gamma [data-note="g3"]');
+    same([main.scrollTop, height()], before);
+  },
+  'an address places its note as a click does'() {
+    const { from } = placed({ hash: () => '#g3' });
+    same(from('#gamma [data-note="g2"]'), 40);
+  },
+  'an address scrolls the part it names a gap below the top of the page area'() {
+    const { from } = placed({ hash: () => '#two' });
+    same(from('#two'), 16);
+  },
+  'an address scrolls the chart it names a gap below the top of the page area'() {
+    const { from } = placed({ hash: () => '#beta' });
+    same(from('#beta'), 16);
+  },
+  'an address places its note at once, rather than sliding the page there'() {
+    const { from } = placed({ hash: () => '#g3' }, 'main { scroll-behavior: smooth }');
+    same(from('#gamma [data-note="g2"]'), 40);
+  },
+  'an address scrolls a narrow drawing to its note at once'() {
+    const { doc } = placed({ hash: () => '#g6' }, '#gamma .canvas { width: 150px; overflow-x: auto; scroll-behavior: smooth }');
+    same(doc.querySelector('#gamma .canvas').scrollLeft, 126);
+  },
+  'the sheet opens at its height rather than growing into it'() {
+    const { doc } = placed({ hash: () => '#g3' }, '.stage { --sheet-height: 100px } .sheet { height: var(--sheet-height); transition: height 10s }');
+    same(getComputedStyle(doc.querySelector('.sheet')).height, '240px');
+  },
+  'the next button places the note it goes to'() {
+    const { doc, from } = placed({ hash: () => '#g2' });
+    doc.querySelector('.sheet-nav .next').click();
+    same(from('#gamma [data-note="g2"]'), 40);
+  },
+  'a resize places the sheet again'() {
+    let resize;
+    const { doc, main, height } = placed({ onResize: handler => { resize = handler; } });
+    click(doc, '#gamma [data-note="g3"]');
+    main.style.height = '600px';
+    resize();
+    same(height(), '300px');
+  },
+  'folding the directory places the sheet again'() {
+    const { doc, main, height } = placed();
+    click(doc, '#gamma [data-note="g3"]');
+    main.style.height = '600px';
+    doc.querySelector('.toggle').click();
+    same(height(), '300px');
+  },
+  'itemsOf lists the entries of a listing in their order, then what is only drawn'() {
+    same(Site.itemsOf(page(LIST_PAGE).querySelector('#delta')), ['d1', 'd2', 'd3', 'd4', 'd9']);
+  },
+  'anchorOf keeps an entry in view with its group in the listing'() {
+    const { block, item } = Site.anchorOf(page(LIST_PAGE).querySelector('.listing [data-note="d3"]'));
+    same([block.dataset.note, block.closest('svg').classList.contains('listing'), item.dataset.note], ['d2', true, 'd3']);
+  },
+  'anchorOf keeps an entry in view with a group that has no note'() {
+    const { block } = Site.anchorOf(page(LIST_PAGE).querySelector('.listing [data-note="d1"]'));
+    same(block.querySelector('.phase-label').textContent, '一生');
+  },
+  'placeOf finds an item at its entry rather than in the drawing'() {
+    const main = page(LIST_PAGE).querySelector('main');
+    same([Site.placeOf(main, 'd1'), Site.placeOf(main, 'd9')].map(at => at.closest('svg').classList.contains('listing')), [true, false]);
+  },
+  'markSkill takes the entries of a chart picked whole'() {
+    const doc = page(LIST_PAGE);
+    const main = doc.querySelector('main');
+    Site.markSkill(doc, main, { skill: 'demo-skill', picks: ['delta'] });
+    same(Site.pickedOf(main.querySelector('#delta')), ['d1', 'd2', 'd3', 'd4', 'd9']);
+  },
+  'markSkill rings an entry picked on its own, as it rings a drawn box'() {
+    const doc = page(LIST_PAGE);
+    const main = doc.querySelector('main');
+    Site.markSkill(doc, main, { skill: 'demo-skill', picks: ['d3'] });
+    const entry = main.querySelector('.listing [data-note="d3"]');
+    same([Site.pickedOf(main.querySelector('#delta')), entry.classList.contains('skill-mark'), entry.querySelector('.skill-ring') !== null], [['d3'], true, true]);
+  },
+  'enhanceChart makes the entries operable and names them'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    same([...doc.querySelectorAll('.listing [data-note]')].map(e => [e.getAttribute('role'), e.getAttribute('tabindex'), e.getAttribute('aria-label')]),
+      [['button', '0', '丁一'], ['button', '0', '一組'], ['button', '0', '丁三'], ['button', '0', '丁四']]);
+  },
+  'clicking an entry opens its note in the sheet'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '.listing [data-note="d3"]');
+    same([doc.querySelector('.sheet').hidden, doc.querySelector('.sheet-body h2').textContent], [false, '丁三']);
+  },
+  'clicking a group in the listing opens its note'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '.listing [data-note="d2"]');
+    same([doc.querySelector('.sheet').hidden, doc.querySelector('.sheet-body h2').textContent], [false, '一組']);
+  },
+  'pressing Enter on an entry opens its note'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    pressOn(doc.querySelector('.listing [data-note="d4"]'), 'Enter');
+    same(doc.querySelector('.sheet-body h2').textContent, '丁四');
+  },
+  'clicking a drawn item with an entry leaves the sheet shut and the address alone'() {
+    const doc = page(LIST_PAGE);
+    const env = fakeEnv();
+    Site.start(doc, COURSE_FIXTURE, env);
+    click(doc, `${DRAWN} [data-note="d2"]`);
+    same([doc.querySelector('.sheet').hidden, env.recorded], [true, []]);
+  },
+  'clicking a drawn group with an entry brings that group a gap below the top'() {
+    const { doc, from } = listed();
+    click(doc, `${DRAWN} [data-note="d2"]`);
+    same(from('.listing [data-note="d2"]'), 16);
+  },
+  'clicking a drawn item with an entry brings the group of the entry a gap below the top'() {
+    const { doc, from } = listed();
+    click(doc, `${DRAWN} [data-note="d1"]`);
+    same(from('.listing .phase:not([data-note])'), 16);
+  },
+  'clicking a drawn item with an entry takes focus to the entry and marks it'() {
+    const { doc } = listed();
+    click(doc, `${DRAWN} [data-note="d1"]`);
+    const entry = doc.querySelector('.listing [data-note="d1"]');
+    same([doc.activeElement === entry, entry.classList.contains('is-reached')], [true, true]);
+  },
+  'clicking a drawn item with an entry puts an open sheet away'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '.listing [data-note="d3"]');
+    click(doc, `${DRAWN} [data-note="d1"]`);
+    same(doc.querySelector('.sheet').hidden, true);
+  },
+  'clicking an item that is only drawn opens its note'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, `${DRAWN} [data-note="d9"]`);
+    same(doc.querySelector('.sheet-body h2').textContent, '只畫在圖裡');
+  },
+  'an item reached by its address is placed at its entry'() {
+    const { from } = listed({ hash: () => '#d3' });
+    same(from('.listing [data-note="d2"]'), 50); // the group d3 is in
+  },
+  'the sheet steps from a group in the listing to its first entry'() {
+    const doc = page(LIST_PAGE);
+    Site.start(doc, COURSE_FIXTURE, fakeEnv());
+    click(doc, '.listing [data-note="d2"]');
+    doc.querySelector('.sheet-nav .next').click();
+    same(doc.querySelector('.sheet-body h2').textContent, '丁三');
+  },
+  'moving the edge of the directory places the sheet again'() {
+    const { doc, main, height } = placed();
+    click(doc, '#gamma [data-note="g3"]');
+    main.style.height = '600px';
+    pressOn(doc.querySelector('.splitter'), 'ArrowRight');
+    same(height(), '300px');
+  },
+  'showing an item past the edge of a narrow drawing scrolls the drawing to it'() {
+    const { doc } = placed({}, '#gamma .canvas { width: 150px; overflow-x: auto }');
+    click(doc, '#gamma [data-note="g6"]');
+    same(doc.querySelector('#gamma .canvas').scrollLeft, 126);
+  },
+  'a click scrolls a narrow drawing at once, leaving the smooth scroll to the page'() {
+    const { doc } = placed({}, '#gamma .canvas { width: 150px; overflow-x: auto; scroll-behavior: smooth }');
+    click(doc, '#gamma [data-note="g6"]');
+    same(doc.querySelector('#gamma .canvas').scrollLeft, 126);
+  },
+  'the sheet keeps clear of what the page area takes on its right, such as a scrollbar'() {
+    const { doc } = placed({}, 'main { border-right: 12px solid transparent }');
+    click(doc, '#gamma [data-note="g3"]');
+    same(doc.querySelector('.stage').style.getPropertyValue('--scrollbar'), '12px');
+  },
+  'closing the sheet gives focus back without scrolling the page'() {
+    const { doc, main } = placed();
+    doc.querySelector('#gamma [data-note="g3"]').focus();
+    click(doc, '#gamma [data-note="g3"]');
+    main.scrollTop = 0;
+    doc.querySelector('.sheet .close').focus();
+    doc.querySelector('.sheet .close').click();
+    same(main.scrollTop, 0);
+  },
+  'markSkill takes every item drawn inside a picked group'() {
+    const { chart } = picked(['g2']);
+    same(Site.pickedOf(chart('gamma')), ['g2', 'g3', 'b1']);
+  },
+  'markSkill takes a member of a picked group wherever it is drawn'() {
+    const { chart } = picked(['g2']);
+    same(Site.pickedOf(chart('beta')), ['b1']);
+  },
+  'markSkill draws one mark for a picked group and none inside it'() {
+    const { chart } = picked(['g1']);
+    same([[...chart('gamma').querySelectorAll('.skill-mark')].map(i => i.dataset.note), chart('gamma').querySelectorAll('.skill-ring').length], [['g1'], 0]);
+  },
+  'markSkill circles a member of a picked group where it is drawn outside the group'() {
+    const { chart } = picked(['g2']);
+    same(chart('beta').querySelectorAll('[data-note="b1"] .skill-ring').length, 1);
+  },
+  'markSkill marks a picked item that no frame covers'() {
+    const { main } = picked(['a2']);
+    same([...main.querySelectorAll('.skill-mark')].map(i => [i.closest('.chart').id, i.dataset.note]), [['alpha', 'a2'], ['beta', 'a2']]);
+  },
+  'markSkill marks nothing inside a chart taken whole, but marks the same item elsewhere'() {
+    const { main } = picked(['alpha']);
+    same([...main.querySelectorAll('.skill-mark')].map(i => [i.closest('.chart').id, i.dataset.note]), [['beta', 'a2']]);
+  },
+  'markSkill leaves a page without picks alone'() {
+    const doc = page(SKILL_PAGE);
+    const main = doc.querySelector('main');
+    Site.markSkill(doc, main, undefined);
+    same([main.dataset.skill ?? null, main.querySelectorAll('[data-skill]').length], [null, 0]);
+  },
+  'pickedOf lists the picked items of a chart once each'() {
+    const { chart } = picked(['a4', 'a2']);
+    same([Site.pickedOf(chart('alpha')), Site.pickedOf(chart('beta'))], [['a2', 'a4'], ['a2']]);
+  },
+  'skillTag counts the picked items of a chart'() {
+    const { doc, chart } = picked(['a2']);
+    const tag = Site.skillTag(doc, chart('alpha'));
+    same([tag.className, tag.textContent, tag.title], ['skill-tag', 'skill 1/4', '4 項裡有 1 項收進 /demo-skill']);
+  },
+  'skillTag is absent for a chart with nothing picked'() {
+    const { doc, chart } = picked(['b1']);
+    same(Site.skillTag(doc, chart('alpha')), null);
+  },
+  'skillLine says a picked item is taken'() {
+    const { doc, main } = picked(['a2']);
+    const line = Site.skillLine(doc, main, 'a2');
+    same([line.className, line.textContent, line.querySelector('code').textContent], ['skill-note', '收進 /demo-skill。', '/demo-skill']);
+  },
+  'skillLine says nothing for an item left out'() {
+    const { doc, main } = picked(['a2']);
+    same(Site.skillLine(doc, main, 'a3'), null);
+  },
+  'skillLine counts the picked items of the page on the overview'() {
+    const { doc, main } = picked(['a2', 'b1']);
+    same(Site.skillLine(doc, main, 'overview').textContent, '這一頁有 2 項收進 /demo-skill。');
+  },
+  'skillLine says nothing on a page without picks'() {
+    const doc = page(SKILL_PAGE);
+    same(Site.skillLine(doc, doc.querySelector('main'), 'overview'), null);
+  },
+  'legendOf names the circled items first'() {
+    const { chart } = picked(['a2']);
+    same(Site.legendOf(chart('alpha')).map(l => l.name), ['skill', 'human', 'phase']);
+  },
+  'legendOf leaves the ring out of a chart taken whole'() {
+    const { chart } = picked(['alpha']);
+    same(Site.legendOf(chart('alpha')).map(l => l.name), ['human', 'phase']);
+  },
+  'outlineLinks tags the charts that have picked items'() {
+    const { doc, main } = picked(['a2']);
+    same([...Site.outlineLinks(doc, main).querySelectorAll('.skill-tag')].map(t => [t.closest('a').getAttribute('href'), t.textContent]),
+      [['#alpha', 'skill 1/4'], ['#beta', 'skill 1/2']]);
+  },
+  'start circles the picks listed for its page'() {
+    const doc = page(SKILL_PAGE);
+    Site.start(doc, { ...COURSE_FIXTURE, skills: { first: { skill: 'demo-skill', picks: ['a2'] }, second: { skill: 'other', picks: ['b1'] } } }, fakeEnv());
+    same([...doc.querySelectorAll('svg [data-skill]')].map(n => n.dataset.note), ['a2', 'a2']);
+  },
+  'start puts the count beside the title of a chart'() {
+    const doc = page(SKILL_PAGE);
+    Site.start(doc, { ...COURSE_FIXTURE, skills: { first: { skill: 'demo-skill', picks: ['a2'] } } }, fakeEnv());
+    same(doc.querySelector('#alpha h3 .skill-tag').textContent, 'skill 1/4');
+  },
+  'start shows the skill line under the title of a picked item'() {
+    const doc = page(SKILL_PAGE);
+    Site.start(doc, { ...COURSE_FIXTURE, skills: { first: { skill: 'demo-skill', picks: ['a2'] } } }, fakeEnv());
+    doc.querySelector('#alpha [data-note="a2"]').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    same([...doc.querySelector('.sheet-body').children].slice(0, 3).map(c => c.textContent), ['第二項', '收進 /demo-skill。', '內容二']);
+  },
+};
+
+const lines = Object.entries(tests).map(([name, run]) => {
+  try { run(); return `ok    ${name}`; } catch (e) { return `FAIL  ${name}: ${e.message}`; }
+});
+const failed = lines.filter(l => l.startsWith('FAIL')).length;
+document.getElementById('result').textContent = `${lines.length - failed} passed, ${failed} failed\n\n${lines.join('\n')}`;
+</script>
+</body>
+</html>

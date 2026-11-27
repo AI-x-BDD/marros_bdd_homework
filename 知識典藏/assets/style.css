@@ -1,0 +1,430 @@
+/* Three areas: top bar, directory, charts. site.js builds the shell; the note of an item that
+   is clicked slides up in a sheet over the bottom of the charts, so the eye stays in one column.
+   What a part or a chart says is in the page: its introduction, then its drawing, then its note.
+   Colour says who owns a thing: human, ai, or trouble (what goes wrong).
+   Accent is kept for the current selection; skill circles what a skill takes from the notes. */
+:root {
+  --paper: #f3f6f8;
+  --panel: #ffffff;
+  --ink: #1c2b3a;
+  --ink-muted: #586a7c;
+  --grid: #e9eef2;
+  --frame: #a9b6c2;
+  --box: #ffffff;
+  --box-stroke: #8c9baa;
+  --arrow: #6e7f90;
+  --human: #b7791f;
+  --human-fill: #fbf0da;
+  --human-ink: #6b4410;
+  --ai: #0f766e;
+  --ai-fill: #e2f3f0;
+  --ai-ink: #0b4f4a;
+  --trouble: #b23a2e;
+  --trouble-fill: #fbe9e6;
+  --trouble-ink: #7a2219;
+  --skill: #c026d3;
+  --skill-fill: #fbe8fd;
+  --skill-ink: #86198f;
+  --accent: #2747c9;
+  --accent-tint: rgba(39, 71, 201, 0.07);
+  --code-bg: #eef2f5;
+  --rule: #dce3e9;
+  --shadow: rgb(28 43 58 / 0.16);
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #11171d;
+    --panel: #19212a;
+    --ink: #e3e9ef;
+    --ink-muted: #9aa9b7;
+    --grid: #1e2832;
+    --frame: #4a5866;
+    --box: #19212a;
+    --box-stroke: #6b7b8b;
+    --arrow: #8494a4;
+    --human: #e3b25c;
+    --human-fill: #382a12;
+    --human-ink: #f5ddb0;
+    --ai: #5cc8b8;
+    --ai-fill: #12332f;
+    --ai-ink: #bdede5;
+    --trouble: #f0948a;
+    --trouble-fill: #3a1c18;
+    --trouble-ink: #f8cfc9;
+    --skill: #e879f9;
+    --skill-fill: #3b1640;
+    --skill-ink: #f5d0fe;
+    --accent: #8ea4ff;
+    --accent-tint: rgba(142, 164, 255, 0.1);
+    --code-bg: #222c36;
+    --rule: #2a3540;
+    --shadow: rgb(0 0 0 / 0.55);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Top bar */
+.topbar {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 14px 24px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar h1 { margin: 0; font-size: 30px; line-height: 1.3; text-wrap: balance; }
+.topbar .no { margin-right: 0.6em; color: var(--ink-muted); }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 9px;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.toggle:hover { border-color: var(--accent); color: var(--accent); }
+/* Drawn in CSS: a window whose left column is filled while the directory is open. */
+.toggle::before {
+  content: "";
+  width: 16px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 3px;
+}
+.toggle[aria-expanded="true"]::before { background: linear-gradient(90deg, currentColor 5px, transparent 5px); }
+
+/* Areas */
+.areas {
+  display: grid;
+  /* The least widths match DIRECTORY_MIN and PAGE_MIN in site.js; the edge between takes no room. */
+  grid-template-columns: max(200px, min(var(--directory-width, 372px), 100% - 480px)) 0 minmax(0, 1fr);
+  min-height: 0;
+}
+.areas.directory-closed { grid-template-columns: minmax(0, 1fr); }
+.areas.is-resizing { cursor: col-resize; user-select: none; }
+
+/* The edge of the directory. Its area leans right, so it does not cover the directory's scrollbar. */
+.splitter { position: relative; z-index: 1; width: 0; outline: none; cursor: col-resize; touch-action: none; }
+.splitter::before { content: ""; position: absolute; inset: 0 -9px 0 -3px; }
+.splitter::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 22px);
+  left: -3px;
+  width: 5px;
+  height: 44px;
+  border-radius: 3px;
+  background: var(--frame);
+}
+.splitter:hover::after, .splitter:focus-visible::after, .is-resizing .splitter::after { top: 0; height: 100%; border-radius: 0; background: var(--accent); }
+.areas > * { min-height: 0; min-width: 0; }
+
+/* Directory */
+.directory { overflow-y: auto; padding: 18px 12px 32px; border-right: 1px solid var(--rule); font-size: 15px; line-height: 1.55; }
+.directory ol { margin: 0; padding: 0; list-style: none; }
+.directory a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.directory a:hover { background: var(--accent-tint); }
+.directory .no { display: block; color: var(--ink-muted); font-size: 13px; }
+.directory [aria-current="page"] { font-weight: 700; }
+.directory .outline { margin: 2px 0 12px 12px; border-left: 1px solid var(--rule); counter-reset: part; }
+.directory .outline a { padding: 4px 6px 4px 12px; font-size: 14px; }
+.to-part { counter-increment: part; }
+.to-part:not(:first-child) { margin-top: 10px; }
+.directory .part-name { display: flex; align-items: center; gap: 2px; }
+.directory .part-name > a { flex: 1; font-size: 15px; font-weight: 700; }
+.part-name > a::before { content: counter(part, cjk-ideographic) "、"; }
+/* Folds a part's charts, with the chevron a chapter folds with. */
+.directory .part-name > button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: none; border: 0; border-radius: 8px; color: var(--ink-muted); }
+.directory .part-name > button:hover { background: var(--accent-tint); color: var(--accent); }
+.directory .part-name > button::before { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.directory .part-name > button[aria-expanded="true"]::before { margin-top: 4px; transform: rotate(-135deg); }
+.directory .to-part ol a { padding-left: 22px; }
+.directory .outline .to-example a { padding-left: 34px; color: var(--ink-muted); font-size: 13px; }
+.directory .outline [aria-current="true"] { color: var(--accent); background: var(--accent-tint); }
+/* A chapter folds like the course's own sidebar: a chevron at the right of its name. */
+.directory .chapter { margin-top: 12px; }
+.directory .chapter summary { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; list-style: none; }
+.directory .chapter summary::-webkit-details-marker { display: none; }
+.directory .chapter summary:hover { background: var(--accent-tint); }
+.directory .chapter summary .no { font-weight: 400; }
+.directory .chapter summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 6px 2px 0 auto; border-right: 1.5px solid var(--ink-muted); border-bottom: 1.5px solid var(--ink-muted); transform: rotate(-135deg); }
+.directory .chapter details:not([open]) summary::after { margin-top: 3px; transform: rotate(45deg); }
+.directory .chapter details > ol { margin: 2px 0 0 12px; padding-left: 4px; border-left: 2px solid var(--rule); }
+
+/* The charts and the sheet that slides up over them; site.js sets the height of the sheet.
+   While it is open, the charts get a page area of room below their end, so that site.js
+   can scroll even the last block to the top. The room is content, not padding: a scrolling
+   box grows to hold its padding, and would run past the bottom edge the sheet sits on. */
+.stage {
+  --sheet-height: max(50%, 240px);
+  container-type: size;
+  position: relative;
+  overflow: hidden; /* the sheet slides in from the bottom edge, not from below the page */
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.stage.sheet-open main::after { content: ""; display: block; height: 100cqh; }
+
+/* Charts */
+main { overflow-y: auto; padding: 24px 28px 64px; counter-reset: part; }
+main .part { max-width: 1000px; margin: 0 auto; scroll-margin-top: 24px; counter-increment: part; }
+main :is(.part, .chart) + .part { margin-top: 72px; }
+.part > h2 { margin: 0 0 24px; padding-top: 12px; border-top: 4px solid currentColor; font-size: 30px; line-height: 1.35; }
+.part > h2::before { content: counter(part, cjk-ideographic) "、"; }
+.chart { max-width: 1000px; margin: 0 auto; scroll-margin-top: 24px; }
+.chart + .chart { margin-top: 44px; }
+/* The thread between charts: what a part or a chart answers, how it follows on, how to read it. */
+.intro { max-width: 46em; margin: 0 0 16px; font-size: 16px; line-height: 1.85; }
+.intro p { margin: 0 0 8px; }
+.part > .intro { margin: -8px 0 36px; font-size: 17px; }
+/* What the sources say about a chart, read on from its drawing. */
+.detail { max-width: 46em; margin-top: 20px; font-size: 16px; line-height: 1.85; }
+.detail > :last-child { margin-bottom: 0; }
+.note .scroll { overflow-x: auto; margin: 6px 0 14px; } /* a wide table scrolls by itself, not the page or the sheet */
+.note .scroll table { margin: 0; }
+/* A message laid out part by part, so the anatomy chart reads against a real one. */
+.sample { margin: 12px 0 8px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
+.sample figcaption { margin-bottom: 12px; color: var(--ink-muted); font-size: 13px; }
+.sample-row { display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: 12px; align-items: start; }
+.sample-label { color: var(--ink-muted); font-size: 13px; font-weight: 600; line-height: 1.9; }
+.sample .sample-gap { margin: 4px 0 4px calc(2.5em + 12px); color: var(--ink-muted); font-size: 12px; }
+.sample code { padding: 0; background: none; font: 14px/1.7 var(--mono); }
+.sample-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sample-lines { display: grid; gap: 6px; min-width: 0; }
+.slots { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.slot { display: inline-flex; flex-direction: column; align-items: center; }
+.slot > span { padding: 0 4px; border-bottom: 2px solid var(--box-stroke); white-space: pre; }
+.slot--text { flex: 0 1 auto; min-width: 0; }
+.slot--text > span { white-space: normal; overflow-wrap: anywhere; }
+.slot > small { color: var(--ink-muted); font: 11px/1.5 var(--sans); }
+.chart > h2, .chart > h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding-left: 12px; border-left: 6px solid currentColor; font-size: 22px; line-height: 1.3; }
+/* Which lesson a chart comes from: beside the title, quieter than it. */
+.lesson { flex: none; padding: 1px 10px; border: 1px solid var(--frame); border-radius: 999px; color: var(--ink-muted); font-size: 13px; font-weight: 400; line-height: 1.6; }
+/* The letter of a box, and of the chart that opens it up. */
+:is(h2, h3) > .letter { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--panel); font-size: 17px; }
+.canvas {
+  overflow-x: auto;
+  padding: 14px 12px;
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.canvas svg { display: block; width: 100%; min-width: 460px; max-width: 900px; height: auto; margin-inline: auto; }
+/* The items of a chart listed below its drawing, one box to a row, drawn at the drawing's scale
+   so they read as the drawing does. The drawing leads to a row; the row opens the item's note. */
+.canvas svg + svg { margin-top: 20px; }
+/* An example belongs to the chart above it, and is folded until asked for. */
+.chart + .chart[data-example] { margin-top: 18px; }
+.chart[data-example] > :is(h2, h3) { margin: 0; padding: 0; border: 0; font-size: 17px; line-height: 1.6; }
+.chart[data-example] > :is(h2, h3) button { flex: 1; padding: 8px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; font: inherit; text-align: left; }
+.chart[data-example] button::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--ink-muted); }
+.chart[data-example] button[aria-expanded="true"]::before { content: "▾"; }
+.chart[data-example] > :is(h2, h3) button:hover { border-color: var(--accent); color: var(--accent); }
+.fold { margin-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 4px 0; color: var(--ink-muted); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 14px; height: 14px; border: 1px solid; border-radius: 3px; }
+.legend .human { background: var(--human-fill); border-color: var(--human); }
+.legend .ai { background: var(--ai-fill); border-color: var(--ai); }
+.legend .trouble { background: var(--trouble-fill); border-color: var(--trouble); }
+.legend .diverge { background: var(--human-fill); border-color: var(--human); }
+.legend .converge { background: var(--ai-fill); border-color: var(--ai); }
+.legend .letter { background: var(--ink); border-color: var(--ink); border-radius: 50%; }
+.legend .skill { background: transparent; border: 3px solid var(--skill); border-radius: 4px; }
+/* How much of a chart a skill takes: beside its title, in the directory, under a note's title. */
+.skill-tag { flex: none; padding: 1px 10px; border: 1px solid var(--skill); border-radius: 999px; background: var(--skill-fill); color: var(--skill-ink); font-size: 13px; font-weight: 500; line-height: 1.6; white-space: nowrap; }
+.directory .skill-tag { margin-left: 6px; padding: 0 6px; font-size: 11px; font-weight: 400; }
+.note .skill-note { display: inline-block; margin: -4px 0 14px; padding: 2px 12px; border-radius: 999px; background: var(--skill-fill); color: var(--skill-ink); font-size: 14px; }
+.note .skill-note code { padding: 0; background: none; color: inherit; }
+.legend .phase, .legend .later { border: 1px dashed var(--frame); }
+.legend .later { border-color: var(--box-stroke); background: var(--box); }
+
+svg text { fill: var(--ink); font-family: var(--sans); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
+svg [data-note] { cursor: pointer; outline: none; }
+.node :is(rect, polygon) { fill: var(--box); stroke: var(--box-stroke); }
+.node .nt { font-weight: 500; }
+.node .ns { fill: var(--ink-muted); font-size: 13px; }
+.node .big { font-size: 18px; font-weight: 700; }
+.node--human rect { fill: var(--human-fill); stroke: var(--human); }
+.node--human text, .node--human .ns { fill: var(--human-ink); }
+.node--ai rect { fill: var(--ai-fill); stroke: var(--ai); }
+.node--ai text, .node--ai .ns { fill: var(--ai-ink); }
+.node--trouble rect { fill: var(--trouble-fill); stroke: var(--trouble); }
+.node--trouble text, .node--trouble .ns { fill: var(--trouble-ink); }
+/* Divergent and convergent halves of a diamond take the two palettes the course notes give to human and AI. */
+.node--diverge :is(rect, polygon) { fill: var(--human-fill); stroke: var(--human); }
+.node--diverge text, .node--diverge .ns { fill: var(--human-ink); }
+.node--converge :is(rect, polygon) { fill: var(--ai-fill); stroke: var(--ai); }
+.node--converge text, .node--converge .ns { fill: var(--ai-ink); }
+.node--later rect { stroke-dasharray: 5 4; }
+.node--later .nt { fill: var(--ink-muted); }
+.node:hover :is(rect, polygon) { stroke-width: 2; }
+.node.is-selected :is(rect, polygon), .node:focus-visible :is(rect, polygon) { stroke: var(--accent); stroke-width: 2.5; }
+/* What a skill takes (assets/skills.js): a ring hugging the box, which selection does not
+   repaint; a solid frame; a coloured arrow. Selection still shows on the box itself.
+   A chart or a group taken whole is marked once instead, and what it holds gets no mark of
+   its own, so a full pick does not turn all pink. */
+svg .skill-ring { fill: none !important; stroke: var(--skill) !important; stroke-width: 7px !important; stroke-dasharray: none !important; pointer-events: none; }
+.phase.skill-mark .phase-frame { stroke: var(--skill); stroke-width: 2; stroke-dasharray: none; }
+.phase.skill-mark .phase-label { fill: var(--skill-ink); }
+.edge.skill-mark .arr { stroke: var(--skill); }
+.chart[data-skill] .canvas { border: 3px solid var(--skill); }
+
+.phase-frame { fill: transparent; stroke: var(--frame); stroke-dasharray: 5 4; }
+.phase-label { fill: var(--ink-muted); font-weight: 500; text-anchor: start; }
+.phase[data-note]:hover .phase-frame { stroke: var(--ink-muted); }
+/* A box of another chart, opened up: it keeps the colour of the box. */
+.phase--human .phase-frame, .phase--human:hover .phase-frame { stroke: var(--human); stroke-width: 1.5; stroke-dasharray: none; }
+.phase--ai .phase-frame, .phase--ai:hover .phase-frame { stroke: var(--ai); stroke-width: 1.5; stroke-dasharray: none; }
+.phase--human .phase-label { fill: var(--human-ink); }
+.phase--ai .phase-label { fill: var(--ai-ink); }
+.letter circle { fill: var(--ink); }
+.letter text { fill: var(--panel); font-size: 14px; font-weight: 700; }
+.letter:hover circle { fill: var(--accent); }
+.phase.is-selected .phase-frame, .phase:focus-visible .phase-frame { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: none; }
+.phase.is-selected .phase-label { fill: var(--accent); }
+/* A row reached from the drawing flashes once, so the eye finds it. */
+.node.is-reached > :is(rect, polygon):not(.skill-ring), .phase.is-reached .phase-frame { animation: reached 1.6s ease-out; }
+@keyframes reached { from { stroke: var(--accent); stroke-width: 4px; } }
+
+.arr { fill: none; stroke: var(--arrow); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.dash { stroke-dasharray: 5 4; }
+.lane { stroke: var(--rule); stroke-width: 1.5; }
+.edge-label { font-size: 13px; fill: var(--ink-muted); pointer-events: none; }
+.start { text-anchor: start; }
+svg text.mono { font-family: var(--mono); }
+/* An arrow is too thin to click, so each clickable one carries an invisible area. */
+.hit { fill: transparent; }
+.edge:hover .hit, .edge.is-selected .hit { fill: var(--accent-tint); }
+.edge .edge-label { fill: var(--ink); }
+.edge.is-selected .arr, .edge:focus-visible .arr { stroke: var(--accent); stroke-width: 2.25; }
+.edge.is-selected .edge-label { fill: var(--accent); font-weight: 500; }
+.edge:focus-visible .hit { stroke: var(--accent); }
+.edge--focus .arr { stroke: var(--human); stroke-width: 3; }
+.edge--focus .edge-label { fill: var(--human-ink); font-weight: 700; }
+/* A timeline: the dates beside the axis, a dot per event. */
+.year { font-size: 13px; fill: var(--ink-muted); text-anchor: end; }
+.dot { fill: var(--arrow); }
+.faint { opacity: 0.45; }
+.faint.is-selected, .faint:hover { opacity: 1; }
+
+/* The note of the page, before its first part: what the page covers. */
+.overview { max-width: 1000px; margin: 0 auto 72px; }
+.overview > * { max-width: 46em; }
+
+/* Sheet: about as wide as the charts above it (their 1000px and a little more), so the eye
+   goes straight down from a chart to its note; the content scrolls on its own. */
+.sheet {
+  --sheet-gutter: 24px;
+  position: absolute;
+  inset: auto var(--scrollbar, 0px) 0 0;
+  width: min(100% - var(--scrollbar, 0px) - 16px, 1048px);
+  height: var(--sheet-height);
+  margin-inline: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -10px 28px var(--shadow);
+}
+.sheet-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px var(--sheet-gutter) 0; color: var(--ink-muted); font-size: 14px; }
+/* Labelled and filled, so it reads as the way out at a glance; the chevron points where the sheet goes. */
+.sheet .close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  padding: 0 18px 0 16px;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  border-radius: 19px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.sheet .close::before { content: ""; width: 8px; height: 8px; margin-top: -5px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+.sheet .close:hover { background: var(--accent); color: var(--panel); }
+.sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sheet-gutter) 24px; }
+.sheet-body > * { max-width: 46em; }
+.note h2 { margin: 6px 0 12px; font-size: 26px; line-height: 1.35; text-wrap: balance; }
+.note h3 { margin: 28px 0 8px; font-size: 18px; }
+.note h4 { margin: 24px 0 8px; font-size: 17px; }
+.note p { margin: 0 0 12px; }
+.note .lead { margin-bottom: 14px; font-size: 17px; }
+.note ul, .note ol { margin: 0 0 14px; padding-left: 1.4em; }
+.note li { margin: 0 0 6px; }
+.note li::marker { color: var(--ink-muted); }
+.note code { padding: 1px 5px; background: var(--code-bg); border-radius: 4px; font: 0.86em var(--mono); }
+.note pre { overflow-x: auto; padding: 12px 14px; background: var(--code-bg); border-radius: 8px; font: 13px/1.6 var(--mono); }
+.note pre code { padding: 0; background: none; }
+.note table { width: 100%; margin: 6px 0 14px; border-collapse: collapse; font-size: 15px; }
+.note th, .note td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.note th { color: var(--ink-muted); font-weight: 500; }
+.note tbody th { white-space: nowrap; }
+.note details { margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 10px; }
+.note summary { cursor: pointer; font-weight: 500; }
+.note details[open] summary { margin-bottom: 6px; }
+.note details p:last-child { margin-bottom: 0; }
+.callout { margin: 16px 0; padding: 12px 16px; background: var(--human-fill); border: 1px solid var(--human); border-radius: 10px; color: var(--human-ink); }
+.callout strong { display: block; }
+.callout p:last-child { margin-bottom: 0; }
+.sheet-nav { display: flex; justify-content: space-between; gap: 12px; padding: 10px var(--sheet-gutter) 12px; border-top: 1px solid var(--rule); }
+.sheet-nav button { max-width: 48%; padding: 6px 14px; background: none; border: 1px solid var(--rule); border-radius: 8px; font-size: 14px; line-height: 1.5; text-align: left; }
+.sheet-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.sheet-nav .next { margin-left: auto; text-align: right; }
+.sheet-nav small { display: block; color: var(--ink-muted); font-size: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  main { scroll-behavior: smooth; }
+  .sheet { transition: transform 0.25s ease-out, height 0.25s ease-out; }
+  @starting-style { .sheet { transform: translateY(100%); } }
+  .sheet-body.enter { animation: enter 0.2s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
+}
+
+/* Narrow: the directory above the charts, the sheet over them as on a wide screen. */
+@media (max-width: 900px) {
+  .topbar { padding: 10px 16px; }
+  .topbar h1 { font-size: 21px; }
+  .areas, .areas.directory-closed { display: flex; flex-direction: column; }
+  .directory { flex: 0 1 auto; max-height: 45%; border-right: 0; border-bottom: 1px solid var(--rule); }
+  .splitter { display: none; }
+  .stage { flex: 1 1 0; }
+  main { padding: 18px 16px 32px; }
+  .sheet { --sheet-gutter: 16px; }
+  .part > h2 { font-size: 25px; }
+  .chart > h2, .chart > h3 { font-size: 20px; }
+  .note h2 { font-size: 21px; }
+}
