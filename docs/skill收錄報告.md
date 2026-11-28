@@ -1,7 +1,7 @@
 # skill 收錄報告
 
 > 2026-11-27。網頁知識庫收齊了三個網站的全部內容，這份報告說明其中**哪些部分會寫進 skill、為什麼**。
-> 圈選清單在 [`知識典藏/assets/skills.js`](../知識典藏/assets/skills.js)，網頁上直接標出來。
+> 圈選清單在 [`知識典藏/assets/skills.js`](../知識典藏/assets/skills.js)，網頁上直接標出來；判斷的流程與不收的分類，畫在網頁頂部「收錄決策」那一頁（[`知識典藏/skill-picks.html`](../知識典藏/skill-picks.html)）。
 > `/double-diamond-principle`、`/git-conventional-commit` 已照這份清單寫成（未驗證），`/trunk-based-development` 還沒寫；實際用過之後的第二輪再精煉。下面的取捨是我的判斷，邊界上的項目在最後一節列出，可以改。
 
 ## 總覽
@@ -37,7 +37,7 @@ graph TD
 
 | 判斷 | 理由 |
 |---|---|
-| 講 coding agent 的段落一律收 | 作業就是 agent 主導開發；原站專門寫給 agent 的提醒，正是 skill 要帶的東西 |
+| 講 coding agent 的段落，前提成立就收 | 作業就是 agent 主導開發；原站專門寫給 agent 的提醒，正是 skill 要帶的東西。但前提仍要成立：「有 agent 時看負載」講 agent，前提卻是企業團隊的 commit 量，所以不收 |
 | 企業規模、多團隊、平台選型不收 | 作業是一個人加 agent 的小專案、單一 Git repo；這些段落的前提不成立 |
 | 分組只能整組收 | 只收一部分卻標出整組，會讓人以為整組都收了；所以選一個分組就收下框裡畫的全部 |
 
