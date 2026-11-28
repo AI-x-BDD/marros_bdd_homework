@@ -19,6 +19,16 @@ const COURSE_FIXTURE = {
   chapters: [{ id: 'c1', label: '章一', title: '起步' }, { id: 'c2', label: '章二', title: '進階' }],
   lessons: { '01': '第一課', '02': '第二課' },
 };
+// A course on two shelves, reached from the top bar; each shelf lists only its own pages.
+const SHELF_COURSE = {
+  shelves: [{ id: 'notes', title: '筆記', page: 'a1.html' }, { id: 'calls', title: '決策', page: 'b1.html' }],
+  pages: [
+    { id: 'a1', title: '筆記一', page: 'a1.html', shelf: 'notes' },
+    { id: 'a2', title: '筆記二', page: 'a2.html', shelf: 'notes' },
+    { id: 'b1', title: '決策一', page: 'b1.html', shelf: 'calls' },
+  ],
+  lessons: COURSE_FIXTURE.lessons,
+};
 const ALPHA = heading => `
     <section class="chart" id="alpha" data-lesson="01">
       <${heading}>甲圖</${heading}>
@@ -490,6 +500,40 @@ const tests = {
   },
   'buildTopbar puts a label before the title when the page has one'() {
     same(Site.buildTopbar(document, COURSE_FIXTURE.pages[0]).querySelector('h1').textContent, '課程總覽課程');
+  },
+  'buildTopbar puts the shelves between the title and the directory button'() {
+    const bar = Site.buildTopbar(document, SHELF_COURSE.pages[2], SHELF_COURSE.shelves);
+    same([...bar.children].map(c => c.className || c.localName), ['h1', 'shelves', 'toggle']);
+  },
+  'buildTopbar links each shelf to its first page'() {
+    const bar = Site.buildTopbar(document, SHELF_COURSE.pages[2], SHELF_COURSE.shelves);
+    same([...bar.querySelectorAll('.shelves a')].map(a => [a.getAttribute('href'), a.textContent]), [['a1.html', '筆記'], ['b1.html', '決策']]);
+  },
+  'buildTopbar marks the shelf of the page'() {
+    const bar = Site.buildTopbar(document, SHELF_COURSE.pages[1], SHELF_COURSE.shelves);
+    same([...bar.querySelectorAll('.shelves a')].map(a => a.getAttribute('aria-current')), ['true', null]);
+  },
+  'buildTopbar has no shelves when the course has none'() {
+    same(Site.buildTopbar(document, COURSE_FIXTURE.pages[1]).querySelector('.shelves'), null);
+  },
+  'buildTopbar names the file to fix when a page is on an unknown shelf'() {
+    let message = '';
+    try { Site.buildTopbar(document, { ...SHELF_COURSE.pages[0], shelf: 'nowhere' }, SHELF_COURSE.shelves); } catch (e) { message = e.message; }
+    same(message, 'Unknown shelf "nowhere": add it to assets/course.js');
+  },
+  'buildDirectory lists only the pages on the shelf of the current page'() {
+    const hrefs = id => [...Site.buildDirectory(document, SHELF_COURSE, id, page()).querySelectorAll('a[href$=".html"]')].map(a => a.getAttribute('href'));
+    same([hrefs('a2'), hrefs('b1')], [['a1.html', 'a2.html'], ['b1.html']]);
+  },
+  'buildDirectory leaves out the chapters with no page on the shelf'() {
+    const course = { ...SHELF_COURSE, chapters: [{ id: 'k1', title: '章' }], pages: SHELF_COURSE.pages.map(p => p.shelf === 'notes' ? { ...p, chapter: 'k1' } : p) };
+    same([Site.buildDirectory(document, course, 'b1', page()).querySelector('.chapter'), Site.buildDirectory(document, course, 'a1', page()).querySelectorAll('.chapter').length], [null, 1]);
+  },
+  'start puts the shelves in the top bar'() {
+    const doc = page();
+    doc.body.dataset.page = 'b1';
+    Site.start(doc, SHELF_COURSE, fakeEnv());
+    same(doc.querySelector('.topbar .shelves [aria-current]').textContent, '決策');
   },
   'nameOf is the title, after the label if there is one'() {
     same(COURSE_FIXTURE.pages.slice(0, 3).map(p => Site.nameOf(document, p).map(n => n.textContent)), [['課程總覽', '課程'], ['第一個主題'], ['補充', '第二個主題']]);
@@ -1347,6 +1391,11 @@ const tests = {
   'legendOf names the circled items first'() {
     const { chart } = picked(['a2']);
     same(Site.legendOf(chart('alpha')).map(l => l.name), ['skill', 'human', 'phase']);
+  },
+  'legendOf names what is taken and what is left out'() {
+    const doc = page(`<main><section class="chart" id="c"><h2>圖</h2><div class="canvas"><svg>
+      <g class="node node--leave" data-note="x"></g><g class="node node--take" data-note="y"></g></svg></div></section></main>`);
+    same(Site.legendOf(doc.querySelector('#c')).map(l => [l.name, l.label]), [['take', '收'], ['leave', '不收']]);
   },
   'legendOf leaves the ring out of a chart taken whole'() {
     const { chart } = picked(['alpha']);

@@ -87,14 +87,25 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 /* Top bar */
 .topbar {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; /* the title, and the shelves beside it */
+  align-items: center;
   justify-items: start;
-  gap: 8px;
+  gap: 8px 16px;
   padding: 14px 24px 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--rule);
 }
 .topbar h1 { margin: 0; font-size: 30px; line-height: 1.3; text-wrap: balance; }
 .topbar .no { margin-right: 0.6em; color: var(--ink-muted); }
+.topbar .toggle { grid-column: 1; }
+/* The shelves: each a button that opens its pages; the one in view is marked. */
+.shelves { display: flex; flex-wrap: wrap; gap: 6px; }
+.shelves a { padding: 4px 14px; border: 1px solid var(--rule); border-radius: 8px; color: var(--ink-muted); font-size: 15px; line-height: 1.6; text-decoration: none; }
+.shelves a:hover { border-color: var(--accent); color: var(--accent); }
+.shelves a[aria-current] { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); font-weight: 600; }
+@media (max-width: 640px) {
+  .topbar { grid-template-columns: minmax(0, 1fr); }
+}
 .toggle {
   display: inline-flex;
   align-items: center;
@@ -266,6 +277,8 @@ main :is(.part, .chart) + .part { margin-top: 72px; }
 .note .skill-note code { padding: 0; background: none; color: inherit; }
 .legend .phase, .legend .later { border: 1px dashed var(--frame); }
 .legend .later { border-color: var(--box-stroke); background: var(--box); }
+.legend .take { background: var(--skill-fill); border-color: var(--skill); }
+.legend .leave { border: 1px dashed var(--box-stroke); background: var(--box); }
 
 svg text { fill: var(--ink); font-family: var(--sans); font-size: 15px; text-anchor: middle; dominant-baseline: central; }
 svg [data-note] { cursor: pointer; outline: none; }
@@ -286,6 +299,11 @@ svg [data-note] { cursor: pointer; outline: none; }
 .node--converge text, .node--converge .ns { fill: var(--ai-ink); }
 .node--later rect { stroke-dasharray: 5 4; }
 .node--later .nt { fill: var(--ink-muted); }
+/* On the page about what the skills take: what is taken, in the colour of a pick; what is left out, plain and dashed. */
+.node--take :is(rect, polygon) { fill: var(--skill-fill); stroke: var(--skill); }
+.node--take text, .node--take .ns { fill: var(--skill-ink); }
+.node--leave :is(rect, polygon) { stroke-dasharray: 5 4; }
+.node--leave .nt { fill: var(--ink-muted); }
 .node:hover :is(rect, polygon) { stroke-width: 2; }
 .node.is-selected :is(rect, polygon), .node:focus-visible :is(rect, polygon) { stroke: var(--accent); stroke-width: 2.5; }
 /* What a skill takes (assets/skills.js): a ring hugging the box, which selection does not

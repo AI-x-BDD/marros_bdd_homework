@@ -15,6 +15,8 @@ const Site = (function () {
   const SHEET_SHARE = 0.5; // of the page area: the height of the sheet, if more than SHEET_MIN
   const LEGEND = [
     { selector: '.skill-mark', name: 'skill', label: '收進 skill' },
+    { selector: '.node--take', name: 'take', label: '收' },
+    { selector: '.node--leave', name: 'leave', label: '不收' },
     { selector: '.node--human', name: 'human', label: '人' },
     { selector: '.node--ai', name: 'ai', label: 'AI' },
     { selector: '.node--trouble', name: 'trouble', label: '難處' },
@@ -303,9 +305,28 @@ const Site = (function () {
     setExample(chart, false);
   }
 
-  function buildTopbar(doc, page) {
+  function findShelf(shelves, id) {
+    const shelf = shelves.find(s => s.id === id);
+    if (!shelf) throw new Error(`Unknown shelf "${id}": add it to assets/course.js`);
+    return shelf;
+  }
+
+  // A shelf is a set of pages with a directory of its own, such as the notes or the choices
+  // made about them. The top bar links each shelf to its first page, so a shelf stays out of
+  // the directory of another.
+  function buildShelves(doc, page, shelves) {
+    if (page.shelf) findShelf(shelves, page.shelf);
+    return el(doc, 'nav', { class: 'shelves', 'aria-label': '分類' }, ...shelves.map(shelf => {
+      const link = el(doc, 'a', { href: shelf.page }, shelf.title);
+      if (shelf.id === page.shelf) link.setAttribute('aria-current', 'true');
+      return link;
+    }));
+  }
+
+  function buildTopbar(doc, page, shelves = []) {
     return el(doc, 'header', { class: 'topbar' },
       el(doc, 'h1', {}, ...nameOf(doc, page)),
+      ...(shelves.length ? [buildShelves(doc, page, shelves)] : []),
       el(doc, 'button', { type: 'button', class: 'toggle', 'aria-controls': 'directory' }));
   }
 
@@ -331,10 +352,13 @@ const Site = (function () {
     item.querySelector(':scope > .part-name > button').setAttribute('aria-expanded', String(open));
   }
 
-  // The pages outside any chapter, such as the overview, then the chapters with their pages.
-  // A chapter starts folded unless it holds the current page, or the current page is in none.
+  // The pages outside any chapter, such as the overview, then the chapters with their pages;
+  // only those on the shelf of the current page. A chapter starts folded unless it holds the
+  // current page, or the current page is in none.
   function buildDirectory(doc, course, currentId, root) {
     const current = findPage(course.pages, currentId);
+    const pages = course.pages.filter(p => p.shelf === current.shelf);
+    const chapters = (course.chapters ?? []).filter(c => pages.some(p => p.chapter === c.id));
     const entry = page => {
       const link = el(doc, 'a', { href: page.page }, ...nameOf(doc, page));
       const item = el(doc, 'li', {}, link);
@@ -347,11 +371,11 @@ const Site = (function () {
     const chapter = c => {
       const details = el(doc, 'details', {},
         el(doc, 'summary', {}, el(doc, 'span', {}, ...nameOf(doc, c))),
-        el(doc, 'ol', {}, ...course.pages.filter(p => p.chapter === c.id).map(entry)));
+        el(doc, 'ol', {}, ...pages.filter(p => p.chapter === c.id).map(entry)));
       details.open = !current.chapter || current.chapter === c.id;
       return el(doc, 'li', { class: 'chapter' }, details);
     };
-    const list = el(doc, 'ol', {}, ...course.pages.filter(p => !p.chapter).map(entry), ...(course.chapters ?? []).map(chapter));
+    const list = el(doc, 'ol', {}, ...pages.filter(p => !p.chapter).map(entry), ...chapters.map(chapter));
     return el(doc, 'nav', { class: 'directory', id: 'directory', 'aria-label': '目錄' }, list);
   }
 
@@ -482,7 +506,7 @@ const Site = (function () {
     main.replaceWith(areas);
     stage.append(main, sheet);
     areas.append(directory, buildSplitter(doc), stage);
-    areas.before(buildTopbar(doc, page));
+    areas.before(buildTopbar(doc, page, course.shelves));
     setDirectory(doc, initialOpen(env));
     // Left unclamped: the grid limits it, so a wide choice survives a narrow window.
     const remembered = Number(env.load(WIDTH_KEY));
@@ -656,7 +680,7 @@ const Site = (function () {
   return {
     el, findPage, nameOf, lessonsOf, lessonTag, letterTag, partsIn, chartsIn, isPart, sectionsIn, itemsOf, noteOrder, isFolded, setExample,
     neighbours, chartOf, headingOf, titleOf, noteTemplate, noteTitle, crumbOf,
-    resolveNote, legendOf, markSkill, membersOf, anchorOf, placeOf, sheetPlan, acrossPlan, pickedOf, skillTag, skillLine, enhanceChart, buildTopbar, outlineLinks, setOutlinePart, buildDirectory, buildOverview, buildSheet,
+    resolveNote, legendOf, markSkill, membersOf, anchorOf, placeOf, sheetPlan, acrossPlan, pickedOf, skillTag, skillLine, enhanceChart, findShelf, buildShelves, buildTopbar, outlineLinks, setOutlinePart, buildDirectory, buildOverview, buildSheet,
     setDirectory, initialOpen, clampWidth, roomFor, buildSplitter, setDirectoryWidth, attachSplitter, browserEnv, start,
   };
 })();
