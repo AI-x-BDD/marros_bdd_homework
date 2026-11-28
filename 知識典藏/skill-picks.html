@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收錄決策</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="skill-picks">
+<main>
+  <template data-for="overview">
+    <h2>本篇重點</h2>
+    <p class="lead">主題筆記收齊了三個網站的全部內容，skill 只收其中一部分。這一頁說明怎麼決定：筆記上的每一項依序回答三個問題，前提在作業裡成立嗎、做法會因此改變嗎、別處已經收了嗎，三題都過才收。</p>
+    <div class="callout">
+      <strong>依據</strong>
+      <p>整理自 <code>docs/skill收錄報告.md</code> 與 <code>assets/skills.js</code> 的圈選清單，2026-11-28。這一頁寫的是我的判斷，不是原站的內容；每張圖收了幾項，和主題筆記頁上圖標題旁的數字相同。邊界上的項目列在最後一部分，可以改。</p>
+    </div>
+    <p>點圖上的項目或圖下方列表的一列，會從底部滑出它的摘要；點空白處或按 Esc 收起。摘要裡的連結，會開到主題筆記頁上的那張圖。</p>
+  </template>
+
+  <section class="part" id="rule">
+    <h2>怎麼判斷</h2>
+    <div class="intro"><p>這一部分回答：筆記上的一項要不要收進 skill，怎麼判斷。先看判斷的三個問題，再看第一個問題用到的作業前提。</p><p class="lead">skill 是 agent 在做事當下載入的指示，所以只收當下會改變做法的內容。前提不成立、不改變做法、別處已經收了，三種都不收。</p></div>
+
+    <section class="chart" id="rule-flow">
+      <h3>三個問題</h3>
+      <div class="intro"><p>由上往下讀。筆記上的每一項依序回答三個問題，任何一題被擋下就停在右邊、不收，右邊的方塊寫著不收的原因；三題都過才收進 skill。第一題用到的作業前提，畫在下一張圖。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 394" role="group" aria-label="筆記上的一項依序回答三個問題：前提在作業裡成立嗎、做法會因此改變嗎、別處已經收了嗎。前提不成立、不改變做法、別處已經收了，都不收；三題都過才收進 skill">
+          <g class="node" data-note="f-item"><rect x="100" y="8" width="220" height="50" rx="8"/><text class="nt" x="210" y="23">筆記上的一項</text><text class="ns" x="210" y="43">圖上點得到的一個單位</text></g>
+          <path class="arr" d="M210 58V88M206 81L210 89L214 81"/>
+          <g class="node" data-note="f-premise"><rect x="100" y="90" width="220" height="50" rx="8"/><text class="nt" x="210" y="105">前提在作業裡成立嗎？</text><text class="ns" x="210" y="125">作業的前提見下一張圖</text></g>
+          <path class="arr" d="M320 115H396M389 111L397 115L389 119"/>
+          <text class="edge-label" x="358" y="104">不成立</text>
+          <g class="node node--leave" data-note="f-no-premise"><rect x="400" y="90" width="194" height="50" rx="8"/><text class="nt" x="497" y="105">不收：前提不成立</text><text class="ns" x="497" y="125">企業規模、多團隊、舊系統</text></g>
+          <path class="arr" d="M210 140V170M206 163L210 171L214 163"/>
+          <text class="edge-label start" x="220" y="155">成立</text>
+          <g class="node" data-note="f-change"><rect x="100" y="172" width="220" height="50" rx="8"/><text class="nt" x="210" y="187">做法會因此改變嗎？</text><text class="ns" x="210" y="207">agent 照著做的時候</text></g>
+          <path class="arr" d="M320 197H396M389 193L397 197L389 201"/>
+          <text class="edge-label" x="358" y="186">不會</text>
+          <g class="node node--leave" data-note="f-no-change"><rect x="400" y="172" width="194" height="50" rx="8"/><text class="nt" x="497" y="187">不收：不改變做法</text><text class="ns" x="497" y="207">歷史、人物、採用的動機</text></g>
+          <path class="arr" d="M210 222V252M206 245L210 253L214 245"/>
+          <text class="edge-label start" x="220" y="237">會</text>
+          <g class="node" data-note="f-dup"><rect x="100" y="254" width="220" height="50" rx="8"/><text class="nt" x="210" y="269">別處已經收了嗎？</text><text class="ns" x="210" y="289">同一件事只收一次</text></g>
+          <path class="arr" d="M320 279H396M389 275L397 279L389 283"/>
+          <text class="edge-label" x="358" y="268">已經收了</text>
+          <g class="node node--leave" data-note="f-no-dup"><rect x="400" y="254" width="194" height="50" rx="8"/><text class="nt" x="497" y="269">不收：別處已經收了</text><text class="ns" x="497" y="289">不重複收同一件事</text></g>
+          <path class="arr" d="M210 304V334M206 327L210 335L214 327"/>
+          <text class="edge-label start" x="220" y="319">還沒收</text>
+          <g class="node node--take" data-note="f-take"><rect x="100" y="336" width="220" height="50" rx="8"/><text class="nt" x="210" y="351">收進 skill</text><text class="ns" x="210" y="371">主題筆記頁上圈起來</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">三個問題出自同一條準則：skill 是 agent 在做事當下載入的指示，所以只收當下用得到的內容。第一題擋下前提不成立的段落，第二題擋下不改變做法的背景，第三題避免同一件事收兩次。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「準則：agent 做事當下用得到才收」。</p>
+      </div>
+      <template data-for="f-item">
+        <h2>筆記上的一項</h2>
+        <p class="lead">判斷的單位：主題筆記頁上點得到的一個方塊、分組框、箭頭，或圖下方列表的一列。</p>
+        <p>三個主題共 638 項：雙鑽石 64 項、Conventional Commits 68 項、主幹開發 506 項。每一項各自判斷；同一項畫在好幾張圖裡，判斷也只有一個。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「總覽」。</p>
+      </template>
+      <template data-for="f-premise">
+        <h2>前提在作業裡成立嗎？</h2>
+        <p class="lead">原站寫一段做法時，心裡有一個情境；作業的情境對不上，那一段就用不上。</p>
+        <ul><li>作業的前提見「作業的前提」：一個人加 agent 開發、單一的小 Git repo、從頭設計、工具已經選定。</li><li>前提不成立的段落，寫得再好，agent 照做也會做錯事，例如在一個人的 repo 裡安排 build cop。</li></ul>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「準則」。</p>
+      </template>
+      <template data-for="f-no-premise">
+        <h2>不收：前提不成立</h2>
+        <p class="lead">第一題擋下的四類：組織與團隊管理、規模與設備、作業沒有的情況、已經選好的工具。</p>
+        <p>這四類多半和人的管理或設備有關，但不收的理由是前提不成立，不是因為主角是人：講人的段落，前提成立照樣收，見「判斷看前提，不看主角」。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「準則」與三個主題的表。</p>
+      </template>
+      <template data-for="f-change">
+        <h2>做法會因此改變嗎？</h2>
+        <p class="lead">前提成立，再問：agent 讀了這一項，做事的當下會不會換一種做法。</p>
+        <ul><li>會改變做法的：規則與格式、步驟與判斷點、檢查與反模式、判斷邊界情況需要的理由。</li><li>不會改變做法的：歷史、人物、出版品，說服別人採用的動機，只有名稱的分類。</li></ul>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「準則」。</p>
+      </template>
+      <template data-for="f-no-change">
+        <h2>不收：不改變做法</h2>
+        <p class="lead">第二題擋下的四類：歷史人物出版品、採用的動機與評價、只有名稱或個人用法、用不上的舊做法與爭論。</p>
+        <p>這些內容讓人更懂一個方法，但 agent 在寫 commit、開分支、規劃需求的當下，不會因為它們做出不同的決定。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的三個主題的表。</p>
+      </template>
+      <template data-for="f-dup">
+        <h2>別處已經收了嗎？</h2>
+        <p class="lead">同一件能照做的事，筆記可能用不同的項目講了好幾次；已經在別處收了，就不收第二次。</p>
+        <p>這和「同一項畫在好幾張圖裡」不同：那是同一個項目，每張圖都會圈；這裡是不同的項目講同一件事，只收一個。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的主幹開發表。</p>
+      </template>
+      <template data-for="f-no-dup">
+        <h2>不收：別處已經收了</h2>
+        <p class="lead">第三題擋下的一類：能照做的部分，已經由另一項收了。</p>
+        <p>例如主幹開發的「前提與它帶來的」：其中能照做的「每人每天多次提交到主幹」，已經在「一條主幹」收了。</p>
+        <p>依據：<a href="trunk-based-development.html#context">主幹開發：前提與它帶來的</a>、<a href="trunk-based-development.html#one-trunk">主幹開發：一條主幹</a>。</p>
+      </template>
+      <template data-for="f-take">
+        <h2>收進 skill</h2>
+        <p class="lead">三題都過的項目，收進那個主題的 skill，並在主題筆記頁上圈起來。</p>
+        <ul><li>方塊外圍一圈粉紅；分組框變粉紅實線，表示整組都收；整張圖都收時，畫布外圍一圈粉紅框。</li><li>分組只能整組收：選了一個分組，就收下框裡畫的全部，免得只收一部分卻標出整組。</li><li>圖標題旁的 <code>skill n/m</code>，表示這張圖 m 項裡收了 n 項。</li></ul>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「怎麼在網頁上看」與「由這條準則延伸出三個判斷」。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="premises">
+      <h3>作業的前提</h3>
+      <div class="intro"><p>從左往右讀：左邊是作業的實際情況，右邊是原站常見、作業卻沒有的情境。左邊一成立，右邊那一類段落就不收。點右邊的方塊，看三個主題各有哪些項目落在那一類。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 294" role="group" aria-label="作業的四個前提，各自讓一類段落不收：一個人加 agent 開發，不收組織與團隊管理；單一的小 Git repo，不收規模與設備；從頭設計，不收作業沒有的情況；工具已經選定，不收已經選好的工具">
+          <g class="phase"><rect class="phase-frame" x="6" y="8" width="282" height="278" rx="10"/><text class="phase-label" x="20" y="26">作業的前提</text></g>
+          <g class="phase"><rect class="phase-frame" x="312" y="8" width="282" height="278" rx="10"/><text class="phase-label" x="326" y="26">因此不收</text></g>
+          <g class="node" data-note="p-solo"><rect x="18" y="44" width="258" height="50" rx="8"/><text class="nt" x="147" y="59">一個人加 agent 開發</text><text class="ns" x="147" y="79">沒有團隊，也沒有結對夥伴</text></g>
+          <path class="arr" d="M276 69H320M313 65L321 69L313 73"/>
+          <g class="node node--leave" data-note="k-org"><rect x="324" y="44" width="258" height="50" rx="8"/><text class="nt" x="453" y="59">組織與團隊管理</text><text class="ns" x="453" y="79">結對、build cop、Conway 定律</text></g>
+          <g class="node" data-note="p-repo"><rect x="18" y="104" width="258" height="50" rx="8"/><text class="nt" x="147" y="119">單一的小 Git repo</text><text class="ns" x="147" y="139">本機建置就跑得完</text></g>
+          <path class="arr" d="M276 129H320M313 125L321 129L313 133"/>
+          <g class="node node--leave" data-note="k-scale"><rect x="324" y="104" width="258" height="50" rx="8"/><text class="nt" x="453" y="119">規模與設備</text><text class="ns" x="453" y="139">monorepo、租用建置機器、平行分片</text></g>
+          <g class="node" data-note="p-new"><rect x="18" y="164" width="258" height="50" rx="8"/><text class="nt" x="147" y="179">從頭設計</text><text class="ns" x="147" y="199">沒有舊系統，目前也沒有資料庫</text></g>
+          <path class="arr" d="M276 189H320M313 185L321 189L313 193"/>
+          <g class="node node--leave" data-note="k-absent"><rect x="324" y="164" width="258" height="50" rx="8"/><text class="nt" x="453" y="179">作業沒有的情況</text><text class="ns" x="453" y="199">舊系統、資料庫遷移、部署管線</text></g>
+          <g class="node" data-note="p-tools"><rect x="18" y="224" width="258" height="50" rx="8"/><text class="nt" x="147" y="239">工具已經選定</text><text class="ns" x="147" y="259">版本控制用 Git</text></g>
+          <path class="arr" d="M276 249H320M313 245L321 249L313 253"/>
+          <g class="node node--leave" data-note="k-tools"><rect x="324" y="224" width="258" height="50" rx="8"/><text class="nt" x="453" y="239">已經選好的工具</text><text class="ns" x="453" y="259">版本控制系統、CI 服務清單</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">原站許多段落寫給企業團隊、大型 repo 或有舊系統的組織。作業是一個人加 agent、在一個小 repo 裡從頭做一個功能，工具也已經選定；這四個前提決定了第一題怎麼答。</p>
+        <p>依據：<code>CLAUDE.md</code> 的「學員的工作規則」、<code>docs/skill收錄報告.md</code> 的「由這條準則延伸出三個判斷」。</p>
+      </div>
+      <template data-for="p-solo">
+        <h2>一個人加 agent 開發</h2>
+        <p class="lead">作業由一個人帶著 coding agent 開發，沒有團隊，也沒有結對夥伴。</p>
+        <p>所以多人團隊才有的安排都不成立：結對程式設計、build cop、程式碼歸誰、Conway 定律、團隊要不要採用某個規範。</p>
+        <p>依據：<code>CLAUDE.md</code> 的「學員的工作規則」。</p>
+      </template>
+      <template data-for="p-repo">
+        <h2>單一的小 Git repo</h2>
+        <p class="lead">作業的程式都在一個小 repo 裡，建置在本機就跑得完。</p>
+        <p>所以處理大型 repo 和建置設備的段落不成立：monorepo、版本控制系統撐不撐得住、租用建置機器、Test Impact Analysis、平行分片。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「準則」。</p>
+      </template>
+      <template data-for="p-new">
+        <h2>從頭設計</h2>
+        <p class="lead">作業的小型專案從頭設計，不搬其他專案的程式，所以沒有舊系統；目前也還沒有資料庫 schema。</p>
+        <p>所以替換舊系統、遷移資料庫的段落不成立。資料庫遷移是邊界：功能若要改資料庫 schema，就該收，見「什麼情況會改成收」。</p>
+        <p>依據：<code>CLAUDE.md</code> 的「學員的工作規則」。</p>
+      </template>
+      <template data-for="p-tools">
+        <h2>工具已經選定</h2>
+        <p class="lead">版本控制用 Git，skill 給 coding agent 用，工具不必再選。</p>
+        <p>所以比較工具、列出服務的段落不成立：版本控制系統的選擇、CI 服務清單、patch review 工具。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的主幹開發表。</p>
+      </template>
+      <template data-for="k-org">
+        <h2>組織與團隊管理</h2>
+        <p class="lead">要有團隊或組織才成立的安排。作業是一個人加 agent，這些安排沒有對象。</p>
+        <ul><li>雙鑽石：框架的全貌裡的「參與」（和執行者、接收者、夥伴往來）與「領導」（創造讓創新發生的條件）。</li><li>Conventional Commits：常見問題裡的會不會被型別限制，以及團隊怎麼開始一組（會不會拖慢開發、每個人都要照做嗎）：要不要採用，是團隊的決定。</li><li>主幹開發：決定因素裡人主導的發布節奏（拉長發布間隔的壓力、iteration 長度、iteration 仍然需要、agent 加速交付時、瀑布式）與組織議題（Conway 定律、共用程式碼）；持續審查的結對程式設計三項、沒有專屬程式碼；好習慣的 build cop；同時開發連續的版本整張。</li></ul>
+        <p>依據：<a href="double-diamond.html#whole">雙鑽石：框架的全貌</a>、<a href="conventional-commits.html#faq">Conventional Commits：常見問題</a>、<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>、<a href="trunk-based-development.html#review">主幹開發：持續審查</a>。</p>
+      </template>
+      <template data-for="k-scale">
+        <h2>規模與設備</h2>
+        <p class="lead">大型 repo、大團隊或企業的建置設備才需要的做法。作業是單一的小 repo，本機建置就跑得完。</p>
+        <ul><li>主幹開發：決定因素裡版本控制系統的規模問題（同步要夠快、repo 裡的二進位檔、repo 大小、commit 尖峰、PR 也擋不住的爭用、Git 後來跟上了）。</li><li>直接 commit 的「有 agent 時看負載」（邊界）；持續整合的三人以上就要、擴充或批次、資訊輻射器，以及進階一組（逐 commit 或批次、controller 和 agent、現在的高標準、排在綠的後面、分支的倒數計時）。</li><li>快速的綠燈建置的租用推前容量、可用的選項、Test Impact Analysis 三項（邊界）、依賴圖建置和遠端快取、平行和分片；好習慣的撐過壞掉的建置（每 30 秒一個 commit 時的自動 rollback）、縮影的代價（多個 QA、UAT 環境）。</li><li>monorepo、伸縮的 monorepo 兩張圖整張。雙鑽石、Conventional Commits 沒有這一類。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>、<a href="trunk-based-development.html#ci">主幹開發：持續整合</a>、<a href="trunk-based-development.html#fast-green">主幹開發：快速的綠燈建置</a>、<a href="trunk-based-development.html#monorepo">主幹開發：monorepo</a>。</p>
+      </template>
+      <template data-for="k-absent">
+        <h2>作業沒有的情況</h2>
+        <p class="lead">處理作業目前沒有的東西：舊系統、資料庫、部署管線、多條長期分支、規格的擴充。</p>
+        <ul><li>主幹開發：逐步取代舊系統整張（作業從頭設計）；決定因素的資料庫遷移（邊界）；持續交付整張（原站只有摘要，部署管線也超出這個 skill）；直接 commit 的 patch review 系統（大公司進主幹前的把關系統）；其他分支模型的「讓 CI 證明或推翻」（關注每一條分支的 CI，作業沒有多條長期分支）。</li><li>Conventional Commits：常見問題的擴充規格的版號（擴充規格不在作業範圍）。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#strangulation">主幹開發：逐步取代舊系統</a>、<a href="trunk-based-development.html#cd">主幹開發：持續交付</a>、<a href="conventional-commits.html#faq">Conventional Commits：常見問題</a>。</p>
+      </template>
+      <template data-for="k-tools">
+        <h2>已經選好的工具</h2>
+        <p class="lead">比較工具、列出服務的段落。作業的工具已經選定，這些段落不改變任何一個決定。</p>
+        <ul><li>主幹開發：版本控制系統要有什麼、版本控制系統的選擇兩張圖整張；直接 commit 的工具（tbdflow）；持續整合的 CI 服務清單；其他分支模型的審查留言和歷史（GitHub 平台的細節）。</li><li>Conventional Commits：工具一張圖整張。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#vcs-choices">主幹開發：版本控制系統的選擇</a>、<a href="conventional-commits.html#tools">Conventional Commits：工具</a>。</p>
+      </template>
+    </section>
+  </section>
+
+  <section class="part" id="left-out">
+    <h2>不收的部分</h2>
+    <div class="intro"><p>這一部分回答：沒收的項目是哪些，為什麼。先依擋下它的問題分成九類，再看一個常見的誤會：沒收的看起來都和人有關。</p><p class="lead">不收的理由只有三種：前提不成立、不改變做法、別處已經收了。主角是人還是 agent，不是理由。</p></div>
+
+    <section class="chart" id="kinds">
+      <h3>不收的九類</h3>
+      <div class="intro"><p>三組對應三個問題，框上寫著擋下它的那一題。上一張圖的右邊就是第一組的四類；點框看這一組的說明，點方塊看三個主題各有哪些項目落在這一類。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 462" role="group" aria-label="不收的九類，依擋下它的問題分三組。前提不成立：組織與團隊管理、規模與設備、作業沒有的情況、已經選好的工具。不改變做法：歷史人物出版品、採用的動機與評價、只有名稱或個人用法、用不上的舊做法與爭論。別處已經收了：能照做的部分已經收了">
+          <g class="phase" data-note="f-no-premise"><rect class="phase-frame" x="6" y="8" width="588" height="158" rx="10"/><text class="phase-label" x="20" y="26">前提不成立：第一題擋下</text></g>
+          <g class="node node--leave" data-note="k-org"><rect x="18" y="44" width="276" height="50" rx="8"/><text class="nt" x="156" y="59">組織與團隊管理</text><text class="ns" x="156" y="79">結對、build cop、Conway 定律</text></g>
+          <g class="node node--leave" data-note="k-scale"><rect x="306" y="44" width="276" height="50" rx="8"/><text class="nt" x="444" y="59">規模與設備</text><text class="ns" x="444" y="79">monorepo、租用建置機器、TIA</text></g>
+          <g class="node node--leave" data-note="k-absent"><rect x="18" y="104" width="276" height="50" rx="8"/><text class="nt" x="156" y="119">作業沒有的情況</text><text class="ns" x="156" y="139">舊系統、資料庫遷移、部署管線</text></g>
+          <g class="node node--leave" data-note="k-tools"><rect x="306" y="104" width="276" height="50" rx="8"/><text class="nt" x="444" y="119">已經選好的工具</text><text class="ns" x="444" y="139">版本控制系統、CI 服務清單</text></g>
+          <g class="phase" data-note="f-no-change"><rect class="phase-frame" x="6" y="182" width="588" height="158" rx="10"/><text class="phase-label" x="20" y="200">不改變做法：第二題擋下</text></g>
+          <g class="node node--leave" data-note="k-history"><rect x="18" y="218" width="276" height="50" rx="8"/><text class="nt" x="156" y="233">歷史、人物、出版品</text><text class="ns" x="156" y="253">時間線、由來、版本沿革</text></g>
+          <g class="node node--leave" data-note="k-motive"><rect x="306" y="218" width="276" height="50" rx="8"/><text class="nt" x="444" y="233">採用的動機與評價</text><text class="ns" x="444" y="253">為什麼要用、誰在用</text></g>
+          <g class="node node--leave" data-note="k-label"><rect x="18" y="278" width="276" height="50" rx="8"/><text class="nt" x="156" y="293">只有名稱或個人用法</text><text class="ns" x="156" y="313">方法庫三類、當對話的起點</text></g>
+          <g class="node node--leave" data-note="k-obsolete"><rect x="306" y="278" width="276" height="50" rx="8"/><text class="nt" x="444" y="293">用不上的舊做法與爭論</text><text class="ns" x="444" y="313">只拉綠的 commit、用詞爭議</text></g>
+          <g class="phase" data-note="f-no-dup"><rect class="phase-frame" x="6" y="356" width="588" height="98" rx="10"/><text class="phase-label" x="20" y="374">別處已經收了：第三題擋下</text></g>
+          <g class="node node--leave" data-note="k-dup"><rect x="18" y="392" width="564" height="50" rx="8"/><text class="nt" x="300" y="407">能照做的部分已經收了</text><text class="ns" x="300" y="427">分層蛋糕、替代方案、舊式分支模型</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">前提不成立的四類，多半和人的管理或設備有關；不改變做法的四類，是讓人懂來龍去脈的背景。第三組只有一類：能照做的那一點已經由別的項目收了。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的三個主題的表與「邊界上的判斷」。</p>
+      </div>
+      <template data-for="k-history">
+        <h2>歷史、人物、出版品</h2>
+        <p class="lead">一個方法怎麼來的、誰提出、寫在哪本書。讓人懂來龍去脈，但不改變今天怎麼做。</p>
+        <ul><li>雙鑽石：時間線、怎麼整理出來、背後的人三張圖整張。</li><li>Conventional Commits：由來、版本沿革兩張圖整張。</li><li>主幹開發：改變局面的事件、出版品、本站三張圖整張；直接 commit 的誰這樣做一組（2000 年代的大團隊、沒有建置伺服器時、現在多半更小）；持續整合的由來、Fowler 和 Cruise Control、延伸閱讀；持續審查的 PR 一組（主流模型、開源的 PR）、以前的企業審查（批次、群體）。</li></ul>
+        <p>依據：<a href="double-diamond.html#history">雙鑽石：時間線</a>、<a href="conventional-commits.html#origin">Conventional Commits：由來</a>、<a href="trunk-based-development.html#game-changers">主幹開發：改變局面的事件</a>。</p>
+      </template>
+      <template data-for="k-motive">
+        <h2>採用的動機與評價</h2>
+        <p class="lead">為什麼該用這個方法、別人怎麼評價它、誰在用：說服人採用的理由。作業已經決定要用，寫 commit 或開分支時不會因此改變決定。</p>
+        <ul><li>雙鑽石：拿來做什麼的「為什麼流傳開來」三項（美在簡單、給非設計背景的人、從簡單的問題開始）；框架的全貌的要處理的問題、框架包含什麼、為什麼要文化。</li><li>Conventional Commits：拿來做什麼的六項（結構化的歷史、給工具、觸發建置與發布、給人、讓別人知道改了什麼、讓別人更容易參與）；誰在用一張圖整張。同一張圖收了「自動產出 CHANGELOG」「依型別決定版號」：型別選錯，這兩件就跟著錯，它們是選型別的理由，會改變決定。</li><li>主幹開發：快速的綠燈建置的「為什麼」一組（有了名字、決定 commit 次數、決定誰贏得搶 push、把團隊推走）：結論「建置要快」已經由收進來的規則帶著。</li></ul>
+        <p>依據：<a href="double-diamond.html#uses">雙鑽石：拿來做什麼</a>、<a href="conventional-commits.html#why">Conventional Commits：拿來做什麼</a>、<a href="trunk-based-development.html#fast-green">主幹開發：快速的綠燈建置</a>。</p>
+      </template>
+      <template data-for="k-label">
+        <h2>只有名稱或個人用法</h2>
+        <p class="lead">筆記裡只有一個名稱，沒有可照做的內容；或者是講者個人的用法。</p>
+        <ul><li>雙鑽石：框架的全貌的方法庫三類（探索、塑形、建造）：筆記只有類別名稱，放進 skill 只是標籤。</li><li>雙鑽石：拿來做什麼的「當對話的起點」：講者熟練後，任何設計對話都從雙鑽石開始，是他個人的習慣（邊界）。</li></ul>
+        <p>依據：<a href="double-diamond.html#whole">雙鑽石：框架的全貌</a>、<a href="double-diamond.html#uses">雙鑽石：拿來做什麼</a>。</p>
+      </template>
+      <template data-for="k-obsolete">
+        <h2>用不上的舊做法與爭論</h2>
+        <p class="lead">原站記下的舊做法，或用詞上的爭論：照做反而出錯，或者不影響做法。</p>
+        <ul><li>主幹開發：直接 commit 的「只拉綠的 commit」：舊的腳本做法；Git 推之前要先拉到最新，用這招反而難推回去。</li><li>主幹開發：持續整合的用詞混亂一組（被說成和其他模型相容、Daemonic CI、本站的用法）：CI 這個詞怎麼被用，不改變怎麼整合。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#straight">主幹開發：直接 commit 到主幹</a>、<a href="trunk-based-development.html#ci">主幹開發：持續整合</a>。</p>
+      </template>
+      <template data-for="k-dup">
+        <h2>能照做的部分已經收了</h2>
+        <p class="lead">這些項目裡能照做的那一點，已經由另一項收了；其餘是脈絡。</p>
+        <ul><li>主幹開發：前提與它帶來的整張。分層蛋糕講主幹開發在 CI、CD、精實實驗底下的位置；能照做的「每人每天多次提交到主幹」已經在「一條主幹」收了。</li><li>主幹開發：直接 commit 的替代方案「短命功能分支」：短命分支整張收了。</li><li>主幹開發：其他分支模型的舊式模型一組（多條主幹、Mainline、Cascade 等）：要辨認「這不是主幹開發」，收的四項（只在必要時開分支、GitHub flow 很接近、差在從哪發布、GitFlow 不相容）就夠。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#context">主幹開發：前提與它帶來的</a>、<a href="trunk-based-development.html#alternatives">主幹開發：其他分支模型</a>。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="counter">
+      <h3>判斷看前提，不看主角</h3>
+      <div class="intro"><p>橫的一列是段落的主角，直的一行是收或不收。四格都有例子：講人的段落有收的，講 agent 的段落也有沒收的。決定收不收的是前提，不是段落在講人還是講 agent。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 168" role="group" aria-label="判斷看前提，不看主角。講人的段落，持續審查與 story 大小收了，結對與 Conway 定律沒收；講 agent 的段落，有 coding agent 時收了，有 agent 時看負載沒收">
+          <text x="218" y="18">收</text>
+          <text x="472" y="18">不收</text>
+          <text class="start" x="8" y="64">講人</text>
+          <text class="start" x="8" y="132">講 agent</text>
+          <g class="node node--take" data-note="c-human-take"><rect x="96" y="36" width="244" height="56" rx="8"/><text class="nt" x="218" y="54">持續審查與 story 大小</text><text class="ns" x="218" y="74">你要審 agent 的產出</text></g>
+          <g class="node node--leave" data-note="c-human-leave"><rect x="350" y="36" width="244" height="56" rx="8"/><text class="nt" x="472" y="54">結對與 Conway 定律</text><text class="ns" x="472" y="74">作業沒有團隊</text></g>
+          <g class="node node--take" data-note="c-agent-take"><rect x="96" y="104" width="244" height="56" rx="8"/><text class="nt" x="218" y="122">有 coding agent 時</text><text class="ns" x="218" y="142">整張收：正是作業的情境</text></g>
+          <g class="node node--leave" data-note="c-agent-leave"><rect x="350" y="104" width="244" height="56" rx="8"/><text class="nt" x="472" y="122">有 agent 時看負載</text><text class="ns" x="472" y="142">前提是企業的 commit 量</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">不收的部分看起來多半和人的管理或設備限制有關，那是因為作業沒有團隊、也沒有大型設備，不是因為主角是人。講 coding agent 的段落也不是一律收：前提成立才收。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「由這條準則延伸出三個判斷」與「邊界上的判斷」。</p>
+      </div>
+      <template data-for="c-human-take">
+        <h2>講人，但收了</h2>
+        <p class="lead">主角是人，但作業裡你要審 agent 的產出，這些都用得到。</p>
+        <ul><li>主幹開發：持續審查的迅速處理、先審再開工、共同作者不算審查、同事的 PR。</li><li>主幹開發：決定因素的「story 要小」「agent 寫得快也不放大 story」：agent 寫得再快，story 也要維持人審得完的大小。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#review">主幹開發：持續審查</a>、<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>。</p>
+      </template>
+      <template data-for="c-human-leave">
+        <h2>講人，沒有收</h2>
+        <p class="lead">結對程式設計、Conway 定律、build cop：講的是團隊裡人和人怎麼分工。作業沒有團隊，前提不成立。</p>
+        <p>依據：<a href="trunk-based-development.html#review">主幹開發：持續審查</a>、<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>、<a href="trunk-based-development.html#habits">主幹開發：好習慣</a>。</p>
+      </template>
+      <template data-for="c-agent-take">
+        <h2>講 agent，收了</h2>
+        <p class="lead">「有 coding agent 時」整張收：每個 agent 一份工作副本、先互相知會、AI 主導審查、commit queue。作業就是 agent 主導開發，原站專門寫給 agent 的提醒，正是 skill 要帶的。</p>
+        <p>快速的綠燈建置的「agent 更容易掉進去」（push 之後盯著 CI、再 push）也收了。</p>
+        <p>依據：<a href="trunk-based-development.html#agents">主幹開發：有 coding agent 時</a>、<a href="trunk-based-development.html#fast-green">主幹開發：快速的綠燈建置</a>。</p>
+      </template>
+      <template data-for="c-agent-leave">
+        <h2>講 agent，沒有收</h2>
+        <p class="lead">「有 agent 時看負載」講 agent，前提卻是企業團隊用了 agent 之後，commit 量等於以前 100 人的團隊。「agent 加速交付時」也講 agent，前提是人仍設定 iteration。</p>
+        <p>兩項都列在邊界上，見「什麼情況會改成收」。</p>
+        <p>依據：<a href="trunk-based-development.html#straight">主幹開發：直接 commit 到主幹</a>、<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>。</p>
+      </template>
+    </section>
+  </section>
+
+  <section class="part" id="topics">
+    <h2>三個主題各收了什麼</h2>
+    <div class="intro"><p>這一部分把三個問題套到三個主題上：每個主題一張圖，一列是主題筆記頁上的一張圖，寫著收了幾項、為什麼。</p><p class="lead">雙鑽石收 21／64 項，Conventional Commits 收 36／68 項，主幹開發收 211／506 項。比例不同，是因為主幹開發的原站大半在講企業規模和歷史。</p></div>
+
+    <section class="chart" id="dd-picks">
+      <h3>雙鑽石</h3>
+      <div class="intro"><p>上面一條是雙鑽石筆記的 7 張圖，依收的方式分成三段；下方逐張列出收了幾項。每一列的數字和主題筆記頁上圖標題旁的 <code>skill n/m</code> 相同。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 66" role="group" aria-label="雙鑽石的 7 張圖：整張收 2 張，逐項判斷 2 張，整張不收 3 張">
+          <g class="node node--take" data-note="dd-s-whole"><rect x="6" y="8" width="163.4" height="50" rx="8"/><text class="nt" x="87.7" y="23">整張收</text><text class="ns" x="87.7" y="43">2 張圖</text></g>
+          <g class="node" data-note="dd-s-part"><rect x="177.4" y="8" width="163.4" height="50" rx="8"/><text class="nt" x="259.1" y="23">逐項判斷</text><text class="ns" x="259.1" y="43">2 張圖</text></g>
+          <g class="node node--leave" data-note="dd-s-none"><rect x="348.9" y="8" width="245.1" height="50" rx="8"/><text class="nt" x="471.45" y="23">整張不收</text><text class="ns" x="471.45" y="43">3 張圖</text></g>
+        </svg>
+        <svg class="listing" viewBox="0 0 600 476" role="group" aria-label="雙鑽石的每張圖收了幾項：兩顆鑽石、四個階段 9／9，不是直線 9／9，拿來做什麼 3／7，時間線 0／10，怎麼整理出來 0／12，背後的人 0／8，框架的全貌 12／21">
+          <g class="phase"><rect class="phase-frame" x="6" y="8" width="588" height="172" rx="10"/><text class="phase-label" x="20" y="26">雙鑽石</text></g>
+          <g class="node node--take" data-note="dd-c-dd"><rect x="22" y="44" width="556" height="36" rx="8"/><text class="nt start" x="38" y="62">兩顆鑽石、四個階段</text><text class="ns start" x="244" y="62">9／9　skill 的骨架</text></g>
+          <g class="node node--take" data-note="dd-c-loops"><rect x="22" y="88" width="556" height="36" rx="8"/><text class="nt start" x="38" y="106">不是直線</text><text class="ns start" x="244" y="106">9／9　判斷該不該回頭</text></g>
+          <g class="node node--take" data-note="dd-c-uses"><rect x="22" y="132" width="556" height="36" rx="8"/><text class="nt start" x="38" y="150">拿來做什麼</text><text class="ns start" x="244" y="150">3／7　判斷、對照階段、規劃</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="196" width="588" height="172" rx="10"/><text class="phase-label" x="20" y="214">由來</text></g>
+          <g class="node node--leave" data-note="dd-c-history"><rect x="22" y="232" width="556" height="36" rx="8"/><text class="nt start" x="38" y="250">時間線</text><text class="ns start" x="244" y="250">0／10　歷史</text></g>
+          <g class="node node--leave" data-note="dd-c-process"><rect x="22" y="276" width="556" height="36" rx="8"/><text class="nt start" x="38" y="294">怎麼整理出來</text><text class="ns start" x="244" y="294">0／12　歷史</text></g>
+          <g class="node node--leave" data-note="dd-c-people"><rect x="22" y="320" width="556" height="36" rx="8"/><text class="nt start" x="38" y="338">背後的人</text><text class="ns start" x="244" y="338">0／8　人物</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="384" width="588" height="84" rx="10"/><text class="phase-label" x="20" y="402">創新框架</text></g>
+          <g class="node node--take" data-note="dd-c-whole"><rect x="22" y="420" width="556" height="36" rx="8"/><text class="nt start" x="38" y="438">框架的全貌</text><text class="ns start" x="244" y="438">12／21　設計原則、框架裡的雙鑽石</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">雙鑽石收 21／64 項，寫成 <code>/double-diamond-principle</code>。規格、步驟和檢查整張收，歷史和清單整張不收，混在一起的圖逐項判斷。</p>
+        <p>依據：<a href="double-diamond.html">雙鑽石的筆記</a>、<code>docs/skill收錄報告.md</code> 的雙鑽石表。</p>
+      </div>
+      <template data-for="dd-s-whole">
+        <h2>整張收的 2 張</h2>
+        <p class="lead">每一項都改變做法，整張收：兩顆鑽石、四個階段、不是直線。</p>
+        <p>規格、步驟、檢查清單這類圖，每一項都是 agent 做事時要照著做的。</p>
+        <p>依據：<a href="double-diamond.html">雙鑽石的筆記</a>。</p>
+      </template>
+      <template data-for="dd-s-part">
+        <h2>逐項判斷的 2 張</h2>
+        <p class="lead">做法和背景混在一起，逐項判斷：拿來做什麼收 3／7、框架的全貌收 12／21。</p>
+        <p>點下方列表的一列，看收了哪些、沒收哪些。</p>
+        <p>依據：<a href="double-diamond.html">雙鑽石的筆記</a>。</p>
+      </template>
+      <template data-for="dd-s-none">
+        <h2>整張不收的 3 張</h2>
+        <p class="lead">整張都是背景、清單或作業沒有的情況：時間線、怎麼整理出來、背後的人。</p>
+        <p>點下方列表的一列，看各自不收的原因。</p>
+        <p>依據：<a href="double-diamond.html">雙鑽石的筆記</a>。</p>
+      </template>
+      <template data-for="dd-c-dd">
+        <h2>兩顆鑽石、四個階段</h2>
+        <p class="lead">收 9／9。整張收。skill 的骨架：發現、定義、發展、交付各做什麼，哪裡發散、哪裡收斂。</p>
+        <p>依據：<a href="double-diamond.html#dd">雙鑽石：兩顆鑽石、四個階段</a>。</p>
+      </template>
+      <template data-for="dd-c-loops">
+        <h2>不是直線</h2>
+        <p class="lead">收 9／9。整張收。回到起點、早期雛形、收到回饋：判斷「該不該回頭」的依據。</p>
+        <p>依據：<a href="double-diamond.html#loops">雙鑽石：不是直線</a>。</p>
+      </template>
+      <template data-for="dd-c-uses">
+        <h2>拿來做什麼</h2>
+        <p class="lead">收 3／7。收判斷專案、帶團隊（隨時對照現在在哪個階段）、規劃，這三件就是 agent 要做的事。不收「為什麼流傳開來」三項（美在簡單、給非設計背景的人、從簡單的問題開始）：是別人對它的評價；也不收「當對話的起點」：講者個人的習慣（邊界）。</p>
+        <p>依據：<a href="double-diamond.html#uses">雙鑽石：拿來做什麼</a>。</p>
+      </template>
+      <template data-for="dd-c-history">
+        <h2>時間線</h2>
+        <p class="lead">收 0／10。雙鑽石的歷史，不影響怎麼做。</p>
+        <p>依據：<a href="double-diamond.html#history">雙鑽石：時間線</a>。</p>
+      </template>
+      <template data-for="dd-c-process">
+        <h2>怎麼整理出來</h2>
+        <p class="lead">收 0／12。原始團隊怎麼整理出雙鑽石：由來，不影響怎麼做。</p>
+        <p>依據：<a href="double-diamond.html#process">雙鑽石：怎麼整理出來</a>。</p>
+      </template>
+      <template data-for="dd-c-people">
+        <h2>背後的人</h2>
+        <p class="lead">收 0／8。提出和推廣雙鑽石的人：人物，不影響怎麼做。</p>
+        <p>依據：<a href="double-diamond.html#people">雙鑽石：背後的人</a>。</p>
+      </template>
+      <template data-for="dd-c-whole">
+        <h2>框架的全貌</h2>
+        <p class="lead">收 12／21。收設計原則四條、框架裡的雙鑽石。不收方法庫三類（探索、塑形、建造）：筆記裡只有類別名稱，放進 skill 只是標籤；也不收參與與領導：組織層面的條件，開發一個 feature 時做不了；也不收要處理的問題、框架包含什麼、為什麼要文化：框架的目的與文化，是背景。</p>
+        <p>依據：<a href="double-diamond.html#whole">雙鑽石：框架的全貌</a>。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="cc-picks">
+      <h3>Conventional Commits</h3>
+      <div class="intro"><p>上面一條是 Conventional Commits 筆記的 10 張圖，依收的方式分成三段；下方逐張列出收了幾項。每一列的數字和主題筆記頁上圖標題旁的 <code>skill n/m</code> 相同。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 66" role="group" aria-label="Conventional Commits 的 10 張圖：整張收 4 張，逐項判斷 2 張，整張不收 4 張">
+          <g class="node node--take" data-note="cc-s-whole"><rect x="6" y="8" width="228.8" height="50" rx="8"/><text class="nt" x="120.4" y="23">整張收</text><text class="ns" x="120.4" y="43">4 張圖</text></g>
+          <g class="node" data-note="cc-s-part"><rect x="242.8" y="8" width="114.4" height="50" rx="8"/><text class="nt" x="300" y="23">逐項判斷</text><text class="ns" x="300" y="43">2 張圖</text></g>
+          <g class="node node--leave" data-note="cc-s-none"><rect x="365.2" y="8" width="228.8" height="50" rx="8"/><text class="nt" x="479.6" y="23">整張不收</text><text class="ns" x="479.6" y="43">4 張圖</text></g>
+        </svg>
+        <svg class="listing" viewBox="0 0 600 608" role="group" aria-label="Conventional Commits 的每張圖收了幾項：訊息的三個部分 11／11，型別與版本 4／4，破壞性變更 5／5，七個範例 9／9，拿來做什麼 2／8，工具 0／6，誰在用 0／4，常見問題 7／13，由來 0／5，版本沿革 0／6">
+          <g class="phase"><rect class="phase-frame" x="6" y="8" width="588" height="216" rx="10"/><text class="phase-label" x="20" y="26">規格</text></g>
+          <g class="node node--take" data-note="cc-c-anatomy"><rect x="22" y="44" width="556" height="36" rx="8"/><text class="nt start" x="38" y="62">訊息的三個部分</text><text class="ns start" x="244" y="62">11／11　規格本身</text></g>
+          <g class="node node--take" data-note="cc-c-types"><rect x="22" y="88" width="556" height="36" rx="8"/><text class="nt start" x="38" y="106">型別與版本</text><text class="ns start" x="244" y="106">4／4　規格本身</text></g>
+          <g class="node node--take" data-note="cc-c-breaking"><rect x="22" y="132" width="556" height="36" rx="8"/><text class="nt start" x="38" y="150">破壞性變更</text><text class="ns start" x="244" y="150">5／5　規格本身</text></g>
+          <g class="node node--take" data-note="cc-c-examples"><rect x="22" y="176" width="556" height="36" rx="8"/><text class="nt start" x="38" y="194">七個範例</text><text class="ns start" x="244" y="194">9／9　寫訊息時對照</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="240" width="588" height="216" rx="10"/><text class="phase-label" x="20" y="258">採用</text></g>
+          <g class="node node--take" data-note="cc-c-why"><rect x="22" y="276" width="556" height="36" rx="8"/><text class="nt start" x="38" y="294">拿來做什麼</text><text class="ns start" x="244" y="294">2／8　CHANGELOG、決定版號</text></g>
+          <g class="node node--leave" data-note="cc-c-tools"><rect x="22" y="320" width="556" height="36" rx="8"/><text class="nt start" x="38" y="338">工具</text><text class="ns start" x="244" y="338">0／6　工具清單</text></g>
+          <g class="node node--leave" data-note="cc-c-users"><rect x="22" y="364" width="556" height="36" rx="8"/><text class="nt start" x="38" y="382">誰在用</text><text class="ns start" x="244" y="382">0／4　採用者清單</text></g>
+          <g class="node node--take" data-note="cc-c-faq"><rect x="22" y="408" width="556" height="36" rx="8"/><text class="nt start" x="38" y="426">常見問題</text><text class="ns start" x="244" y="426">7／13　寫 commit 會碰到的問題</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="472" width="588" height="128" rx="10"/><text class="phase-label" x="20" y="490">來歷</text></g>
+          <g class="node node--leave" data-note="cc-c-origin"><rect x="22" y="508" width="556" height="36" rx="8"/><text class="nt start" x="38" y="526">由來</text><text class="ns start" x="244" y="526">0／5　歷史</text></g>
+          <g class="node node--leave" data-note="cc-c-versions"><rect x="22" y="552" width="556" height="36" rx="8"/><text class="nt start" x="38" y="570">版本沿革</text><text class="ns start" x="244" y="570">0／6　歷史</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">Conventional Commits 收 36／68 項，寫成 <code>/git-conventional-commit</code>。規格、步驟和檢查整張收，歷史和清單整張不收，混在一起的圖逐項判斷。</p>
+        <p>依據：<a href="conventional-commits.html">Conventional Commits的筆記</a>、<code>docs/skill收錄報告.md</code> 的Conventional Commits表。</p>
+      </div>
+      <template data-for="cc-s-whole">
+        <h2>整張收的 4 張</h2>
+        <p class="lead">每一項都改變做法，整張收：訊息的三個部分、型別與版本、破壞性變更、七個範例。</p>
+        <p>規格、步驟、檢查清單這類圖，每一項都是 agent 做事時要照著做的。</p>
+        <p>依據：<a href="conventional-commits.html">Conventional Commits的筆記</a>。</p>
+      </template>
+      <template data-for="cc-s-part">
+        <h2>逐項判斷的 2 張</h2>
+        <p class="lead">做法和背景混在一起，逐項判斷：拿來做什麼收 2／8、常見問題收 7／13。</p>
+        <p>點下方列表的一列，看收了哪些、沒收哪些。</p>
+        <p>依據：<a href="conventional-commits.html">Conventional Commits的筆記</a>。</p>
+      </template>
+      <template data-for="cc-s-none">
+        <h2>整張不收的 4 張</h2>
+        <p class="lead">整張都是背景、清單或作業沒有的情況：工具、誰在用、由來、版本沿革。</p>
+        <p>點下方列表的一列，看各自不收的原因。</p>
+        <p>依據：<a href="conventional-commits.html">Conventional Commits的筆記</a>。</p>
+      </template>
+      <template data-for="cc-c-anatomy">
+        <h2>訊息的三個部分</h2>
+        <p class="lead">收 11／11。整張收。規格本身：標頭、內文、footer，寫訊息時逐條照做。</p>
+        <p>依據：<a href="conventional-commits.html#anatomy">Conventional Commits：訊息的三個部分</a>。</p>
+      </template>
+      <template data-for="cc-c-types">
+        <h2>型別與版本</h2>
+        <p class="lead">收 4／4。整張收。型別和版號的對應：feat 對 MINOR、fix 對 PATCH、破壞性變更對 MAJOR。</p>
+        <p>依據：<a href="conventional-commits.html#types">Conventional Commits：型別與版本</a>。</p>
+      </template>
+      <template data-for="cc-c-breaking">
+        <h2>破壞性變更</h2>
+        <p class="lead">收 5／5。整張收。破壞性變更怎麼標：驚嘆號或 BREAKING CHANGE footer。</p>
+        <p>依據：<a href="conventional-commits.html#breaking">Conventional Commits：破壞性變更</a>。</p>
+      </template>
+      <template data-for="cc-c-examples">
+        <h2>七個範例</h2>
+        <p class="lead">收 9／9。整張收。規格附的範例，寫訊息時拿來對照。</p>
+        <p>依據：<a href="conventional-commits.html#examples">Conventional Commits：七個範例</a>。</p>
+      </template>
+      <template data-for="cc-c-why">
+        <h2>拿來做什麼</h2>
+        <p class="lead">收 2／8。收「自動產出 CHANGELOG」「依型別決定版號」：型別選錯，這兩件就跟著錯，是選型別的理由。不收另外六項（結構化的歷史、給工具、觸發建置與發布、給人、讓別人知道改了什麼、讓別人更容易參與）：說服人採用的動機，寫一則 commit 時不改變決定。</p>
+        <p>依據：<a href="conventional-commits.html#why">Conventional Commits：拿來做什麼</a>。</p>
+      </template>
+      <template data-for="cc-c-tools">
+        <h2>工具</h2>
+        <p class="lead">收 0／6。工具清單：作業不必選工具。</p>
+        <p>依據：<a href="conventional-commits.html#tools">Conventional Commits：工具</a>。</p>
+      </template>
+      <template data-for="cc-c-users">
+        <h2>誰在用</h2>
+        <p class="lead">收 0／4。採用者清單：說服人採用的理由，不改變怎麼寫。</p>
+        <p>依據：<a href="conventional-commits.html#users">Conventional Commits：誰在用</a>。</p>
+      </template>
+      <template data-for="cc-c-faq">
+        <h2>常見問題</h2>
+        <p class="lead">收 7／13。收一則符合好幾種型別、大小寫、寫錯或撤回（用錯型別、規格外型別、revert）、初期開發：都是寫 commit 時會碰到的問題。不收會不會被型別限制、團隊怎麼開始（會不會拖慢開發、每個人都要照做嗎）：要不要採用是團隊的決定；也不收擴充規格的版號：擴充規格不在作業範圍。</p>
+        <p>依據：<a href="conventional-commits.html#faq">Conventional Commits：常見問題</a>。</p>
+      </template>
+      <template data-for="cc-c-origin">
+        <h2>由來</h2>
+        <p class="lead">收 0／5。規格的由來：歷史。</p>
+        <p>依據：<a href="conventional-commits.html#origin">Conventional Commits：由來</a>。</p>
+      </template>
+      <template data-for="cc-c-versions">
+        <h2>版本沿革</h2>
+        <p class="lead">收 0／6。規格各版的變化：歷史。skill 照 1.0.0 寫。</p>
+        <p>依據：<a href="conventional-commits.html#versions">Conventional Commits：版本沿革</a>。</p>
+      </template>
+    </section>
+
+    <section class="chart" id="tbd-picks">
+      <h3>主幹開發</h3>
+      <div class="intro"><p>上面一條是主幹開發筆記的 28 張圖，依收的方式分成三段；下方逐張列出收了幾項。每一列的數字和主題筆記頁上圖標題旁的 <code>skill n/m</code> 相同。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 66" role="group" aria-label="主幹開發的 28 張圖：整張收 10 張，逐項判斷 7 張，整張不收 11 張">
+          <g class="node node--take" data-note="tbd-s-whole"><rect x="6" y="8" width="204.3" height="50" rx="8"/><text class="nt" x="108.15" y="23">整張收</text><text class="ns" x="108.15" y="43">10 張圖</text></g>
+          <g class="node" data-note="tbd-s-part"><rect x="218.3" y="8" width="143" height="50" rx="8"/><text class="nt" x="289.8" y="23">逐項判斷</text><text class="ns" x="289.8" y="43">7 張圖</text></g>
+          <g class="node node--leave" data-note="tbd-s-none"><rect x="369.3" y="8" width="224.7" height="50" rx="8"/><text class="nt" x="481.65" y="23">整張不收</text><text class="ns" x="481.65" y="43">11 張圖</text></g>
+        </svg>
+        <svg class="listing" viewBox="0 0 600 1624" role="group" aria-label="主幹開發的每張圖收了幾項：一條主幹 22／22，前提與它帶來的 0／11，每天的節奏 8／8，決定因素 6／23，三種做法 30／30，直接 commit 到主幹 12／24，短命分支 16／16，持續整合 8／29，快速的綠燈建置 13／27，持續審查 9／19，有 coding agent 時 8／8，功能旗標 15／15，抽象分支 16／16，同時開發連續的版本 0／13，逐步取代舊系統 0／10，為發布開分支 15／15，從主幹發布 7／7，持續交付 0／7，版本控制系統要有什麼 0／21，版本控制系統的選擇 0／31，monorepo 0／25，伸縮的 monorepo 0／14，好習慣 12／17，做錯的徵兆 13／13，其他分支模型 4／20，改變局面的事件 0／46，出版品 0／16，本站 0／6">
+          <g class="phase"><rect class="phase-frame" x="6" y="8" width="588" height="216" rx="10"/><text class="phase-label" x="20" y="26">主幹開發是什麼</text></g>
+          <g class="node node--take" data-note="tbd-c-one-trunk"><rect x="22" y="44" width="556" height="36" rx="8"/><text class="nt start" x="38" y="62">一條主幹</text><text class="ns start" x="244" y="62">22／22　定義與距離的風險</text></g>
+          <g class="node node--leave" data-note="tbd-c-context"><rect x="22" y="88" width="556" height="36" rx="8"/><text class="nt start" x="38" y="106">前提與它帶來的</text><text class="ns start" x="244" y="106">0／11　脈絡，能照做的已收</text></g>
+          <g class="node node--take" data-note="tbd-c-daily"><rect x="22" y="132" width="556" height="36" rx="8"/><text class="nt start" x="38" y="150">每天的節奏</text><text class="ns start" x="244" y="150">8／8　每一輪都照做</text></g>
+          <g class="node node--take" data-note="tbd-c-factors"><rect x="22" y="176" width="556" height="36" rx="8"/><text class="nt start" x="38" y="194">決定因素</text><text class="ns start" x="244" y="194">6／23　agent 主導交付、story 要小</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="240" width="588" height="348" rx="10"/><text class="phase-label" x="20" y="258">整合</text></g>
+          <g class="node node--take" data-note="tbd-c-styles"><rect x="22" y="276" width="556" height="36" rx="8"/><text class="nt start" x="38" y="294">三種做法</text><text class="ns start" x="244" y="294">30／30　選擇點</text></g>
+          <g class="node node--take" data-note="tbd-c-straight"><rect x="22" y="320" width="556" height="36" rx="8"/><text class="nt start" x="38" y="338">直接 commit 到主幹</text><text class="ns start" x="244" y="338">12／24　小團隊、壞了就 revert</text></g>
+          <g class="node node--take" data-note="tbd-c-short-lived"><rect x="22" y="364" width="556" height="36" rx="8"/><text class="nt start" x="38" y="382">短命分支</text><text class="ns start" x="244" y="382">16／16　開分支時的規則</text></g>
+          <g class="node node--take" data-note="tbd-c-ci"><rect x="22" y="408" width="556" height="36" rx="8"/><text class="nt start" x="38" y="426">持續整合</text><text class="ns start" x="244" y="426">8／29　同一套建置腳本、通過才推</text></g>
+          <g class="node node--take" data-note="tbd-c-fast-green"><rect x="22" y="452" width="556" height="36" rx="8"/><text class="nt start" x="38" y="470">快速的綠燈建置</text><text class="ns start" x="244" y="470">13／27　本機和遠端、分層測試</text></g>
+          <g class="node node--take" data-note="tbd-c-review"><rect x="22" y="496" width="556" height="36" rx="8"/><text class="nt start" x="38" y="514">持續審查</text><text class="ns start" x="244" y="514">9／19　迅速、先審再開工</text></g>
+          <g class="node node--take" data-note="tbd-c-agents"><rect x="22" y="540" width="556" height="36" rx="8"/><text class="nt start" x="38" y="558">有 coding agent 時</text><text class="ns start" x="244" y="558">8／8　正是作業的情境</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="604" width="588" height="216" rx="10"/><text class="phase-label" x="20" y="622">大改動</text></g>
+          <g class="node node--take" data-note="tbd-c-flags"><rect x="22" y="640" width="556" height="36" rx="8"/><text class="nt start" x="38" y="658">功能旗標</text><text class="ns start" x="244" y="658">15／15　每一步都能上線</text></g>
+          <g class="node node--take" data-note="tbd-c-abstraction"><rect x="22" y="684" width="556" height="36" rx="8"/><text class="nt start" x="38" y="702">抽象分支</text><text class="ns start" x="244" y="702">16／16　每一步都能上線</text></g>
+          <g class="node node--leave" data-note="tbd-c-consecutive"><rect x="22" y="728" width="556" height="36" rx="8"/><text class="nt start" x="38" y="746">同時開發連續的版本</text><text class="ns start" x="244" y="746">0／13　企業同時規劃好幾版</text></g>
+          <g class="node node--leave" data-note="tbd-c-strangulation"><rect x="22" y="772" width="556" height="36" rx="8"/><text class="nt start" x="38" y="790">逐步取代舊系統</text><text class="ns start" x="244" y="790">0／10　作業沒有舊系統</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="836" width="588" height="172" rx="10"/><text class="phase-label" x="20" y="854">發布</text></g>
+          <g class="node node--take" data-note="tbd-c-release"><rect x="22" y="872" width="556" height="36" rx="8"/><text class="nt start" x="38" y="890">為發布開分支</text><text class="ns start" x="244" y="890">15／15　發布前才切</text></g>
+          <g class="node node--take" data-note="tbd-c-from-trunk"><rect x="22" y="916" width="556" height="36" rx="8"/><text class="nt start" x="38" y="934">從主幹發布</text><text class="ns start" x="244" y="934">7／7　往前修</text></g>
+          <g class="node node--leave" data-note="tbd-c-cd"><rect x="22" y="960" width="556" height="36" rx="8"/><text class="nt start" x="38" y="978">持續交付</text><text class="ns start" x="244" y="978">0／7　超出這個 skill</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="1024" width="588" height="216" rx="10"/><text class="phase-label" x="20" y="1042">工具與規模</text></g>
+          <g class="node node--leave" data-note="tbd-c-vcs-features"><rect x="22" y="1060" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1078">版本控制系統要有什麼</text><text class="ns start" x="244" y="1078">0／21　平台選型</text></g>
+          <g class="node node--leave" data-note="tbd-c-vcs-choices"><rect x="22" y="1104" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1122">版本控制系統的選擇</text><text class="ns start" x="244" y="1122">0／31　平台選型</text></g>
+          <g class="node node--leave" data-note="tbd-c-monorepo"><rect x="22" y="1148" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1166">monorepo</text><text class="ns start" x="244" y="1166">0／25　大規模 repo</text></g>
+          <g class="node node--leave" data-note="tbd-c-expanding"><rect x="22" y="1192" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1210">伸縮的 monorepo</text><text class="ns start" x="244" y="1210">0／14　大規模 repo</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="1256" width="588" height="172" rx="10"/><text class="phase-label" x="20" y="1274">檢查自己</text></g>
+          <g class="node node--take" data-note="tbd-c-habits"><rect x="22" y="1292" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1310">好習慣</text><text class="ns start" x="244" y="1310">12／17　日常、整合、shared nothing</text></g>
+          <g class="node node--take" data-note="tbd-c-wrong"><rect x="22" y="1336" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1354">做錯的徵兆</text><text class="ns start" x="244" y="1354">13／13　自我檢查清單</text></g>
+          <g class="node node--take" data-note="tbd-c-alternatives"><rect x="22" y="1380" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1398">其他分支模型</text><text class="ns start" x="244" y="1398">4／20　辨認這不是主幹開發</text></g>
+          <g class="phase"><rect class="phase-frame" x="6" y="1444" width="588" height="172" rx="10"/><text class="phase-label" x="20" y="1462">來歷</text></g>
+          <g class="node node--leave" data-note="tbd-c-game-changers"><rect x="22" y="1480" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1498">改變局面的事件</text><text class="ns start" x="244" y="1498">0／46　歷史</text></g>
+          <g class="node node--leave" data-note="tbd-c-publications"><rect x="22" y="1524" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1542">出版品</text><text class="ns start" x="244" y="1542">0／16　出版品</text></g>
+          <g class="node node--leave" data-note="tbd-c-this-site"><rect x="22" y="1568" width="556" height="36" rx="8"/><text class="nt start" x="38" y="1586">本站</text><text class="ns start" x="244" y="1586">0／6　網站本身</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">主幹開發收 211／506 項，寫成 <code>/trunk-based-development</code>。規格、步驟和檢查整張收，歷史和清單整張不收，混在一起的圖逐項判斷。</p>
+        <p>依據：<a href="trunk-based-development.html">主幹開發的筆記</a>、<code>docs/skill收錄報告.md</code> 的主幹開發表。</p>
+      </div>
+      <template data-for="tbd-s-whole">
+        <h2>整張收的 10 張</h2>
+        <p class="lead">每一項都改變做法，整張收：一條主幹、每天的節奏、三種做法、短命分支、有 coding agent 時、功能旗標、抽象分支、為發布開分支、從主幹發布、做錯的徵兆。</p>
+        <p>規格、步驟、檢查清單這類圖，每一項都是 agent 做事時要照著做的。</p>
+        <p>依據：<a href="trunk-based-development.html">主幹開發的筆記</a>。</p>
+      </template>
+      <template data-for="tbd-s-part">
+        <h2>逐項判斷的 7 張</h2>
+        <p class="lead">做法和背景混在一起，逐項判斷：決定因素收 6／23、直接 commit 到主幹收 12／24、持續整合收 8／29、快速的綠燈建置收 13／27、持續審查收 9／19、好習慣收 12／17、其他分支模型收 4／20。</p>
+        <p>點下方列表的一列，看收了哪些、沒收哪些。</p>
+        <p>依據：<a href="trunk-based-development.html">主幹開發的筆記</a>。</p>
+      </template>
+      <template data-for="tbd-s-none">
+        <h2>整張不收的 11 張</h2>
+        <p class="lead">整張都是背景、清單或作業沒有的情況：前提與它帶來的、同時開發連續的版本、逐步取代舊系統、持續交付、版本控制系統要有什麼、版本控制系統的選擇、monorepo、伸縮的 monorepo、改變局面的事件、出版品、本站。</p>
+        <p>點下方列表的一列，看各自不收的原因。</p>
+        <p>依據：<a href="trunk-based-development.html">主幹開發的筆記</a>。</p>
+      </template>
+      <template data-for="tbd-c-one-trunk">
+        <h2>一條主幹</h2>
+        <p class="lead">收 22／22。整張收。主幹開發的定義，以及離主幹越遠、風險越大。</p>
+        <p>依據：<a href="trunk-based-development.html#one-trunk">主幹開發：一條主幹</a>。</p>
+      </template>
+      <template data-for="tbd-c-context">
+        <h2>前提與它帶來的</h2>
+        <p class="lead">收 0／11。分層蛋糕講主幹開發在 CI、CD、精實實驗底下的位置，是脈絡；其中能照做的「每人每天多次提交到主幹」已經在「一條主幹」收了。</p>
+        <p>依據：<a href="trunk-based-development.html#context">主幹開發：前提與它帶來的</a>。</p>
+      </template>
+      <template data-for="tbd-c-daily">
+        <h2>每天的節奏</h2>
+        <p class="lead">收 8／8。整張收。同步、小改動、本機建置、審查、進主幹、CI：每一輪都照這個做。</p>
+        <p>依據：<a href="trunk-based-development.html#daily">主幹開發：每天的節奏</a>。</p>
+      </template>
+      <template data-for="tbd-c-factors">
+        <h2>決定因素</h2>
+        <p class="lead">收 6／23。收 agent 主導交付、agent 版的小瀑布、story 要小、agent 寫得快也不放大 story、讓 agent 拆 commit、建置時間。不收人主導的發布節奏（作業是 agent 主導，取對應的那一項）、版本控制系統的規模問題、組織議題（Conway 定律、共用程式碼）與資料庫遷移（邊界）。</p>
+        <p>依據：<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>。</p>
+      </template>
+      <template data-for="tbd-c-styles">
+        <h2>三種做法</h2>
+        <p class="lead">收 30／30。整張收。選擇點：直接提交、短命分支、patch review。</p>
+        <p>依據：<a href="trunk-based-development.html#styles">主幹開發：三種做法</a>。</p>
+      </template>
+      <template data-for="tbd-c-straight">
+        <h2>直接 commit 到主幹</h2>
+        <p class="lead">收 12／24。收小團隊、壞了就 revert、AI 原生的新創、好處、五項挑戰、「那不算 CI」。不收誰這樣做（歷史上的團隊規模）、有 agent 時看負載（企業的 commit 量，邊界）、只拉綠的 commit（Git 要先拉到最新才能推，用這招推回去比較難）、替代方案（短命分支整張收了）、patch review 系統與工具。</p>
+        <p>依據：<a href="trunk-based-development.html#straight">主幹開發：直接 commit 到主幹</a>。</p>
+      </template>
+      <template data-for="tbd-c-short-lived">
+        <h2>短命分支</h2>
+        <p class="lead">收 16／16。整張收。最多兩天、只從主幹更新、五種違反約定的合併、三個陷阱：開分支時的規則。</p>
+        <p>依據：<a href="trunk-based-development.html#short-lived">主幹開發：短命分支</a>。</p>
+      </template>
+      <template data-for="tbd-c-ci">
+        <h2>持續整合</h2>
+        <p class="lead">收 8／29。收原本的意思、同一套建置腳本、通過才推、快速通知、測試不會錯誤地變綠、永遠綠才有價值、進主幹前或後。不收由來與人物、三人以上的 CI 機器人、資訊輻射器、企業的批次與排隊做法、用詞爭議、CI 服務清單。</p>
+        <p>依據：<a href="trunk-based-development.html#ci">主幹開發：持續整合</a>。</p>
+      </template>
+      <template data-for="tbd-c-fast-green">
+        <h2>快速的綠燈建置</h2>
+        <p class="lead">收 13／27。收本機和遠端各自的角色、同一個腳本加開關、反覆 push 的反模式（agent 更容易犯）、分層測試、mock、沒有 map 時從 diff 猜、「綠」這一組四項。不收為什麼要快（結論已由收的規則帶著）、租用建置容量、Test Impact Analysis（邊界）、依賴圖建置、平行分片：大型 repo 的建置工程。</p>
+        <p>依據：<a href="trunk-based-development.html#fast-green">主幹開發：快速的綠燈建置</a>。</p>
+      </template>
+      <template data-for="tbd-c-review">
+        <h2>持續審查</h2>
+        <p class="lead">收 9／19。收迅速處理、先審再開工、共同作者不算審查、同事的 PR、AI 主導審查四項。不收結對程式設計三項（作業沒有結對）、PR 成為主流與開源 PR 的背景、沒有專屬程式碼（多人團隊的政策）、以前的企業審查。</p>
+        <p>依據：<a href="trunk-based-development.html#review">主幹開發：持續審查</a>。</p>
+      </template>
+      <template data-for="tbd-c-agents">
+        <h2>有 coding agent 時</h2>
+        <p class="lead">收 8／8。整張收。每個 agent 一份工作副本、先互相知會、AI 主導審查、commit queue：正是作業的情境。</p>
+        <p>依據：<a href="trunk-based-development.html#agents">主幹開發：有 coding agent 時</a>。</p>
+      </template>
+      <template data-for="tbd-c-flags">
+        <h2>功能旗標</h2>
+        <p class="lead">收 15／15。整張收。大改動不開長命分支的做法之一：用旗標藏起還沒完成的功能，每一步都能上線。</p>
+        <p>依據：<a href="trunk-based-development.html#flags">主幹開發：功能旗標</a>。</p>
+      </template>
+      <template data-for="tbd-c-abstraction">
+        <h2>抽象分支</h2>
+        <p class="lead">收 16／16。整張收。大改動不開長命分支的另一個做法：先加一層抽象，在底下逐步換掉實作。</p>
+        <p>依據：<a href="trunk-based-development.html#abstraction">主幹開發：抽象分支</a>。</p>
+      </template>
+      <template data-for="tbd-c-consecutive">
+        <h2>同時開發連續的版本</h2>
+        <p class="lead">收 0／13。企業同時規劃好幾個版本，小專案沒有。</p>
+        <p>依據：<a href="trunk-based-development.html#consecutive">主幹開發：同時開發連續的版本</a>。</p>
+      </template>
+      <template data-for="tbd-c-strangulation">
+        <h2>逐步取代舊系統</h2>
+        <p class="lead">收 0／10。替換舊系統的長期計畫；作業從頭設計，沒有舊系統。</p>
+        <p>依據：<a href="trunk-based-development.html#strangulation">主幹開發：逐步取代舊系統</a>。</p>
+      </template>
+      <template data-for="tbd-c-release">
+        <h2>為發布開分支</h2>
+        <p class="lead">收 15／15。整張收。發布時的規則：發布前才切分支、先修主幹再 cherry-pick。</p>
+        <p>依據：<a href="trunk-based-development.html#release">主幹開發：為發布開分支</a>。</p>
+      </template>
+      <template data-for="tbd-c-from-trunk">
+        <h2>從主幹發布</h2>
+        <p class="lead">收 7／7。整張收。直接從主幹發布時的規則：出問題就往前修。</p>
+        <p>依據：<a href="trunk-based-development.html#from-trunk">主幹開發：從主幹發布</a>。</p>
+      </template>
+      <template data-for="tbd-c-cd">
+        <h2>持續交付</h2>
+        <p class="lead">收 0／7。原站對 CD 只有摘要並指向那本書；部署管線超出這個 skill。</p>
+        <p>依據：<a href="trunk-based-development.html#cd">主幹開發：持續交付</a>。</p>
+      </template>
+      <template data-for="tbd-c-vcs-features">
+        <h2>版本控制系統要有什麼</h2>
+        <p class="lead">收 0／21。平台選型；作業已定用 Git。</p>
+        <p>依據：<a href="trunk-based-development.html#vcs-features">主幹開發：版本控制系統要有什麼</a>。</p>
+      </template>
+      <template data-for="tbd-c-vcs-choices">
+        <h2>版本控制系統的選擇</h2>
+        <p class="lead">收 0／31。平台選型；作業已定用 Git。</p>
+        <p>依據：<a href="trunk-based-development.html#vcs-choices">主幹開發：版本控制系統的選擇</a>。</p>
+      </template>
+      <template data-for="tbd-c-monorepo">
+        <h2>monorepo</h2>
+        <p class="lead">收 0／25。大規模 repo；作業是單一的小 repo。</p>
+        <p>依據：<a href="trunk-based-development.html#monorepo">主幹開發：monorepo</a>。</p>
+      </template>
+      <template data-for="tbd-c-expanding">
+        <h2>伸縮的 monorepo</h2>
+        <p class="lead">收 0／14。大規模 repo 的伸縮；作業是單一的小 repo。</p>
+        <p>依據：<a href="trunk-based-development.html#expanding">主幹開發：伸縮的 monorepo</a>。</p>
+      </template>
+      <template data-for="tbd-c-habits">
+        <h2>好習慣</h2>
+        <p class="lead">收 12／17。收日常三項、整合四項（審查提前、追 HEAD、本機跑建置、拆開干擾大的改動）、shared nothing、工作切法。不收撐過壞掉的建置、build cop（企業規模的批次 CI 與團隊角色）、縮影的代價（多個 QA、UAT 環境）。</p>
+        <p>依據：<a href="trunk-based-development.html#habits">主幹開發：好習慣</a>。</p>
+      </template>
+      <template data-for="tbd-c-wrong">
+        <h2>做錯的徵兆</h2>
+        <p class="lead">收 13／13。整張收。自我檢查清單：分支、發布、日常三類徵兆。</p>
+        <p>依據：<a href="trunk-based-development.html#wrong">主幹開發：做錯的徵兆</a>。</p>
+      </template>
+      <template data-for="tbd-c-alternatives">
+        <h2>其他分支模型</h2>
+        <p class="lead">收 4／20。收只在必要時開分支、GitHub flow 很接近、差在從哪發布、GitFlow 不相容：用來辨認「這不是主幹開發」。不收舊式模型一組、GitHub 審查留言的細節、讓 CI 證明或推翻分支模型。</p>
+        <p>依據：<a href="trunk-based-development.html#alternatives">主幹開發：其他分支模型</a>。</p>
+      </template>
+      <template data-for="tbd-c-game-changers">
+        <h2>改變局面的事件</h2>
+        <p class="lead">收 0／46。主幹開發的歷史：哪些事件改變了局面。</p>
+        <p>依據：<a href="trunk-based-development.html#game-changers">主幹開發：改變局面的事件</a>。</p>
+      </template>
+      <template data-for="tbd-c-publications">
+        <h2>出版品</h2>
+        <p class="lead">收 0／16。講主幹開發的書與文章。</p>
+        <p>依據：<a href="trunk-based-development.html#publications">主幹開發：出版品</a>。</p>
+      </template>
+      <template data-for="tbd-c-this-site">
+        <h2>本站</h2>
+        <p class="lead">收 0／6。原站本身的沿革。</p>
+        <p>依據：<a href="trunk-based-development.html#this-site">主幹開發：本站</a>。</p>
+      </template>
+    </section>
+  </section>
+
+  <section class="part" id="edges">
+    <h2>邊界上的判斷</h2>
+    <div class="intro"><p>這一部分列出兩邊都說得通的項目：目前怎麼決定，什麼情況會翻過來。</p><p class="lead">六項邊界目前都不收。其中兩項看之後的需求：功能要改資料庫 schema，就收資料庫遷移；測試多到建置變慢，就收 Test Impact Analysis。</p></div>
+
+    <section class="chart" id="flip">
+      <h3>什麼情況會改成收</h3>
+      <div class="intro"><p>一列是一個邊界上的項目：左邊目前不收，右邊是會改成收的情況。兩邊點哪一邊都打開同一則說明。</p></div>
+      <div class="canvas">
+        <svg viewBox="0 0 600 404" role="group" aria-label="六個邊界上的項目，目前都不收，右邊是改成收的情況：有 agent 時看負載，同時開好幾個 agent；agent 加速交付時，由人訂 iteration；資料庫遷移，功能要改資料庫 schema；Test Impact Analysis，測試多到本機建置變慢；每個人都要照做嗎，作業用 squash 合併；當對話的起點，想要 skill 的開場提示">
+          <text x="122" y="18">目前不收</text>
+          <text x="447" y="18">什麼情況會改成收</text>
+          <g class="node node--leave" data-note="e-load"><rect x="6" y="36" width="232" height="50" rx="8"/><text class="nt" x="122" y="51">有 agent 時看負載</text><text class="ns" x="122" y="71">主幹開發／直接 commit</text></g>
+          <path class="arr" d="M238 61H296M289 57L297 61L289 65"/>
+          <g class="node node--take" data-note="e-load"><rect x="300" y="36" width="294" height="50" rx="8"/><text class="nt" x="447" y="51">同時開好幾個 agent</text><text class="ns" x="447" y="71">commit 快到常互相卡住時</text></g>
+          <g class="node node--leave" data-note="e-pace"><rect x="6" y="98" width="232" height="50" rx="8"/><text class="nt" x="122" y="113">agent 加速交付時</text><text class="ns" x="122" y="133">主幹開發／決定因素</text></g>
+          <path class="arr" d="M238 123H296M289 119L297 123L289 127"/>
+          <g class="node node--take" data-note="e-pace"><rect x="300" y="98" width="294" height="50" rx="8"/><text class="nt" x="447" y="113">由人訂 iteration</text><text class="ns" x="447" y="133">作業改照 iteration 排工作</text></g>
+          <g class="node node--leave" data-note="e-db"><rect x="6" y="160" width="232" height="50" rx="8"/><text class="nt" x="122" y="175">資料庫遷移</text><text class="ns" x="122" y="195">主幹開發／決定因素</text></g>
+          <path class="arr" d="M238 185H296M289 181L297 185L289 189"/>
+          <g class="node node--take" data-note="e-db"><rect x="300" y="160" width="294" height="50" rx="8"/><text class="nt" x="447" y="175">功能要改資料庫 schema</text><text class="ns" x="447" y="195">需求定案後先看這一項</text></g>
+          <g class="node node--leave" data-note="e-tia"><rect x="6" y="222" width="232" height="50" rx="8"/><text class="nt" x="122" y="237">Test Impact Analysis</text><text class="ns" x="122" y="257">主幹開發／快速的綠燈建置</text></g>
+          <path class="arr" d="M238 247H296M289 243L297 247L289 251"/>
+          <g class="node node--take" data-note="e-tia"><rect x="300" y="222" width="294" height="50" rx="8"/><text class="nt" x="447" y="237">測試多到本機建置變慢</text><text class="ns" x="447" y="257">agent 開始想跳過建置時</text></g>
+          <g class="node node--leave" data-note="e-squash"><rect x="6" y="284" width="232" height="50" rx="8"/><text class="nt" x="122" y="299">每個人都要照做嗎</text><text class="ns" x="122" y="319">Conventional Commits／常見問題</text></g>
+          <path class="arr" d="M238 309H296M289 305L297 309L289 313"/>
+          <g class="node node--take" data-note="e-squash"><rect x="300" y="284" width="294" height="50" rx="8"/><text class="nt" x="447" y="299">作業用 squash 合併</text><text class="ns" x="447" y="319">合併時要整理訊息</text></g>
+          <g class="node node--leave" data-note="e-opener"><rect x="6" y="346" width="232" height="50" rx="8"/><text class="nt" x="122" y="361">當對話的起點</text><text class="ns" x="122" y="381">雙鑽石／拿來做什麼</text></g>
+          <path class="arr" d="M238 371H296M289 367L297 371L289 375"/>
+          <g class="node node--take" data-note="e-opener"><rect x="300" y="346" width="294" height="50" rx="8"/><text class="nt" x="447" y="361">想要 skill 的開場提示</text><text class="ns" x="447" y="381">用它開啟需求討論</text></g>
+        </svg>
+      </div>
+      <div class="note detail">
+        <p class="lead">邊界上的六項都是目前不收。資料庫遷移和 Test Impact Analysis 取決於之後的需求，不取決於原則；需求定案後，先回頭看資料庫遷移。</p>
+        <p>依據：<code>docs/skill收錄報告.md</code> 的「邊界上的判斷」。</p>
+      </div>
+      <template data-for="e-load">
+        <h2>有 agent 時看負載</h2>
+        <p class="lead">用 coding agent 的企業團隊，同樣人數的 commit 量等於以前 100 人的團隊，要靠 commit queue、快速的本機建置、agent 動共用程式碼前互相溝通。</p>
+        <ul><li>目前不收：講 agent，但前提是企業團隊的 commit 量；作業是一個人。</li><li>改成收：同時開好幾個 agent，commit 快到常常互相卡住的時候。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#straight">主幹開發：直接 commit 到主幹</a>。</p>
+      </template>
+      <template data-for="e-pace">
+        <h2>agent 加速交付時</h2>
+        <p class="lead">人仍設定 iteration 和目標，agent 讓一個 iteration 做完以前一季的量，瓶頸移到審查、發布、從結果學習。</p>
+        <ul><li>目前不收：作業是 agent 主導交付，已經收了對應的「agent 主導交付時」。</li><li>改成收：作業改成由人照 iteration 排工作，agent 在 iteration 裡加速。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>。</p>
+      </template>
+      <template data-for="e-db">
+        <h2>資料庫遷移</h2>
+        <p class="lead">用主幹開發管理資料庫 schema，要在原始碼控管下處理資料表的改變，新增或改欄位時還要處理既有資料。</p>
+        <ul><li>目前不收：作業從頭設計，目前沒有資料庫 schema。</li><li>改成收：要帶回 golden-tree 的功能若要改資料庫 schema。需求還沒定案，定案後先回頭看這一項。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#factors">主幹開發：決定因素</a>。</p>
+      </template>
+      <template data-for="e-tia">
+        <h2>Test Impact Analysis</h2>
+        <p class="lead">測試多了、本機建置變慢，就只跑這次改動影響到的測試，讓推之前的建置仍然夠快。</p>
+        <ul><li>目前不收：功能小，完整的本機建置就夠快。</li><li>改成收：測試多到本機建置變慢，agent 開始想跳過建置或刪測試的時候。</li></ul>
+        <p>依據：<a href="trunk-based-development.html#fast-green">主幹開發：快速的綠燈建置</a>。</p>
+      </template>
+      <template data-for="e-squash">
+        <h2>每個人都要照做嗎</h2>
+        <p class="lead">不必每個人都照規範寫：用 squash 合併的話，維護者在合併時整理訊息就好。</p>
+        <ul><li>目前不收：要不要採用，是團隊的決定。</li><li>改成收：作業用 squash 合併時，合併的那一則要照規範寫。</li></ul>
+        <p>依據：<a href="conventional-commits.html#faq">Conventional Commits：常見問題</a>。</p>
+      </template>
+      <template data-for="e-opener">
+        <h2>當對話的起點</h2>
+        <p class="lead">講者熟練後，任何設計對話都從雙鑽石開始：把設計放進更大的脈絡，或直接當流程用。</p>
+        <ul><li>目前不收：講者個人的習慣，不是方法的一部分。</li><li>改成收：想讓 skill 一開場就用雙鑽石帶出需求討論的時候。</li></ul>
+        <p>依據：<a href="double-diamond.html#uses">雙鑽石：拿來做什麼</a>。</p>
+      </template>
+    </section>
+  </section>
+</main>
+<script src="assets/course.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
