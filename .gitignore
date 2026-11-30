@@ -1,0 +1,7 @@
+# Rules every clone needs; subprojects keep their own (e.g. stock-watch/.gitignore).
+
+# macOS Finder metadata, written into every folder the Finder opens
+.DS_Store
+
+# Claude Code settings for this machine only (permissions, local paths)
+.claude/settings.local.json
