@@ -8,6 +8,8 @@ from stock_watch.open_api_client import FetchedResponse, FetchError
 from stock_watch.quote_repository import CollectionRun
 from stock_watch.tpex.daily_quote import QuoteBatch
 from stock_watch.tpex.quote_parser import parse_daily_quotes
+from stock_watch.twse.index_bar import IndexBatch
+from stock_watch.twse.index_parser import parse_index_bars
 
 NOTIFICATION_TITLE = "stock-watch"
 # A second scheduled run follows anyway, so retries inside one run stay short.
@@ -34,6 +36,10 @@ class RunRecorder(Protocol):
 
 class QuoteStore(RunRecorder, Protocol):
     def save_batch(self, batch: QuoteBatch, *, source: str, fetched_at: datetime) -> None: ...
+
+
+class IndexStore(RunRecorder, Protocol):
+    def save_index_batch(self, batch: IndexBatch, *, source: str, fetched_at: datetime) -> None: ...
 
 
 class Notifier(Protocol):
@@ -130,6 +136,25 @@ def collect_daily_quotes(
         source=source,
         parse=parse_daily_quotes,
         save=lambda batch, name, fetched_at: store.save_batch(batch, source=name, fetched_at=fetched_at),
+    )
+    return run_collection(job, store, notifier, now=now, sleep=sleep, retry_waits=retry_waits)
+
+
+def collect_index_bars(
+    source: QuoteSource,
+    store: IndexStore,
+    notifier: Notifier,
+    *,
+    now: Callable[[], datetime],
+    sleep: Callable[[float], None],
+    retry_waits: Sequence[float] = DEFAULT_RETRY_WAITS,
+) -> CollectionRun:
+    """Collect this month's TAIEX bars from TWSE (F2)."""
+    job = CollectionJob(
+        label="加權指數",
+        source=source,
+        parse=parse_index_bars,
+        save=lambda batch, name, fetched_at: store.save_index_batch(batch, source=name, fetched_at=fetched_at),
     )
     return run_collection(job, store, notifier, now=now, sleep=sleep, retry_waits=retry_waits)
 

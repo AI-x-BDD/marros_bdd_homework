@@ -37,16 +37,17 @@ brew services start postgresql@17
 
 測試用 `stock_watch_test`，每個測試會清空它；平常收的資料在 `stock_watch`。
 
-## 收上櫃股票的盤後行情（F1）
+## 收盤後資料（F1 上櫃行情、F2 加權指數）
 
 | 指令 | 做什麼 |
 |---|---|
-| `.venv/bin/python -m stock_watch collect` | 收一次：先套用資料庫 migration，再抓櫃買 OpenAPI、存進 `stock_daily_quotes`。失敗時跳 macOS 通知，結束碼是 1 |
+| `.venv/bin/python -m stock_watch collect` | 收一次：先套用資料庫 migration，再抓櫃買 OpenAPI 存進 `stock_daily_quotes`、抓證交所 OpenAPI 的加權指數存進 `index_daily_bars`。兩邊各收各的，任一邊失敗就跳 macOS 通知，結束碼是 1 |
 | `.venv/bin/python -m stock_watch migrate` | 只套用資料庫 migration |
 | `.venv/bin/python -m stock_watch schedule-plist` | 印出 launchd 的排程設定，不安裝 |
 | `.venv/bin/python -m stock_watch install-schedule` | 安裝排程：每天 18:00、08:30 各收一次。Mac 睡著時錯過的那次，醒來會補跑；關機就補不到 |
 
-- 每次收的結果，包括失敗原因和櫃買回應的 `Last-Modified`，記在 `collection_runs`。
+- 每次收的結果，包括失敗原因和交易所回應的 `Last-Modified`，記在 `collection_runs`，一個來源一筆。
+- 證交所每次回當月每個交易日，加權指數用自訂代號 `TAIEX`；數值沒變的天保留第一次的取得時間。
 - 排程的輸出寫在 `~/Library/Logs/stock-watch/collect.log`。
 
 | 環境變數 | 預設值 |
@@ -54,3 +55,4 @@ brew services start postgresql@17
 | `STOCK_WATCH_DATABASE_URL` | `postgresql:///stock_watch` |
 | `STOCK_WATCH_TEST_DATABASE_URL` | `postgresql:///stock_watch_test` |
 | `STOCK_WATCH_TPEX_URL` | 櫃買 OpenAPI 的 `tpex_mainboard_daily_close_quotes` |
+| `STOCK_WATCH_TWSE_INDEX_URL` | 證交所 OpenAPI 的 `indicesReport/MI_5MINS_HIST` |

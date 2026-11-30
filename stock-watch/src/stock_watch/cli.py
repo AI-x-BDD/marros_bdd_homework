@@ -8,12 +8,21 @@ from zoneinfo import ZoneInfo
 
 import psycopg
 
-from stock_watch.collection import DEFAULT_RETRY_WAITS, NOTIFICATION_TITLE, Notifier, collect_daily_quotes
+from stock_watch.collection import (
+    DEFAULT_RETRY_WAITS,
+    NOTIFICATION_TITLE,
+    Notifier,
+    collect_daily_quotes,
+    collect_index_bars,
+)
 from stock_watch.notifier import MacNotifier
-from stock_watch.quote_repository import PostgresQuoteRepository
+from stock_watch.quote_repository import CollectionRun, PostgresQuoteRepository
 from stock_watch.schedule import install_launch_agent, render_launch_agent
 from stock_watch.schema_migrations import migrate_up
-from stock_watch.tpex.quote_client import DEFAULT_URL, TpexQuoteClient
+from stock_watch.tpex import quote_client
+from stock_watch.tpex.quote_client import TpexQuoteClient
+from stock_watch.twse import index_client
+from stock_watch.twse.index_client import TwseIndexClient
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 DEFAULT_DATABASE_URL = "postgresql:///stock_watch"
@@ -24,7 +33,7 @@ _LOG_DIRECTORY = Path.home() / "Library" / "Logs" / "stock-watch"
 def main(argv: list[str] | None = None, *, notifier: Notifier | None = None) -> int:
     parser = argparse.ArgumentParser(prog="stock_watch")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("collect", help="collect the latest TPEx daily quotes once")
+    commands.add_parser("collect", help="collect the latest TPEx daily quotes and TAIEX bars once")
     commands.add_parser("migrate", help="apply pending database migrations")
     commands.add_parser("schedule-plist", help="print the launchd agent that runs collect")
     commands.add_parser("install-schedule", help="install and load the launchd agent")
@@ -63,21 +72,33 @@ def _collect(database_url: str, notifier: Notifier) -> int:
         with psycopg.connect(database_url, autocommit=True) as conn:
             migrate_up(conn)
     except psycopg.Error as error:
-        notifier.notify(NOTIFICATION_TITLE, f"沒收到上櫃行情：連不上資料庫：{error}".strip())
+        notifier.notify(NOTIFICATION_TITLE, f"沒收到上櫃行情、加權指數：連不上資料庫：{error}".strip())
         print(f"{now():%Y-%m-%d %H:%M} failed: cannot reach the database: {error}", file=sys.stderr)
         return 1
 
-    client = TpexQuoteClient(url=os.environ.get("STOCK_WATCH_TPEX_URL", DEFAULT_URL))
-    run = collect_daily_quotes(
-        client,
-        PostgresQuoteRepository(database_url),
+    repository = PostgresQuoteRepository(database_url)
+    options = {"now": now, "sleep": time.sleep, "retry_waits": DEFAULT_RETRY_WAITS}
+    # Each source runs regardless of the other, so one exchange being down
+    # never costs the other's data.
+    quotes = collect_daily_quotes(
+        TpexQuoteClient(url=os.environ.get("STOCK_WATCH_TPEX_URL", quote_client.DEFAULT_URL)),
+        repository,
         notifier,
-        now=now,
-        sleep=time.sleep,
-        retry_waits=DEFAULT_RETRY_WAITS,
+        **options,
     )
+    _report(quotes, f"{quotes.row_count} quotes for {quotes.data_date}")
+    index = collect_index_bars(
+        TwseIndexClient(url=os.environ.get("STOCK_WATCH_TWSE_INDEX_URL", index_client.DEFAULT_URL)),
+        repository,
+        notifier,
+        **options,
+    )
+    _report(index, f"{index.row_count} TAIEX days up to {index.data_date}")
+    return 0 if quotes.succeeded and index.succeeded else 1
+
+
+def _report(run: CollectionRun, stored: str) -> None:
     if run.succeeded:
-        print(f"{run.finished_at:%Y-%m-%d %H:%M} stored {run.row_count} quotes for {run.data_date}")
-        return 0
-    print(f"{run.finished_at:%Y-%m-%d %H:%M} failed: {run.error}", file=sys.stderr)
-    return 1
+        print(f"{run.finished_at:%Y-%m-%d %H:%M} stored {stored}")
+    else:
+        print(f"{run.finished_at:%Y-%m-%d %H:%M} failed: {run.error}", file=sys.stderr)

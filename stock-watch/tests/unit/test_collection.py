@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from stock_watch.collection import collect_daily_quotes
+from stock_watch.collection import collect_daily_quotes, collect_index_bars
 from stock_watch.open_api_client import FetchedResponse, FetchError
 
 TAIPEI = ZoneInfo("Asia/Taipei")
@@ -35,6 +35,9 @@ class FakeStore:
     def save_batch(self, batch, *, source, fetched_at):
         if self._save_error:
             raise self._save_error
+        self.saved.append((batch, source, fetched_at))
+
+    def save_index_batch(self, batch, *, source, fetched_at):
         self.saved.append((batch, source, fetched_at))
 
     def record_run(self, run):
@@ -163,3 +166,31 @@ def test_still_notifies_when_the_failure_cannot_be_recorded():
 def test_rejects_a_negative_wait():
     with pytest.raises(ValueError):
         collect_daily_quotes(FakeSource(), FakeStore(), FakeNotifier(), now=Clock(), sleep=print, retry_waits=(-1,))
+
+
+def test_collects_index_bars_under_their_own_label(twse_index_row):
+    source = FakeSource(_ok([twse_index_row(Date="1151126"), twse_index_row()]))
+    source.source_name = "indicesReport/MI_5MINS_HIST"
+    store = FakeStore()
+
+    run = collect_index_bars(source, store, FakeNotifier(), now=Clock(), sleep=print, retry_waits=())
+
+    (batch, saved_source, _), = store.saved
+    assert [b.data_date for b in batch.bars] == [date(2026, 11, 26), date(2026, 11, 27)]
+    assert saved_source == "indicesReport/MI_5MINS_HIST"
+    assert (run.succeeded, run.data_date, run.row_count) == (True, date(2026, 11, 27), 2)
+
+
+def test_an_index_failure_names_the_index_in_the_notification():
+    notifier = FakeNotifier()
+
+    collect_index_bars(
+        FakeSource(FetchError("證交所回應 HTTP 404", transient=False)),
+        FakeStore(),
+        notifier,
+        now=Clock(),
+        sleep=print,
+        retry_waits=(),
+    )
+
+    assert notifier.messages == [("stock-watch", "沒收到加權指數：證交所回應 HTTP 404")]
