@@ -1,0 +1,98 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("./CandleChart", () => ({
+  CandleChart: ({ chart }: { chart: { code: string; bars: unknown[] } }) => (
+    <div data-testid="chart">
+      {chart.code}: {chart.bars.length} bars
+    </div>
+  ),
+}));
+
+import { App } from "./App";
+import type { DailyChart } from "./api";
+
+const charts: Record<string, DailyChart> = {
+  TAIEX: {
+    code: "TAIEX",
+    name: "加權指數",
+    bars: [{ date: "2026-11-27", open: 39168.57, high: 39495.41, low: 38890.53, close: 39308.08, volume_lots: null }],
+  },
+  "1259": {
+    code: "1259",
+    name: "安心",
+    bars: [
+      { date: "2026-11-27", open: 70.1, high: 71, low: 69.5, close: 69.8, volume_lots: 12 },
+      { date: "2026-11-30", open: null, high: null, low: null, close: null, volume_lots: 0 },
+    ],
+  },
+};
+
+const api = {
+  fetchInstruments: vi.fn(async () => [
+    { code: "TAIEX", name: "加權指數" },
+    { code: "1259", name: "安心" },
+  ]),
+  fetchDailyChart: vi.fn(async (code: string) => {
+    const chart = charts[code];
+    if (!chart) throw new Error(`沒有 ${code} 的資料`);
+    return chart;
+  }),
+};
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "/");
+  vi.clearAllMocks();
+});
+afterEach(cleanup);
+
+describe("App", () => {
+  it("opens the first instrument, TAIEX, and shows its latest day", async () => {
+    render(<App api={api} />);
+
+    expect(await screen.findByRole("heading", { name: "TAIEX 加權指數" })).toBeTruthy();
+    const options = screen.getAllByRole("option").map((o) => o.textContent);
+    expect(options).toEqual(["TAIEX 加權指數", "1259 安心"]);
+    expect(screen.getByText("39,308.08")).toBeTruthy();
+    expect(screen.queryByText("量（張）")).toBeNull();
+  });
+
+  it("switches to the chosen stock and remembers it in the address", async () => {
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "TAIEX 加權指數" });
+
+    fireEvent.change(screen.getByLabelText("商品"), { target: { value: "1259" } });
+
+    expect(await screen.findByRole("heading", { name: "1259 安心" })).toBeTruthy();
+    expect(window.location.hash).toBe("#/1259");
+    expect(screen.getByTestId("chart").textContent).toBe("1259: 2 bars");
+    expect(screen.getByText("沒有整股成交")).toBeTruthy();
+    expect(screen.getByText("量（張）")).toBeTruthy();
+  });
+
+  it("opens the instrument named in the address", async () => {
+    window.location.hash = "#/1259";
+
+    render(<App api={api} />);
+
+    expect(await screen.findByRole("heading", { name: "1259 安心" })).toBeTruthy();
+  });
+
+  it("follows a code typed into the address", async () => {
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "TAIEX 加權指數" });
+
+    window.location.hash = "#/1259";
+
+    expect(await screen.findByRole("heading", { name: "1259 安心" })).toBeTruthy();
+  });
+
+  it("says when there is no data for the code", async () => {
+    window.location.hash = "#/9999";
+
+    render(<App api={api} />);
+
+    expect((await screen.findByRole("alert")).textContent).toBe("沒有 9999 的資料");
+    expect(screen.queryByTestId("chart")).toBeNull();
+  });
+});

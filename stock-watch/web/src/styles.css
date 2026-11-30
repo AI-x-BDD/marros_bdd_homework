@@ -1,0 +1,57 @@
+:root {
+  font-family: system-ui, -apple-system, "PingFang TC", sans-serif;
+  color: #222;
+  background: #fafafa;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+header label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+select {
+  font-size: 1rem;
+  padding: 4px 8px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  margin: 16px 0 8px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend dt {
+  color: #777;
+}
+
+.legend dd {
+  margin: 0 8px 0 0;
+}
+
+.chart {
+  height: 560px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+}
+
+[role="alert"] {
+  color: #b71c1c;
+}

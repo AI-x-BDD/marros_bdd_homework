@@ -1,0 +1,81 @@
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const library = vi.hoisted(() => {
+  const series: { definition: string; data: unknown[]; pane: number | undefined }[] = [];
+  const chart = {
+    addSeries: vi.fn((definition: string, _options: unknown, pane?: number) => {
+      const entry = { definition, data: [] as unknown[], pane };
+      series.push(entry);
+      return { setData: (data: unknown[]) => (entry.data = data) };
+    }),
+    subscribeCrosshairMove: vi.fn(),
+    timeScale: () => ({ fitContent: vi.fn() }),
+    remove: vi.fn(),
+  };
+  return { series, chart, createChart: vi.fn(() => chart) };
+});
+
+vi.mock("lightweight-charts", () => ({
+  createChart: library.createChart,
+  CandlestickSeries: "Candlestick",
+  HistogramSeries: "Histogram",
+}));
+
+import type { DailyChart } from "./api";
+import { CandleChart } from "./CandleChart";
+
+const stock: DailyChart = {
+  code: "5483",
+  name: "中美晶",
+  bars: [{ date: "2026-11-30", open: 145.5, high: 151, low: 143.5, close: 149, volume_lots: 8977 }],
+};
+const index: DailyChart = {
+  code: "TAIEX",
+  name: "加權指數",
+  bars: [{ date: "2026-11-27", open: 39168.57, high: 39495.41, low: 38890.53, close: 39308.08, volume_lots: null }],
+};
+
+beforeEach(() => {
+  library.series.length = 0;
+  vi.clearAllMocks();
+});
+afterEach(cleanup);
+
+describe("CandleChart", () => {
+  it("draws candles, and the volume in a pane below them", () => {
+    render(<CandleChart chart={stock} />);
+
+    expect(library.series.map((s) => [s.definition, s.pane])).toEqual([
+      ["Candlestick", undefined],
+      ["Histogram", 1],
+    ]);
+    expect(library.series[0].data).toHaveLength(1);
+    expect(library.series[1].data).toEqual([{ time: "2026-11-30", value: 8977, color: expect.any(String) }]);
+  });
+
+  it("draws no volume pane for an index", () => {
+    render(<CandleChart chart={index} />);
+
+    expect(library.series.map((s) => s.definition)).toEqual(["Candlestick"]);
+  });
+
+  it("removes the chart when it leaves the page", () => {
+    const { unmount } = render(<CandleChart chart={stock} />);
+
+    unmount();
+
+    expect(library.chart.remove).toHaveBeenCalledOnce();
+  });
+
+  it("reports the hovered day", () => {
+    const onHover = vi.fn();
+    render(<CandleChart chart={stock} onHover={onHover} />);
+    const handler = library.chart.subscribeCrosshairMove.mock.calls[0][0] as (p: { time?: string }) => void;
+
+    handler({ time: "2026-11-30" });
+    handler({});
+
+    expect(onHover.mock.calls).toEqual([["2026-11-30"], [null]]);
+  });
+});

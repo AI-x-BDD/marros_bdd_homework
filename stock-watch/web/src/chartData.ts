@@ -1,0 +1,60 @@
+import type { BusinessDay, CandlestickData, HistogramData, Time, WhitespaceData } from "lightweight-charts";
+import type { Bar } from "./api";
+
+// Taiwan quotes show a rising day in red and a falling day in green.
+export const UP_COLOR = "#e53935";
+export const DOWN_COLOR = "#1e9e5a";
+export const FLAT_COLOR = "#9e9e9e";
+
+export function candleColor(bar: Bar): string {
+  if (bar.open === null || bar.close === null || bar.close === bar.open) return FLAT_COLOR;
+  return bar.close > bar.open ? UP_COLOR : DOWN_COLOR;
+}
+
+export function toCandles(bars: Bar[]): (CandlestickData<Time> | WhitespaceData<Time>)[] {
+  return bars.map((bar) => {
+    if (bar.open === null || bar.high === null || bar.low === null || bar.close === null) {
+      return { time: bar.date };
+    }
+    const color = candleColor(bar);
+    return {
+      time: bar.date,
+      open: bar.open,
+      high: bar.high,
+      low: bar.low,
+      close: bar.close,
+      color,
+      borderColor: color,
+      wickColor: color,
+    };
+  });
+}
+
+export function toVolumes(bars: Bar[]): HistogramData<Time>[] {
+  return bars
+    .filter((bar) => bar.volume_lots !== null)
+    .map((bar) => ({ time: bar.date, value: bar.volume_lots as number, color: candleColor(bar) }));
+}
+
+export function hasVolume(bars: Bar[]): boolean {
+  return bars.some((bar) => bar.volume_lots !== null);
+}
+
+const priceFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const lotsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+export function formatPrice(value: number | null): string {
+  return value === null ? "–" : priceFormat.format(value);
+}
+
+export function formatLots(value: number | null): string {
+  return value === null ? "–" : lotsFormat.format(value);
+}
+
+/** The chart reports times in whichever form it parsed them; turn any of them back into YYYY-MM-DD. */
+export function timeToDate(time: Time): string {
+  if (typeof time === "string") return time;
+  if (typeof time === "number") return new Date(time * 1000).toISOString().slice(0, 10);
+  const day = time as BusinessDay;
+  return `${day.year}-${String(day.month).padStart(2, "0")}-${String(day.day).padStart(2, "0")}`;
+}

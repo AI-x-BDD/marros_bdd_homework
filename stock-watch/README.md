@@ -8,7 +8,7 @@
 make check
 ```
 
-第一次跑會建 `.venv` 並安裝相依套件，之後只跑測試。`features/` 下的 feature 檔由 pytest-bdd 直接執行。
+第一次跑會建 `.venv`、`web/node_modules` 並安裝相依套件；之後跑 Python 的測試、前端的測試，再建置前端。`features/` 下的 feature 檔由 pytest-bdd 直接執行。
 
 需要的環境：
 
@@ -16,6 +16,7 @@ make check
 |---|---|
 | Python | 3.12 以上 |
 | PostgreSQL | 17，本機用 Homebrew 的常駐服務（`brew services start postgresql@17`） |
+| Node.js | 22.12 以上（建置前端用；本機是 26） |
 
 第一次在本機準備資料庫：
 
@@ -56,3 +57,26 @@ brew services start postgresql@17
 | `STOCK_WATCH_TEST_DATABASE_URL` | `postgresql:///stock_watch_test` |
 | `STOCK_WATCH_TPEX_URL` | 櫃買 OpenAPI 的 `tpex_mainboard_daily_close_quotes` |
 | `STOCK_WATCH_TWSE_INDEX_URL` | 證交所 OpenAPI 的 `indicesReport/MI_5MINS_HIST` |
+
+## 日 K 線頁（F3）
+
+先建置前端（`make check` 也會建），再開網站：
+
+```bash
+make check
+```
+
+```bash
+.venv/bin/python -m stock_watch serve
+```
+
+打開 http://127.0.0.1:8000 。網址後面的 `#/5483` 是目前看的代號，可以直接改。
+
+- 網站只聽 `127.0.0.1`，同一台電腦以外連不到；部署到別處見決策遞延清單的 D3。
+- 改前端時用 Vite 的開發伺服器，它把 `/api` 轉給上面那個指令：`cd web && npm run dev`，打開 http://127.0.0.1:5173 。
+- `--port` 可以換埠號，預設 8000。
+
+| 路徑 | 回什麼 |
+|---|---|
+| `GET /api/instruments` | 選單：加權指數排第一，上櫃個股依代號排 |
+| `GET /api/instruments/{代號}/daily-bars` | 存下的每一天，由舊到新；量是張，加權指數沒有量；沒有整股成交的那天開高低收是 `null` |
