@@ -14,7 +14,7 @@ const library = vi.hoisted(() => {
     timeScale: () => ({ fitContent: vi.fn() }),
     remove: vi.fn(),
   };
-  return { series, chart, createChart: vi.fn(() => chart) };
+  return { series, chart, createChart: vi.fn((_container: HTMLElement, _options: unknown) => chart) };
 });
 
 vi.mock("lightweight-charts", () => ({
@@ -26,6 +26,7 @@ vi.mock("lightweight-charts", () => ({
 
 import type { DailyChart } from "./api";
 import { CandleChart } from "./CandleChart";
+import { CHART_THEME } from "./chartData";
 import { noIndicators } from "./testBars";
 
 const stock: DailyChart = {
@@ -107,6 +108,23 @@ describe("CandleChart", () => {
       ["Line", 3],
       ["Line", 3],
     ]);
+  });
+
+  it("draws on the dark theme", () => {
+    render(<CandleChart chart={stock} />);
+
+    const options = library.createChart.mock.calls[0][1] as {
+      layout: unknown;
+      grid: { vertLines: { color: string }; horzLines: { color: string } };
+    };
+    expect(options.layout).toEqual({
+      textColor: CHART_THEME.text,
+      background: { color: CHART_THEME.background },
+      // The library's default separator is a light grey line that glares on a dark page.
+      panes: { separatorColor: CHART_THEME.border, separatorHoverColor: CHART_THEME.grid },
+    });
+    expect(options.grid.vertLines.color).toBe(CHART_THEME.grid);
+    expect(options.grid.horzLines.color).toBe(CHART_THEME.grid);
   });
 
   it("removes the chart when it leaves the page", () => {

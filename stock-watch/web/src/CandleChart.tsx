@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef } from "react";
 import type { DailyChart } from "./api";
 import {
+  CHART_THEME,
   hasVolume,
   INDICATOR_PANES,
   type LineSpec,
@@ -34,10 +35,14 @@ export function CandleChart({ chart, onHover }: Props) {
     // Rebuilt per instrument: a stock has a volume pane, an index does not.
     const api = createChart(container.current, {
       autoSize: true,
-      layout: { textColor: "#333", background: { color: "#ffffff" } },
-      grid: { vertLines: { color: "#f0f0f0" }, horzLines: { color: "#f0f0f0" } },
-      timeScale: { borderColor: "#ddd" },
-      rightPriceScale: { borderColor: "#ddd" },
+      layout: {
+        textColor: CHART_THEME.text,
+        background: { color: CHART_THEME.background },
+        panes: { separatorColor: CHART_THEME.border, separatorHoverColor: CHART_THEME.grid },
+      },
+      grid: { vertLines: { color: CHART_THEME.grid }, horzLines: { color: CHART_THEME.grid } },
+      timeScale: { borderColor: CHART_THEME.border },
+      rightPriceScale: { borderColor: CHART_THEME.border },
     });
     api.addSeries(CandlestickSeries, { priceLineVisible: false }).setData(toCandles(chart.bars));
     for (const line of MOVING_AVERAGES) drawLine(api, chart, line);

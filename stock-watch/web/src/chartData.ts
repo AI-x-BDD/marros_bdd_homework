@@ -8,8 +8,8 @@ export type IndicatorPane = { title: string; lines: LineSpec[]; histogram?: Hist
 /** Drawn over the candles. */
 export const MOVING_AVERAGES: LineSpec[] = [
   { name: "ma5", label: "MA5", color: "#f39c12" },
-  { name: "ma10", label: "MA10", color: "#2980b9" },
-  { name: "ma20", label: "MA20", color: "#8e44ad" },
+  { name: "ma10", label: "MA10", color: "#3d9be0" },
+  { name: "ma20", label: "MA20", color: "#b07cd8" },
 ];
 
 /** Each gets a pane of its own below the candles (and the volume, for a stock). */
@@ -18,14 +18,14 @@ export const INDICATOR_PANES: IndicatorPane[] = [
     title: "乖離率",
     lines: [
       { name: "bias5", label: "BIAS5", color: "#f39c12" },
-      { name: "bias10", label: "BIAS10", color: "#2980b9" },
+      { name: "bias10", label: "BIAS10", color: "#3d9be0" },
     ],
   },
   {
     title: "KD",
     lines: [
       { name: "k", label: "K", color: "#f39c12" },
-      { name: "d", label: "D", color: "#2980b9" },
+      { name: "d", label: "D", color: "#3d9be0" },
     ],
   },
   {
@@ -33,14 +33,23 @@ export const INDICATOR_PANES: IndicatorPane[] = [
     histogram: { name: "osc", label: "OSC" },
     lines: [
       { name: "dif", label: "DIF", color: "#f39c12" },
-      { name: "macd", label: "MACD", color: "#2980b9" },
+      { name: "macd", label: "MACD", color: "#3d9be0" },
     ],
   },
 ];
 
 // Taiwan quotes show a rising day in red and a falling day in green.
-export const UP_COLOR = "#e53935";
-export const DOWN_COLOR = "#1e9e5a";
+/** Dark theme shared by the chart and the page (styles.css repeats these as CSS variables). */
+export const CHART_THEME = {
+  background: "#16191d",
+  text: "#d5d8dc",
+  muted: "#9aa0a6",
+  grid: "#24282e",
+  border: "#30353c",
+};
+
+export const UP_COLOR = "#f04848";
+export const DOWN_COLOR = "#22b573";
 export const FLAT_COLOR = "#9e9e9e";
 
 export function candleColor(bar: Bar): string {

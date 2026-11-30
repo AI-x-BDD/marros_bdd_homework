@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { UTCTimestamp } from "lightweight-charts";
 import type { Bar } from "./api";
 import {
+  CHART_THEME,
   DOWN_COLOR,
   FLAT_COLOR,
   UP_COLOR,
@@ -147,5 +148,40 @@ describe("changes", () => {
     expect(changeClass(-0.2)).toBe("down");
     expect(changeClass(0)).toBe("flat");
     expect(changeClass(null)).toBe("flat");
+  });
+});
+
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+describe("dark theme", () => {
+  it("puts light text on a dark background", () => {
+    expect(luminance(CHART_THEME.background)).toBeLessThan(0.05);
+    expect(contrast(CHART_THEME.text, CHART_THEME.background)).toBeGreaterThanOrEqual(7);
+    expect(contrast(CHART_THEME.muted, CHART_THEME.background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps every candle and line colour readable, since each one is also legend text", () => {
+    const colours = [
+      UP_COLOR,
+      DOWN_COLOR,
+      FLAT_COLOR,
+      ...MOVING_AVERAGES.map((line) => line.color),
+      ...INDICATOR_PANES.flatMap((pane) => pane.lines.map((line) => line.color)),
+    ];
+    for (const colour of colours) {
+      expect(contrast(colour, CHART_THEME.background), colour).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

@@ -12,7 +12,7 @@ import {
   removeFromWatchlist,
   type WatchItem,
 } from "./api";
-import { formatLots, formatPrice, hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES } from "./chartData";
+import { CHART_THEME, formatLots, formatPrice, hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES } from "./chartData";
 
 type Api = {
   fetchInstruments: () => Promise<Instrument[]>;
@@ -156,7 +156,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
                   <IndicatorLegend
                     key={pane.title}
                     bar={shown}
-                    lines={pane.histogram ? [...pane.lines, { ...pane.histogram, color: "#777" }] : pane.lines}
+                    lines={pane.histogram ? [...pane.lines, { ...pane.histogram, color: CHART_THEME.muted }] : pane.lines}
                   />
                 ))}
               <CandleChart chart={chart} onHover={onHover} />
