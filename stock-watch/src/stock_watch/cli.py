@@ -115,6 +115,7 @@ def _serve(database_url: str, port: int) -> int:
     import uvicorn
 
     from stock_watch.charts.bar_queries import PostgresBarQueries
+    from stock_watch.watchlist.postgres_watchlist import PostgresWatchlist
     from stock_watch.web.app import create_app
 
     with psycopg.connect(database_url, autocommit=True) as conn:
@@ -123,5 +124,8 @@ def _serve(database_url: str, port: int) -> int:
     if static is None:
         print(f"no built frontend at {_WEB_DIST}; serving the API only", file=sys.stderr)
     # Local only until deployment is decided (D3).
-    uvicorn.run(create_app(PostgresBarQueries(database_url), static_directory=static), host=LOCALHOST, port=port)
+    app = create_app(
+        PostgresBarQueries(database_url), watchlist=PostgresWatchlist(database_url), static_directory=static
+    )
+    uvicorn.run(app, host=LOCALHOST, port=port)
     return 0

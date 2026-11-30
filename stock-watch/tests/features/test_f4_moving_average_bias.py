@@ -18,6 +18,9 @@ from stock_watch.tpex.quote_parser import parse_daily_quotes
 from stock_watch.twse.index_parser import parse_index_bars
 from stock_watch.web.app import create_app
 
+# The site only answers requests addressed to the local machine.
+LOCAL = "http://127.0.0.1"
+
 scenarios("F4-均線與乖離率.feature")
 
 TAIPEI = ZoneInfo("Asia/Taipei")
@@ -40,7 +43,7 @@ class World:
 
 @pytest.fixture
 def world(repository, empty_database, tpex_row, twse_index_row):
-    client = TestClient(create_app(PostgresBarQueries(empty_database)))
+    client = TestClient(create_app(PostgresBarQueries(empty_database)), base_url=LOCAL)
     return World(repository=repository, client=client, tpex_row=tpex_row, twse_index_row=twse_index_row)
 
 

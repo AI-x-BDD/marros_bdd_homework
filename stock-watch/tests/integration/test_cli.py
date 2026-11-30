@@ -121,7 +121,7 @@ def test_migrate_creates_the_tables(empty_database, monkeypatch, capsys):
     monkeypatch.setenv("STOCK_WATCH_DATABASE_URL", empty_database)
 
     assert main(["migrate"]) == 0
-    assert "0002_create_index_daily_bars" in capsys.readouterr().out
+    assert "0003_create_watchlist_items" in capsys.readouterr().out
 
 
 def test_serve_listens_on_localhost_only(empty_database, monkeypatch):
