@@ -13,6 +13,7 @@ import {
   MOVING_AVERAGES,
   timeToDate,
   toCandles,
+  toHistogram,
   toLine,
   toVolumes,
 } from "./chartData";
@@ -78,13 +79,27 @@ describe("toLine", () => {
   });
 });
 
+describe("toHistogram", () => {
+  it("draws positive bars red and negative bars green, leaving gaps where there is no value", () => {
+    const withOsc = (date: string, osc: number | null): Bar => ({ ...up, date, indicators: { ...noIndicators, osc } });
+
+    expect(toHistogram([withOsc("2026-11-25", null), withOsc("2026-11-26", 0.29), withOsc("2026-11-27", -0.5)], "osc")).toEqual([
+      { time: "2026-11-25" },
+      { time: "2026-11-26", value: 0.29, color: UP_COLOR },
+      { time: "2026-11-27", value: -0.5, color: DOWN_COLOR },
+    ]);
+  });
+});
+
 describe("indicator layout", () => {
   it("puts MA5, MA10 and MA20 on the candles, then BIAS and KD in panes of their own", () => {
     expect(MOVING_AVERAGES.map((line) => line.label)).toEqual(["MA5", "MA10", "MA20"]);
     expect(INDICATOR_PANES.map((pane) => pane.lines.map((line) => line.label))).toEqual([
       ["BIAS5", "BIAS10"],
       ["K", "D"],
+      ["DIF", "MACD"],
     ]);
+    expect(INDICATOR_PANES.map((pane) => pane.histogram?.label)).toEqual([undefined, undefined, "OSC"]);
   });
 });
 

@@ -9,6 +9,9 @@ export type Indicators = {
   bias10: number | null;
   k: number | null;
   d: number | null;
+  dif: number | null;
+  macd: number | null;
+  osc: number | null;
 };
 
 export type IndicatorName = keyof Indicators;

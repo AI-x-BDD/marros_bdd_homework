@@ -39,7 +39,7 @@ const stock: DailyChart = {
       low: 143.5,
       close: 149,
       volume_lots: 8977,
-      indicators: { ...noIndicators, ma5: 143.9, bias5: 3.54, k: 58.33 },
+      indicators: { ...noIndicators, ma5: 143.9, bias5: 3.54, k: 58.33, osc: -0.5 },
     },
   ],
 };
@@ -66,7 +66,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("CandleChart", () => {
-  it("draws candles with moving averages, then volume, BIAS and KD panes below them", () => {
+  it("draws candles with moving averages, then volume, BIAS, KD and MACD panes below them", () => {
     render(<CandleChart chart={stock} />);
 
     expect(library.series.map((s) => [s.definition, s.pane])).toEqual([
@@ -79,12 +79,16 @@ describe("CandleChart", () => {
       ["Line", 2],
       ["Line", 3],
       ["Line", 3],
+      ["Histogram", 4],
+      ["Line", 4],
+      ["Line", 4],
     ]);
     expect(library.series[0].data).toHaveLength(1);
     expect(library.series[1].data).toEqual([{ time: "2026-11-30", value: 143.9 }]);
     expect(library.series[4].data).toEqual([{ time: "2026-11-30", value: 8977, color: expect.any(String) }]);
     expect(library.series[5].data).toEqual([{ time: "2026-11-30", value: 3.54 }]);
     expect(library.series[7].data).toEqual([{ time: "2026-11-30", value: 58.33 }]);
+    expect(library.series[9].data).toEqual([{ time: "2026-11-30", value: -0.5, color: expect.any(String) }]);
   });
 
   it("draws no volume pane for an index, so the indicator panes move up", () => {
@@ -99,6 +103,9 @@ describe("CandleChart", () => {
       ["Line", 1],
       ["Line", 2],
       ["Line", 2],
+      ["Histogram", 3],
+      ["Line", 3],
+      ["Line", 3],
     ]);
   });
 

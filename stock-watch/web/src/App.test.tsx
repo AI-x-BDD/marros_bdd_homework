@@ -25,7 +25,7 @@ const charts: Record<string, DailyChart> = {
         low: 38890.53,
         close: 39308.08,
         volume_lots: null,
-        indicators: { ...noIndicators, ma5: 39150.12, bias5: -0.42, k: 58.33, d: 52.78 },
+        indicators: { ...noIndicators, ma5: 39150.12, bias5: -0.42, k: 58.33, d: 52.78, dif: 7.36, osc: 0.29 },
       },
     ],
   },
@@ -77,6 +77,9 @@ describe("App", () => {
     expect(screen.getByText("BIAS5").nextSibling?.textContent).toBe("-0.42");
     expect(screen.getByText("K").nextSibling?.textContent).toBe("58.33");
     expect(screen.getByText("D").nextSibling?.textContent).toBe("52.78");
+    expect(screen.getByText("DIF").nextSibling?.textContent).toBe("7.36");
+    expect(screen.getByText("MACD").nextSibling?.textContent).toBe("–");
+    expect(screen.getByText("OSC").nextSibling?.textContent).toBe("0.29");
   });
 
   it("switches to the chosen stock and remembers it in the address", async () => {

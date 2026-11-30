@@ -8,7 +8,17 @@ import {
 } from "lightweight-charts";
 import { useEffect, useRef } from "react";
 import type { DailyChart } from "./api";
-import { hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES, timeToDate, toCandles, toLine, toVolumes } from "./chartData";
+import {
+  hasVolume,
+  INDICATOR_PANES,
+  type LineSpec,
+  MOVING_AVERAGES,
+  timeToDate,
+  toCandles,
+  toHistogram,
+  toLine,
+  toVolumes,
+} from "./chartData";
 
 type Props = {
   chart: DailyChart;
@@ -40,6 +50,12 @@ export function CandleChart({ chart, onHover }: Props) {
     }
     for (const indicatorPane of INDICATOR_PANES) {
       pane += 1;
+      // Bars first, so the lines are drawn over them.
+      if (indicatorPane.histogram) {
+        api
+          .addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane)
+          .setData(toHistogram(chart.bars, indicatorPane.histogram.name));
+      }
       for (const line of indicatorPane.lines) drawLine(api, chart, line, pane);
     }
     // The candles get most of the height; each pane below shares the rest.

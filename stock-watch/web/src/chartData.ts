@@ -2,7 +2,8 @@ import type { BusinessDay, CandlestickData, HistogramData, LineData, Time, White
 import type { Bar, IndicatorName } from "./api";
 
 export type LineSpec = { name: IndicatorName; label: string; color: string };
-export type IndicatorPane = { title: string; lines: LineSpec[] };
+export type HistogramSpec = { name: IndicatorName; label: string };
+export type IndicatorPane = { title: string; lines: LineSpec[]; histogram?: HistogramSpec };
 
 /** Drawn over the candles. */
 export const MOVING_AVERAGES: LineSpec[] = [
@@ -25,6 +26,14 @@ export const INDICATOR_PANES: IndicatorPane[] = [
     lines: [
       { name: "k", label: "K", color: "#f39c12" },
       { name: "d", label: "D", color: "#2980b9" },
+    ],
+  },
+  {
+    title: "MACD",
+    histogram: { name: "osc", label: "OSC" },
+    lines: [
+      { name: "dif", label: "DIF", color: "#f39c12" },
+      { name: "macd", label: "MACD", color: "#2980b9" },
     ],
   },
 ];
@@ -68,6 +77,15 @@ export function toLine(bars: Bar[], name: IndicatorName): (LineData<Time> | Whit
   return bars.map((bar) => {
     const value = bar.indicators[name];
     return value === null ? { time: bar.date } : { time: bar.date, value };
+  });
+}
+
+/** Bars above zero in red and below in green, like the candles. */
+export function toHistogram(bars: Bar[], name: IndicatorName): (HistogramData<Time> | WhitespaceData<Time>)[] {
+  return bars.map((bar) => {
+    const value = bar.indicators[name];
+    if (value === null) return { time: bar.date };
+    return { time: bar.date, value, color: value >= 0 ? UP_COLOR : DOWN_COLOR };
   });
 }
 

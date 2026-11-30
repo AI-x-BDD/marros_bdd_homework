@@ -88,7 +88,14 @@ export function App({ api = defaultApi }: { api?: Api }) {
           </h1>
           {shown && <Legend bar={shown} showVolume={hasVolume(chart.bars)} />}
           {shown && <IndicatorLegend bar={shown} lines={MOVING_AVERAGES} />}
-          {shown && INDICATOR_PANES.map((pane) => <IndicatorLegend key={pane.title} bar={shown} lines={pane.lines} />)}
+          {shown &&
+            INDICATOR_PANES.map((pane) => (
+              <IndicatorLegend
+                key={pane.title}
+                bar={shown}
+                lines={pane.histogram ? [...pane.lines, { ...pane.histogram, color: "#777" }] : pane.lines}
+              />
+            ))}
           <CandleChart chart={chart} onHover={onHover} />
         </main>
       )}

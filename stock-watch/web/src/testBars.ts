@@ -9,4 +9,7 @@ export const noIndicators: Indicators = {
   bias10: null,
   k: null,
   d: null,
+  dif: null,
+  macd: null,
+  osc: null,
 };
