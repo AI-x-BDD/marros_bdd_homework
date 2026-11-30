@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Annotated, Protocol
 
@@ -7,9 +7,12 @@ from fastapi import Path as PathParameter
 from fastapi.staticfiles import StaticFiles
 
 from stock_watch.charts.daily_chart import DailyBar, DailyChart, Instrument
+from stock_watch.indicators.daily_indicators import daily_indicators
 
 # TAIEX or a stock code; anything else never reaches the database.
 _CODE = r"^[0-9A-Z]{1,10}$"
+# Indicators are shown to two decimals, rounded half up as quote screens do.
+_DISPLAY_STEP = Decimal("0.01")
 
 
 class ChartQueries(Protocol):
@@ -34,7 +37,7 @@ def create_app(charts: ChartQueries, *, static_directory: Path | None = None) ->
         return {
             "code": chart.instrument.code,
             "name": chart.instrument.name,
-            "bars": [_bar(b) for b in chart.bars],
+            "bars": [_bar(b, i) for b, i in zip(chart.bars, daily_indicators(chart.bars), strict=True)],
         }
 
     if static_directory is not None:
@@ -42,7 +45,7 @@ def create_app(charts: ChartQueries, *, static_directory: Path | None = None) ->
     return app
 
 
-def _bar(bar: DailyBar) -> dict:
+def _bar(bar: DailyBar, indicators: dict[str, Decimal | None]) -> dict:
     return {
         "date": bar.data_date.isoformat(),
         "open": _number(bar.open),
@@ -50,6 +53,10 @@ def _bar(bar: DailyBar) -> dict:
         "low": _number(bar.low),
         "close": _number(bar.close),
         "volume_lots": bar.volume_lots,
+        "indicators": {
+            name: _number(None if value is None else value.quantize(_DISPLAY_STEP, ROUND_HALF_UP))
+            for name, value in indicators.items()
+        },
     }
 
 

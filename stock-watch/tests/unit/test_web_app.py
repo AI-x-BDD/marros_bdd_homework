@@ -28,6 +28,9 @@ CHART = DailyChart(
 )
 
 
+NO_INDICATORS = {"ma5": None, "ma10": None, "ma20": None, "bias5": None, "bias10": None}
+
+
 @pytest.fixture
 def client():
     return TestClient(create_app(FakeCharts([CHART])))
@@ -45,8 +48,24 @@ def test_serves_a_daily_chart_with_numbers_and_gaps(client):
         "code": "1259",
         "name": "安心",
         "bars": [
-            {"date": "2026-11-27", "open": 70.1, "high": 71.0, "low": 69.5, "close": 69.8, "volume_lots": 12},
-            {"date": "2026-11-30", "open": None, "high": None, "low": None, "close": None, "volume_lots": 0},
+            {
+                "date": "2026-11-27",
+                "open": 70.1,
+                "high": 71.0,
+                "low": 69.5,
+                "close": 69.8,
+                "volume_lots": 12,
+                "indicators": NO_INDICATORS,
+            },
+            {
+                "date": "2026-11-30",
+                "open": None,
+                "high": None,
+                "low": None,
+                "close": None,
+                "volume_lots": 0,
+                "indicators": NO_INDICATORS,
+            },
         ],
     }
 
@@ -68,3 +87,17 @@ def test_serves_the_built_frontend_when_given_one(tmp_path):
 
     assert "stock-watch" in client.get("/").text
     assert client.get("/api/instruments").json() == []
+
+
+def test_rounds_indicators_half_up_to_two_decimals():
+    # Ten closes whose average is 10.005: half up gives 10.01, banker's rounding 10.00.
+    closes = ["10.00"] * 9 + ["10.05"]
+    bars = tuple(
+        DailyBar(date(2026, 11, 2 + i), *(Decimal(c),) * 4, 1) for i, c in enumerate(closes)
+    )
+    client = TestClient(create_app(FakeCharts([DailyChart(Instrument("5483", "中美晶"), bars)])))
+
+    last = client.get("/api/instruments/5483/daily-bars").json()["bars"][-1]
+
+    assert last["indicators"]["ma10"] == 10.01
+    assert last["indicators"]["ma5"] == 10.01
