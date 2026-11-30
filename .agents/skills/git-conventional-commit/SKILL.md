@@ -45,7 +45,11 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 
 - **footer 的 token**：裡面的空白必須換成 `-`，例如 `Reviewed-by`、`Acked-by`，這樣才分得出 footer 和 body 的段落。只有 `BREAKING CHANGE` 例外，可以有空白；`BREAKING-CHANGE` 和它同義。
 - **footer 的值**：可以有空白和換行，讀到下一組「token 加分隔符號」才結束。
-- **多則 footer**：一則接一則往下寫，例如 `BREAKING CHANGE: ...` 的下一行接 `Reviewed-by: Z`。專案或工具要求的 trailer，例如 `Co-Authored-By`、`Signed-off-by`，也是 footer 的一則。
+- **多則 footer**：一則接一則往下寫，例如 `Reviewed-by: Z` 的下一行接 `Refs: #123`。專案或工具要求的 trailer，例如 `Co-Authored-By`、`Signed-off-by`，也是 footer 的一則。
+- **footer 和 git trailer 寫在一起時**：git 只把訊息的最後一段當 trailer 讀，而且要每一行都是它認得的樣子；只要夾了一行它不認得的，`Co-Authored-By` 這類 trailer 就跟著讀不到。所以最後一段的每一則 footer 都寫成兩邊都認得的樣子，這些寫法規格都允許：
+  - 破壞性變更寫 `BREAKING-CHANGE:`，不寫有空白的 `BREAKING CHANGE:`；
+  - 分隔符號用 `: `，寫 `Fixes: #13`，不寫 `Fixes #13`；
+  - 值寫成一行，較長的說明放進 body。
 - **大小寫**：工具不能把任何部分當成區分大小寫，只有 `BREAKING CHANGE` 必須大寫。型別用大寫或小寫都可以，但要一致：照專案歷史的寫法。
 
 ## 步驟
@@ -105,7 +109,7 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 | 標法 | 寫法 | 什麼時候用 |
 |---|---|---|
 | 標頭加 `!` | `feat!: drop support for Node 6` | 一眼就要看得到；只用 `!` 時，description 必須說明破壞了什麼 |
-| footer | `BREAKING CHANGE: <說明>`，必須大寫 | 要寫比較長的說明，例如使用者該怎麼改 |
+| footer | `BREAKING CHANGE: <說明>`，必須大寫；最後一段還有 git trailer 時寫成 `BREAKING-CHANGE: <說明>` | 要告訴使用者該怎麼改 |
 
 專案還在初期開發、還沒正式發布時，也照樣標：總有人在用，就算只是其他開發者，他們也想知道哪裡會壞。
 
@@ -129,9 +133,10 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 - [ ] body 和 footer 前面各空一行
 - [ ] 需求方提到的 issue 編號、審查者，都寫成 footer 了
 - [ ] footer 的 token 沒有空白（`BREAKING CHANGE` 除外），`BREAKING CHANGE` 是大寫
+- [ ] 最後一段也有 git trailer 時，每一則 footer 都是 git 認得的樣子：`BREAKING-CHANGE:`、分隔符號 `: `、值只有一行
 - [ ] 一則 commit 只做一種型別的事；做不到時，body 有說明
 
-提交後，用 `git log -1 --format=%B` 看一次實際存進去的訊息：換行、空行、footer 都還在，才算完成。
+提交後，用 `git log -1 --format=%B` 看一次實際存進去的訊息：換行、空行、footer 都還在。有 trailer 時，再用 `git log -1 --format=%(trailers)` 確認 git 讀得到它們。兩個都對了，才算完成。
 
 ## 寫錯或撤回時
 
@@ -219,4 +224,4 @@ BREAKING CHANGE: `extends` key in config file is now used for extending other co
 
 改寫自 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)，以 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授權。「例子」和「寫錯或撤回時」裡的 commit 訊息，都是規格原文的範例，照原文英文保留。
 
-訊息的結構、型別與版號的對應、破壞性變更的標法、大小寫，以及拆 commit、用錯型別、revert、初期開發的處理，來自規格和它的 FAQ。一載入就先做的事、步驟的順序、和專案規定衝突時先問、怎麼判斷 `feat`、必須一起改的放同一則、需求方提到的 issue 和審查者寫成 footer、多段訊息用 `git commit -F`、agent 不用互動式指令、用 `git revert --no-commit` 寫自己的訊息、已推的歷史不自己改寫，以及提交前後的檢查，是這個 skill 自己的做法。
+訊息的結構、型別與版號的對應、破壞性變更的標法、大小寫，以及拆 commit、用錯型別、revert、初期開發的處理，來自規格和它的 FAQ。一載入就先做的事、步驟的順序、和專案規定衝突時先問、怎麼判斷 `feat`、必須一起改的放同一則、需求方提到的 issue 和審查者寫成 footer、footer 和 git trailer 寫在一起時的寫法、多段訊息用 `git commit -F`、agent 不用互動式指令、用 `git revert --no-commit` 寫自己的訊息、已推的歷史不自己改寫，以及提交前後的檢查，是這個 skill 自己的做法。git 怎麼讀 trailer，照 `git interpret-trailers` 的實際行為。
