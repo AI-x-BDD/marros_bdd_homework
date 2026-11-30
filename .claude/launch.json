@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "stock-watch",
+      "runtimeExecutable": "stock-watch/.venv/bin/python",
+      "runtimeArgs": ["-m", "stock_watch", "serve", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}
