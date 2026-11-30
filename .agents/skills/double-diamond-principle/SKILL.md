@@ -5,7 +5,7 @@ description: 用雙鑽石（Double Diamond：Discover、Define、Develop、Deliv
 
 # 雙鑽石原則
 
-> 狀態：**未驗證**。依 Design Council 的雙鑽石與創新框架寫成，還沒在實際的 feature 上用過。
+> 狀態：**未驗證**。依 Design Council 的雙鑽石與創新框架寫成；用 Anthropic 的 skill-creator 在臨時 repo 和舊版對照測過（情境在 `evals/`），還沒在實際的專案上用過。
 
 ## 這個 skill 做什麼
 

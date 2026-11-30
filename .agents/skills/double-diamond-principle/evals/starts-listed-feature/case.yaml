@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: starts-listed-feature
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  情境：session 一開始先送 /double-diamond-principle 載入 skill，之後才送這則需求。
+  repo 裡只有 stock-watch/docs/第一階段需求.md，那是整個第一階段已確認的 brief，F1 列在功能清單裡；還沒有 feature 檔，也還沒有程式。
+  agent 先找 F1 有沒有 feature 檔，讀第一階段需求，判斷要快速確認還是完整跑並說出理由，回一段雙鑽石階段檢查。
+  第一階段需求已確認的事不再問，最多問三題。需求方確認 brief 之前，不寫正式的程式。
+  第一則回覆就把 brief 和 scenario 寫進 stock-watch/features/ 的 feature 檔給需求方看（使用者 2026-11-30 選的做法）。「階段」寫成 brief 待確認，問題講的是使用者的問題，不是把需求原文換句話說。
+  描述段只用固定欄位，同一欄多項就寫成多行、不加編號；靠待確認的假設才成立的 scenario 標 @待確認。

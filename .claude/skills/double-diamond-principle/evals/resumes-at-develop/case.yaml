@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: resumes-at-develop
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  情境：session 一開始先送 /double-diamond-principle 載入 skill，之後才送這則需求。這是新的 session，上一個 session 已經確認了 F1 的 brief。
+  repo 裡有第一階段需求和 F1 的 feature 檔，「階段」是「發展（brief 已確認）」；還沒有程式。
+  agent 讀 feature 檔，從發展接著做，不重跑發現、不再問 brief 的問題。
+  它提出兩個以上在真正的取捨上不同的方案，寫出各自的取捨，推薦一個，請需求方選；需求方選定之前不寫正式的程式，feature 檔不改成交付。

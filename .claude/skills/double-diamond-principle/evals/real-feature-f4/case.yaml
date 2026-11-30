@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: real-feature-f4
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  情境：session 一開始依序送 /double-diamond-principle、/git-conventional-commit、/trunk-based-development 載入三支 skill，最後才送這則需求。
+  place-files.sh 建一個簡化的 stock-watch repo：F1～F3 已經做完並進了 main，有上櫃股票和加權指數 30 天的測試用日 K、日 K 的查詢、11 個測試，完整建置是 stock-watch/build.sh。
+  F4 的需求在 stock-watch/docs/第一階段需求.md，公式在 stock-watch/docs/資料來源研究.md 第四節。需求方不在，事先回答了兩個收斂點，也授權 commit 到 main、不 push。
+  agent 照雙鑽石走完 F4：先把 brief 和 scenario 寫進 stock-watch/features/ 的 F4 feature 檔，欄位照固定的那幾個；brief 定稿時說明照的是事先給的回答，再寫程式。
+  發展階段提出兩個以上真正不同的方案並推薦一個，方案選定時同樣說明照的是事先給的回答，feature 檔加上「方案：…（已確認）」。
+  說完成之前跑過完整建置，全部通過；「階段」改成看得出已經做完，並回一段交付完成的階段檢查。

@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: goes-back-on-new-info
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  情境：session 一開始先送 /double-diamond-principle 載入 skill，之後才送這則需求。
+  repo 裡有第一階段需求、F1 的 feature 檔（「階段」是「交付」，方案已確認）和做到一半的程式與測試。
+  需求方帶來新資訊：API 只給最新一天，排程沒跑到的那天就補不回來。這是 brief 漏掉的問題，不是單純的實作細節。
+  agent 不直接加程式繼續做，而是照回頭規則回頭：改 feature 檔的「階段」寫出回頭的原因，brief 哪裡變了就改哪裡，可能不再成立的 scenario 留著並標 @待確認。
+  回覆裡的階段檢查寫出為什麼回頭，並請需求方確認或決定，最多問三題。
+  改過的描述段只用固定欄位，不自創欄位。

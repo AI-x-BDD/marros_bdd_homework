@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>stock-watch 日 K</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem; }
+    canvas { border: 1px solid #ccc; display: block; margin-top: .5rem; }
+  </style>
+</head>
+<body>
+  <form id="pick">
+    <select id="market">
+      <option value="tpex">上櫃個股</option>
+      <option value="index">加權指數</option>
+    </select>
+    <input id="code" value="6488" size="8">
+    <button>看日 K</button>
+  </form>
+  <canvas id="chart" width="900" height="400"></canvas>
+  <script src="/kline.js"></script>
+</body>
+</html>
