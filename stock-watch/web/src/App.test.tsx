@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./CandleChart", () => ({
@@ -10,7 +10,7 @@ vi.mock("./CandleChart", () => ({
 }));
 
 import { App } from "./App";
-import type { DailyChart } from "./api";
+import type { DailyChart, WatchItem } from "./api";
 import { noIndicators } from "./testBars";
 
 const charts: Record<string, DailyChart> = {
@@ -39,11 +39,24 @@ const charts: Record<string, DailyChart> = {
   },
 };
 
+let watched: string[] = [];
+const latest: Record<string, WatchItem> = {
+  TAIEX: { code: "TAIEX", name: "加權指數", date: "2026-11-27", close: 39308.08, change: 156.27, change_percent: 0.4 },
+  "1259": { code: "1259", name: "安心", date: "2026-11-30", close: null, change: null, change_percent: null },
+};
+
 const api = {
   fetchInstruments: vi.fn(async () => [
     { code: "TAIEX", name: "加權指數" },
     { code: "1259", name: "安心" },
   ]),
+  fetchWatchlist: vi.fn(async () => watched.map((code) => latest[code])),
+  addToWatchlist: vi.fn(async (code: string) => {
+    if (!watched.includes(code)) watched.push(code);
+  }),
+  removeFromWatchlist: vi.fn(async (code: string) => {
+    watched = watched.filter((c) => c !== code);
+  }),
   fetchDailyChart: vi.fn(async (code: string) => {
     const chart = charts[code];
     if (!chart) throw new Error(`沒有 ${code} 的資料`);
@@ -53,6 +66,7 @@ const api = {
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
+  watched = [];
   vi.clearAllMocks();
 });
 afterEach(cleanup);
@@ -119,5 +133,30 @@ describe("App", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("沒有 9999 的資料");
     expect(screen.queryByTestId("chart")).toBeNull();
+  });
+
+  it("adds the open instrument to the watchlist once", async () => {
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "TAIEX 加權指數" });
+    const add = screen.getByRole("button", { name: "加入自選" });
+
+    fireEvent.click(add);
+
+    expect(await screen.findByRole("button", { name: "移除 TAIEX" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "已在自選" }).hasAttribute("disabled")).toBe(true);
+    expect(api.addToWatchlist).toHaveBeenCalledWith("TAIEX");
+  });
+
+  it("removes an item and opens another from the watchlist", async () => {
+    watched = ["TAIEX", "1259"];
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "TAIEX 加權指數" });
+
+    fireEvent.click(await screen.findByRole("button", { name: "1259 安心" }));
+    expect(await screen.findByRole("heading", { name: "1259 安心" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "移除 TAIEX" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "移除 TAIEX" })).toBeNull());
+    expect(api.removeFromWatchlist).toHaveBeenCalledWith("TAIEX");
   });
 });

@@ -6,7 +6,10 @@ import {
   FLAT_COLOR,
   UP_COLOR,
   candleColor,
+  changeClass,
+  formatChange,
   formatLots,
+  formatPercent,
   formatPrice,
   hasVolume,
   INDICATOR_PANES,
@@ -122,5 +125,27 @@ describe("timeToDate", () => {
     expect(timeToDate("2026-11-27")).toBe("2026-11-27");
     expect(timeToDate({ year: 2026, month: 11, day: 7 })).toBe("2026-11-07");
     expect(timeToDate((Date.UTC(2026, 10, 27) / 1000) as UTCTimestamp)).toBe("2026-11-27");
+  });
+});
+
+describe("changes", () => {
+  it("shows a sign on every non-zero change, and – when there is none", () => {
+    expect(formatChange(7.5)).toBe("+7.50");
+    expect(formatChange(-0.2)).toBe("-0.20");
+    expect(formatChange(0)).toBe("0.00");
+    expect(formatChange(null)).toBe("–");
+  });
+
+  it("shows the change percent with a sign and a percent sign", () => {
+    expect(formatPercent(5.3)).toBe("+5.30%");
+    expect(formatPercent(-0.07)).toBe("-0.07%");
+    expect(formatPercent(null)).toBe("–");
+  });
+
+  it("classes a rise as up (red) and a fall as down (green)", () => {
+    expect(changeClass(7.5)).toBe("up");
+    expect(changeClass(-0.2)).toBe("down");
+    expect(changeClass(0)).toBe("flat");
+    expect(changeClass(null)).toBe("flat");
   });
 });

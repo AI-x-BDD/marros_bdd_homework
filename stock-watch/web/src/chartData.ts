@@ -95,6 +95,11 @@ export function hasVolume(bars: Bar[]): boolean {
 
 const priceFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const lotsFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const changeFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "exceptZero",
+});
 
 export function formatPrice(value: number | null): string {
   return value === null ? "–" : priceFormat.format(value);
@@ -102,6 +107,21 @@ export function formatPrice(value: number | null): string {
 
 export function formatLots(value: number | null): string {
   return value === null ? "–" : lotsFormat.format(value);
+}
+
+/** A rise carries a plus sign so it reads as a change, not a price. */
+export function formatChange(value: number | null): string {
+  return value === null ? "–" : changeFormat.format(value);
+}
+
+export function formatPercent(value: number | null): string {
+  return value === null ? "–" : `${changeFormat.format(value)}%`;
+}
+
+/** Taiwan convention: red for a rise, green for a fall. */
+export function changeClass(value: number | null): "up" | "down" | "flat" {
+  if (value === null || value === 0) return "flat";
+  return value > 0 ? "up" : "down";
 }
 
 /** The chart reports times in whichever form it parsed them; turn any of them back into YYYY-MM-DD. */

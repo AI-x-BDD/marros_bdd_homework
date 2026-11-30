@@ -30,7 +30,17 @@ export type Bar = {
 
 export type DailyChart = { code: string; name: string; bars: Bar[] };
 
-type Fetcher = (url: string) => Promise<Response>;
+/** The latest stored day of a watched instrument; close and change are null when that day had no board-lot trade. */
+export type WatchItem = {
+  code: string;
+  name: string;
+  date: string;
+  close: number | null;
+  change: number | null;
+  change_percent: number | null;
+};
+
+type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
 export async function fetchInstruments(fetcher: Fetcher = fetch): Promise<Instrument[]> {
   return read(await fetcher("/api/instruments"));
@@ -40,8 +50,29 @@ export async function fetchDailyChart(code: string, fetcher: Fetcher = fetch): P
   return read(await fetcher(`/api/instruments/${encodeURIComponent(code)}/daily-bars`));
 }
 
+export async function fetchWatchlist(fetcher: Fetcher = fetch): Promise<WatchItem[]> {
+  return read(await fetcher("/api/watchlist"));
+}
+
+export async function addToWatchlist(code: string, fetcher: Fetcher = fetch): Promise<void> {
+  await succeed(await fetcher(watchlistUrl(code), { method: "PUT" }));
+}
+
+export async function removeFromWatchlist(code: string, fetcher: Fetcher = fetch): Promise<void> {
+  await succeed(await fetcher(watchlistUrl(code), { method: "DELETE" }));
+}
+
+function watchlistUrl(code: string): string {
+  return `/api/watchlist/${encodeURIComponent(code)}`;
+}
+
 async function read<T>(response: Response): Promise<T> {
-  if (response.ok) return response.json() as Promise<T>;
+  await succeed(response);
+  return response.json() as Promise<T>;
+}
+
+async function succeed(response: Response): Promise<void> {
+  if (response.ok) return;
   // The API words its 404s for the user, e.g. 沒有 9999 的資料.
   const body = await response.json().catch(() => ({}));
   throw new Error(typeof body.detail === "string" ? body.detail : `HTTP ${response.status}`);

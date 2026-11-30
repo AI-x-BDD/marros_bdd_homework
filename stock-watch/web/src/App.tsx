@@ -1,14 +1,34 @@
 import { useCallback, useEffect, useState } from "react";
 import { CandleChart } from "./CandleChart";
-import { type Bar, type DailyChart, fetchDailyChart, fetchInstruments, type Instrument } from "./api";
+import { Watchlist } from "./Watchlist";
+import {
+  addToWatchlist,
+  type Bar,
+  type DailyChart,
+  fetchDailyChart,
+  fetchInstruments,
+  fetchWatchlist,
+  type Instrument,
+  removeFromWatchlist,
+  type WatchItem,
+} from "./api";
 import { formatLots, formatPrice, hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES } from "./chartData";
 
 type Api = {
   fetchInstruments: () => Promise<Instrument[]>;
   fetchDailyChart: (code: string) => Promise<DailyChart>;
+  fetchWatchlist: () => Promise<WatchItem[]>;
+  addToWatchlist: (code: string) => Promise<void>;
+  removeFromWatchlist: (code: string) => Promise<void>;
 };
 
-const defaultApi: Api = { fetchInstruments: () => fetchInstruments(), fetchDailyChart: (code) => fetchDailyChart(code) };
+const defaultApi: Api = {
+  fetchInstruments: () => fetchInstruments(),
+  fetchDailyChart: (code) => fetchDailyChart(code),
+  fetchWatchlist: () => fetchWatchlist(),
+  addToWatchlist: (code) => addToWatchlist(code),
+  removeFromWatchlist: (code) => removeFromWatchlist(code),
+};
 
 function codeInAddress(): string | null {
   const match = /^#\/(.+)$/.exec(window.location.hash);
@@ -21,6 +41,28 @@ export function App({ api = defaultApi }: { api?: Api }) {
   const [chart, setChart] = useState<DailyChart | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [watched, setWatched] = useState<WatchItem[]>([]);
+  const [watchError, setWatchError] = useState<string | null>(null);
+
+  const reloadWatchlist = useCallback(
+    () =>
+      api.fetchWatchlist().then(
+        (items) => {
+          setWatched(items);
+          setWatchError(null);
+        },
+        (reason: Error) => setWatchError(reason.message),
+      ),
+    [api],
+  );
+
+  useEffect(() => {
+    reloadWatchlist();
+  }, [reloadWatchlist]);
+
+  // Each change is followed by a fresh read, so the list always shows what the database holds.
+  const changeWatchlist = (change: Promise<void>) =>
+    change.then(reloadWatchlist, (reason: Error) => setWatchError(reason.message));
 
   useEffect(() => {
     api.fetchInstruments().then(
@@ -65,6 +107,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
   };
   const onHover = useCallback((date: string | null) => setHovered(date), []);
   const shown = chart?.bars.find((bar) => bar.date === hovered) ?? chart?.bars.at(-1);
+  const isWatched = chart !== null && watched.some((item) => item.code === chart.code);
 
   return (
     <div className="page">
@@ -80,25 +123,47 @@ export function App({ api = defaultApi }: { api?: Api }) {
           </select>
         </label>
       </header>
-      {error && <p role="alert">{error}</p>}
-      {chart && !error && (
-        <main>
-          <h1>
-            {chart.code} {chart.name}
-          </h1>
-          {shown && <Legend bar={shown} showVolume={hasVolume(chart.bars)} />}
-          {shown && <IndicatorLegend bar={shown} lines={MOVING_AVERAGES} />}
-          {shown &&
-            INDICATOR_PANES.map((pane) => (
-              <IndicatorLegend
-                key={pane.title}
-                bar={shown}
-                lines={pane.histogram ? [...pane.lines, { ...pane.histogram, color: "#777" }] : pane.lines}
-              />
-            ))}
-          <CandleChart chart={chart} onHover={onHover} />
-        </main>
-      )}
+      <div className="layout">
+        <aside>
+          <Watchlist
+            items={watched}
+            current={code}
+            onOpen={choose}
+            onRemove={(removed) => changeWatchlist(api.removeFromWatchlist(removed))}
+          />
+          {watchError && <p role="alert">{watchError}</p>}
+        </aside>
+        <div className="content">
+          {error && <p role="alert">{error}</p>}
+          {chart && !error && (
+            <main>
+              <div className="title">
+                <h1>
+                  {chart.code} {chart.name}
+                </h1>
+                <button
+                  type="button"
+                  disabled={isWatched}
+                  onClick={() => changeWatchlist(api.addToWatchlist(chart.code))}
+                >
+                  {isWatched ? "已在自選" : "加入自選"}
+                </button>
+              </div>
+              {shown && <Legend bar={shown} showVolume={hasVolume(chart.bars)} />}
+              {shown && <IndicatorLegend bar={shown} lines={MOVING_AVERAGES} />}
+              {shown &&
+                INDICATOR_PANES.map((pane) => (
+                  <IndicatorLegend
+                    key={pane.title}
+                    bar={shown}
+                    lines={pane.histogram ? [...pane.lines, { ...pane.histogram, color: "#777" }] : pane.lines}
+                  />
+                ))}
+              <CandleChart chart={chart} onHover={onHover} />
+            </main>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

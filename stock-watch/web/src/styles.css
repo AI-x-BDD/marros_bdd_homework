@@ -9,7 +9,7 @@ body {
 }
 
 .page {
-  max-width: 1200px;
+  max-width: 1560px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -27,7 +27,110 @@ select {
 
 h1 {
   font-size: 1.4rem;
-  margin: 16px 0 8px;
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+/* Too narrow for the list and the chart side by side: list on top, chart below. */
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.content {
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+button {
+  font-size: 0.9rem;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+.watchlist {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  padding: 8px 12px;
+  overflow-x: auto;
+}
+
+.watchlist h2 {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+}
+
+.watchlist .empty {
+  color: #777;
+}
+
+.watchlist table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.watchlist th,
+.watchlist td {
+  padding: 4px;
+  border-bottom: 1px solid #eee;
+  white-space: nowrap;
+}
+
+.watchlist th {
+  color: #777;
+  font-weight: normal;
+  text-align: left;
+}
+
+/* close, change and change percent line up on the decimal point */
+.watchlist th:nth-child(n + 3):nth-child(-n + 5),
+.watchlist td:nth-child(n + 3):nth-child(-n + 5) {
+  text-align: right;
+}
+
+.watchlist tr[aria-current="true"] {
+  background: #fff6e0;
+}
+
+.watchlist button.open {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  text-align: left;
+  color: #1a5fb4;
+}
+
+.up {
+  color: #e53935;
+}
+
+.down {
+  color: #1e9e5a;
+}
+
+.flat {
+  color: #777;
 }
 
 .legend {

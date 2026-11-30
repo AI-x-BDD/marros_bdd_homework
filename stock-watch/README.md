@@ -58,7 +58,7 @@ brew services start postgresql@17
 | `STOCK_WATCH_TPEX_URL` | 櫃買 OpenAPI 的 `tpex_mainboard_daily_close_quotes` |
 | `STOCK_WATCH_TWSE_INDEX_URL` | 證交所 OpenAPI 的 `indicesReport/MI_5MINS_HIST` |
 
-## 日 K 線頁（F3）
+## 日 K 線頁（F3）與自選清單（F7）
 
 先建置前端（`make check` 也會建），再開網站：
 
@@ -70,9 +70,10 @@ make check
 .venv/bin/python -m stock_watch serve
 ```
 
-打開 http://127.0.0.1:8000 。網址後面的 `#/5483` 是目前看的代號，可以直接改。
+打開 http://127.0.0.1:8000 。網址後面的 `#/5483` 是目前看的代號，可以直接改。左邊是自選清單：圖上方的「加入自選」把目前這一檔加進去，點清單裡的一檔就打開它的日 K。清單存在資料庫，關掉網站再打開還在。
 
 - 網站只聽 `127.0.0.1`，同一台電腦以外連不到；部署到別處見決策遞延清單的 D3。
+- 只接受 Host 是 `127.0.0.1` 或 `localhost` 的請求，其他的回 400。這擋住 DNS rebinding：別的網站把自己的網域指到 127.0.0.1，就能用你的瀏覽器改自選清單。
 - 改前端時用 Vite 的開發伺服器，它把 `/api` 轉給上面那個指令：`cd web && npm run dev`，打開 http://127.0.0.1:5173 。
 - `--port` 可以換埠號，預設 8000。
 
@@ -80,6 +81,9 @@ make check
 |---|---|
 | `GET /api/instruments` | 選單：加權指數排第一，上櫃個股依代號排 |
 | `GET /api/instruments/{代號}/daily-bars` | 存下的每一天，由舊到新；量是張，加權指數沒有量；沒有整股成交的那天開高低收是 `null`。每天的 `indicators` 是指標，四捨五入到小數點後兩位，天數不夠時是 `null` |
+| `GET /api/watchlist` | 自選清單，依加入的順序：每一檔最近一個交易日的 `date`、`close`、`change`、`change_percent`；沒有整股成交、或加權指數只存了一天時是 `null` |
+| `PUT /api/watchlist/{代號}` | 加入，回 204；已經在清單裡也回 204，不會多一筆；沒存過這個代號回 404 |
+| `DELETE /api/watchlist/{代號}` | 移除，回 204 |
 
 | 指標 | 算法 | 功能 |
 |---|---|---|
@@ -87,3 +91,12 @@ make check
 | `bias5`、`bias10` | (收盤 − MAn) ÷ MAn × 100 | F4 |
 | `k`、`d` | KD(9,3,3)：RSV 用最近 9 個有成交的交易日的最高、最低；K、D 從 50 起算，每天 ⅔ 前一日 ＋ ⅓ 當日；9 日最高等於最低時 RSV 當作 50 | F5 |
 | `dif`、`macd`、`osc` | MACD(12,26,9)：輸入是需求指數 (最高 ＋ 最低 ＋ 2 × 收盤) ÷ 4；EMA 的平滑係數 2 ÷ (n ＋ 1)，起始值是前 n 天的簡單平均；DIF 第 26 天、MACD 和 OSC 第 34 天才有 | F6 |
+
+自選清單的漲跌：
+
+| 商品 | 漲跌 | 漲跌幅 |
+|---|---|---|
+| 上櫃個股 | 櫃買給的漲跌 | 漲跌 ÷ (收盤 − 漲跌) × 100 |
+| 加權指數 | 收盤 − 存下的前一個交易日收盤 | 漲跌 ÷ 前一日收盤 × 100 |
+
+漲跌幅在後端用十進位算，四捨五入到小數點後兩位。
