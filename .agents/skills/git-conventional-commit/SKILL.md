@@ -15,6 +15,14 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 
 規格裡的「必須」「可以」照 RFC 2119 讀，分別是 MUST 和 MAY。下面寫「必須」的都是規格的硬性規定；沒寫「必須」的是這個 skill 的做法。
 
+## 一載入就先做的事
+
+這個 skill 常在 session 一開始就載入，到真正 commit 時已經隔了很久，所以：
+
+- 還沒有要提交的改動時，什麼都不提交；只做第 1 步、看一眼 `git log --oneline -20`，用一句話說出之後的寫法，例如「小寫型別、scope 用 `api`、description 用英文」。
+- 之後每次要 `git commit`，包括別的流程走到提交的那一步，都從第 2 步往下走。
+- 這份 skill 已經不在眼前時（例如對話被壓縮過），提交前重讀這個資料夾裡的 `SKILL.md`。
+
 ## 訊息的結構
 
 ```
@@ -211,4 +219,4 @@ BREAKING CHANGE: `extends` key in config file is now used for extending other co
 
 改寫自 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)，以 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 授權。「例子」和「寫錯或撤回時」裡的 commit 訊息，都是規格原文的範例，照原文英文保留。
 
-訊息的結構、型別與版號的對應、破壞性變更的標法、大小寫，以及拆 commit、用錯型別、revert、初期開發的處理，來自規格和它的 FAQ。步驟的順序、和專案規定衝突時先問、怎麼判斷 `feat`、必須一起改的放同一則、需求方提到的 issue 和審查者寫成 footer、多段訊息用 `git commit -F`、agent 不用互動式指令、用 `git revert --no-commit` 寫自己的訊息、已推的歷史不自己改寫，以及提交前後的檢查，是這個 skill 自己的做法。
+訊息的結構、型別與版號的對應、破壞性變更的標法、大小寫，以及拆 commit、用錯型別、revert、初期開發的處理，來自規格和它的 FAQ。一載入就先做的事、步驟的順序、和專案規定衝突時先問、怎麼判斷 `feat`、必須一起改的放同一則、需求方提到的 issue 和審查者寫成 footer、多段訊息用 `git commit -F`、agent 不用互動式指令、用 `git revert --no-commit` 寫自己的訊息、已推的歷史不自己改寫，以及提交前後的檢查，是這個 skill 自己的做法。
