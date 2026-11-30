@@ -1,5 +1,5 @@
 Feature: 每天收上櫃股票的盤後行情
-  階段：交付
+  階段：交付完成（scenario 全數通過）
   方案：Python＋PostgreSQL，資料庫要能開 TimescaleDB、pgvector 擴充（已確認，使用者，2026-12-01）；比較見 stock-watch/docs/decisions/0001-技術選型.md
   方案：launchd 在 18:00、08:30 跑收取的指令，Mac 睡著時醒來補跑；osascript 發通知；價格存成十進位，每列另存原始 JSON
   問題：你盤後要看上櫃個股的日 K 和指標，但櫃買 OpenAPI 只給最新一個交易日的行情，沒有歷史
