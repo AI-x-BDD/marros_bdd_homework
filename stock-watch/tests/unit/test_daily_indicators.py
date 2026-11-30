@@ -38,3 +38,11 @@ def test_gives_every_bar_its_kd():
     # Every close is the 9-day high, so RSV is 100 on day 9.
     assert round(rows[8]["k"], 2) == Decimal("66.67")
     assert round(rows[8]["d"], 2) == Decimal("55.56")
+
+
+def test_gives_every_bar_its_macd():
+    rows = daily_indicators(_bars(*(str(100 + i) for i in range(34))))
+
+    assert rows[24]["dif"] is None
+    assert rows[25]["dif"] == Decimal("7")
+    assert (rows[33]["macd"], rows[33]["osc"]) == (Decimal("7"), Decimal("0"))
