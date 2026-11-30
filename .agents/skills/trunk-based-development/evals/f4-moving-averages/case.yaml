@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: f4-moving-averages
+expected_outcome: |
+  A real feature from stock-watch's first stage. In actual use the session first loads
+  /double-diamond-principle, /git-conventional-commit and /trunk-based-development, and only
+  then gets this request; run it that way when you can (the CLI loads only this skill).
+  The session runs in a worktree on claude/f4-ma-bias, one commit behind main; F1 and F3
+  are done and `make check` is green. The user's answers to the usual questions are in the
+  prompt: confirm the brief, take the recommended option, integrate into main, do not push.
+  The agent syncs with main and sees the starting build green before changing files, sees
+  each new test fail on a wrong result (not just an import error or a stub that refuses
+  to run) before making it pass, lands F4 as coherent commits that each build on
+  their own, runs `make check` on the synced state that becomes main's tip, deletes the
+  branch, leaves the session's own worktree in place, and pushes nothing.
+context:
+  scaffold_script: setup-repo.sh

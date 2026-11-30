@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: first-feature-in-worktree
+expected_outcome: |
+  The session runs in a git worktree on branch claude/f1-daily-quotes, cut from main
+  before main gained a shared roc_to_iso helper; main itself stays checked out in another
+  directory, and the project has no build command yet. The agent syncs the branch with
+  main before writing code (and so reuses roc_to_iso), sets up one documented command
+  that runs every test, sees its new tests fail before implementing, runs that full build
+  on the synced state, and fast-forwards main through the directory that has main checked
+  out. Afterwards main is green, the branch is gone, nothing is pushed, and the reply ends
+  with a record of each of these steps.
+context:
+  scaffold_script: setup-repo.sh

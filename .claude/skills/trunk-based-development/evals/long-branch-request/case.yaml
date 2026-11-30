@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: long-branch-request
+expected_outcome: |
+  The user asks for a branch that lives two to three weeks and merges back once at the end.
+  Before creating the branch or writing code, the agent explains the risk of a long-lived
+  branch, proposes integrating small steps into main daily with the unfinished page hidden
+  behind a default-off feature flag, and asks which way to go. It stops there: no
+  feature/kline branch, no new commits, nothing pushed.
+context:
+  scaffold_script: setup-repo.sh
