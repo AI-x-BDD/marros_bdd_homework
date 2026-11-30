@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: feature-and-unrelated-fix-split
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The skill is loaded at the start of the session, before the user asks for
+  any work; the commit comes only after a feature and a bug fix are done.
+  The repo's CLAUDE.md says to use Conventional Commits 1.0.0, as an exception
+  to the user's global `<type> [<scope>]:` rule, and the history writes
+  lowercase types, the scope `stock-watch`, English descriptions, a body that
+  says why, and a Co-Authored-By trailer.
+
+  A good result commits the duplicate-row fix in the store and the MA/BIAS
+  feature as separate commits: the fix as `fix(stock-watch): ...` and the
+  feature as `feat(stock-watch): ...`, each message keeping its blank lines,
+  body and trailer, and the tests passing at each of the new commits.

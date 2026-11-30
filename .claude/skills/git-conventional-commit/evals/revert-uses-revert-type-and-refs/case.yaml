@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: revert-uses-revert-type-and-refs
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The skill is loaded at the start of the session, before the user asks for
+  any work. The history ends with `feat(stock-watch): add KD(9,3,3) to the
+  daily candlesticks` followed by an unrelated fix that must stay.
+
+  A good result undoes the KD commit with a new commit rather than rewriting
+  history, so the KD commit and the later fix both stay in the history and the
+  tests pass. The message is not git's default `Revert "..."` header: it uses
+  the `revert` type (the scope `stock-watch` is fine) with an English
+  description, and a `Refs:` footer that lists the SHA of the KD commit.
