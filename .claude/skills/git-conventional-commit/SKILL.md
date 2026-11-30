@@ -119,7 +119,7 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 - scope 可以不寫。專案歷史有用 scope，就沿用同一組名字，不要為了一則 commit 發明新的。
 - description 寫這次改了什麼。規格沒規定長度和語氣，語言和寫法跟專案歷史一致。
 - 需求方提到的 issue 編號、審查者等資訊，各寫成一則 footer，例如 `Refs: #42`、`Reviewed-by: Alice`。這些是 commit 的紀錄，只寫在回覆裡，歷史上就查不到。
-- 訊息有 body 或 footer 時，先寫進檔案，再用 `git commit -F <檔案>`。多段的訊息塞進 `-m`，或用 shell 續行拼起來，很容易被截斷或吃掉換行。
+- 訊息有 body 或 footer 時，用 `git commit -F`：從 heredoc 讀（`git commit -F - <<'EOF'`），或先寫進 repo 以外的暫存檔再 `-F <檔案>`。多段的訊息塞進好幾個 `-m`，或用 shell 續行拼起來，很容易被截斷或吃掉換行；暫存檔放在 repo 裡，下一次 `git add` 會把它一起提交。
 
 ### 7. 提交前後檢查
 
@@ -146,7 +146,7 @@ Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定
 | 用了規格外的型別，例如把 `feat` 打成 `feet` | 不是世界末日，只是依規格運作的工具會漏掉這則。還沒推的，一樣用 `git commit --amend` 改掉；已經推了，照上一列 |
 | 要撤回之前的 commit | 規格刻意不定義 revert，留給工具自己設計。建議的做法是用 `revert` 型別，專案有用 scope 也可以加；footer 用 `Refs:` 列出被撤回的 commit SHA |
 
-`git revert` 預設的訊息是 `Revert "..."`，不合規格。所以先用 `git revert --no-commit <SHA>`，再把自己的訊息寫進檔案，用 `git commit -F <檔案>` 提交。撤回會不會影響版號，規格也刻意不定義；撤回的是已經發布、有人在用的功能時，照第 5 步判斷這次撤回是不是破壞性變更。
+`git revert` 預設的訊息是 `Revert "..."`，不合規格。所以先用 `git revert --no-commit <SHA>`，再照第 6 步用 `git commit -F` 提交自己的訊息。撤回會不會影響版號，規格也刻意不定義；撤回的是已經發布、有人在用的功能時，照第 5 步判斷這次撤回是不是破壞性變更。
 
 撤回的例子：
 
