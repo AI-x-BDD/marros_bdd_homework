@@ -11,19 +11,30 @@ vi.mock("./CandleChart", () => ({
 
 import { App } from "./App";
 import type { DailyChart } from "./api";
+import { noIndicators } from "./testBars";
 
 const charts: Record<string, DailyChart> = {
   TAIEX: {
     code: "TAIEX",
     name: "加權指數",
-    bars: [{ date: "2026-11-27", open: 39168.57, high: 39495.41, low: 38890.53, close: 39308.08, volume_lots: null }],
+    bars: [
+      {
+        date: "2026-11-27",
+        open: 39168.57,
+        high: 39495.41,
+        low: 38890.53,
+        close: 39308.08,
+        volume_lots: null,
+        indicators: { ...noIndicators, ma5: 39150.12, bias5: -0.42 },
+      },
+    ],
   },
   "1259": {
     code: "1259",
     name: "安心",
     bars: [
-      { date: "2026-11-27", open: 70.1, high: 71, low: 69.5, close: 69.8, volume_lots: 12 },
-      { date: "2026-11-30", open: null, high: null, low: null, close: null, volume_lots: 0 },
+      { date: "2026-11-27", open: 70.1, high: 71, low: 69.5, close: 69.8, volume_lots: 12, indicators: noIndicators },
+      { date: "2026-11-30", open: null, high: null, low: null, close: null, volume_lots: 0, indicators: noIndicators },
     ],
   },
 };
@@ -55,6 +66,15 @@ describe("App", () => {
     expect(options).toEqual(["TAIEX 加權指數", "1259 安心"]);
     expect(screen.getByText("39,308.08")).toBeTruthy();
     expect(screen.queryByText("量（張）")).toBeNull();
+  });
+
+  it("shows the latest day's moving averages and bias, with – where there is not enough history", async () => {
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "TAIEX 加權指數" });
+
+    expect(screen.getByText("MA5").nextSibling?.textContent).toBe("39,150.12");
+    expect(screen.getByText("MA20").nextSibling?.textContent).toBe("–");
+    expect(screen.getByText("BIAS5").nextSibling?.textContent).toBe("-0.42");
   });
 
   it("switches to the chosen stock and remembers it in the address", async () => {

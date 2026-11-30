@@ -10,6 +10,7 @@ const library = vi.hoisted(() => {
       return { setData: (data: unknown[]) => (entry.data = data) };
     }),
     subscribeCrosshairMove: vi.fn(),
+    panes: () => [{ setStretchFactor: vi.fn() }],
     timeScale: () => ({ fitContent: vi.fn() }),
     remove: vi.fn(),
   };
@@ -20,20 +21,42 @@ vi.mock("lightweight-charts", () => ({
   createChart: library.createChart,
   CandlestickSeries: "Candlestick",
   HistogramSeries: "Histogram",
+  LineSeries: "Line",
 }));
 
 import type { DailyChart } from "./api";
 import { CandleChart } from "./CandleChart";
+import { noIndicators } from "./testBars";
 
 const stock: DailyChart = {
   code: "5483",
   name: "中美晶",
-  bars: [{ date: "2026-11-30", open: 145.5, high: 151, low: 143.5, close: 149, volume_lots: 8977 }],
+  bars: [
+    {
+      date: "2026-11-30",
+      open: 145.5,
+      high: 151,
+      low: 143.5,
+      close: 149,
+      volume_lots: 8977,
+      indicators: { ...noIndicators, ma5: 143.9, bias5: 3.54 },
+    },
+  ],
 };
 const index: DailyChart = {
   code: "TAIEX",
   name: "加權指數",
-  bars: [{ date: "2026-11-27", open: 39168.57, high: 39495.41, low: 38890.53, close: 39308.08, volume_lots: null }],
+  bars: [
+    {
+      date: "2026-11-27",
+      open: 39168.57,
+      high: 39495.41,
+      low: 38890.53,
+      close: 39308.08,
+      volume_lots: null,
+      indicators: noIndicators,
+    },
+  ],
 };
 
 beforeEach(() => {
@@ -43,21 +66,35 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("CandleChart", () => {
-  it("draws candles, and the volume in a pane below them", () => {
+  it("draws candles with moving averages, then volume and BIAS panes below them", () => {
     render(<CandleChart chart={stock} />);
 
     expect(library.series.map((s) => [s.definition, s.pane])).toEqual([
       ["Candlestick", undefined],
+      ["Line", undefined],
+      ["Line", undefined],
+      ["Line", undefined],
       ["Histogram", 1],
+      ["Line", 2],
+      ["Line", 2],
     ]);
     expect(library.series[0].data).toHaveLength(1);
-    expect(library.series[1].data).toEqual([{ time: "2026-11-30", value: 8977, color: expect.any(String) }]);
+    expect(library.series[1].data).toEqual([{ time: "2026-11-30", value: 143.9 }]);
+    expect(library.series[4].data).toEqual([{ time: "2026-11-30", value: 8977, color: expect.any(String) }]);
+    expect(library.series[5].data).toEqual([{ time: "2026-11-30", value: 3.54 }]);
   });
 
-  it("draws no volume pane for an index", () => {
+  it("draws no volume pane for an index, so BIAS moves up", () => {
     render(<CandleChart chart={index} />);
 
-    expect(library.series.map((s) => s.definition)).toEqual(["Candlestick"]);
+    expect(library.series.map((s) => [s.definition, s.pane])).toEqual([
+      ["Candlestick", undefined],
+      ["Line", undefined],
+      ["Line", undefined],
+      ["Line", undefined],
+      ["Line", 1],
+      ["Line", 1],
+    ]);
   });
 
   it("removes the chart when it leaves the page", () => {

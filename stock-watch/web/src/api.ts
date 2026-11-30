@@ -1,5 +1,16 @@
 export type Instrument = { code: string; name: string };
 
+/** Computed by the backend from exact prices and rounded to two decimals; null until there is enough history. */
+export type Indicators = {
+  ma5: number | null;
+  ma10: number | null;
+  ma20: number | null;
+  bias5: number | null;
+  bias10: number | null;
+};
+
+export type IndicatorName = keyof Indicators;
+
 /** One day on the chart; prices are null when the stock had no board-lot trade. */
 export type Bar = {
   date: string;
@@ -9,6 +20,7 @@ export type Bar = {
   close: number | null;
   /** Lots (張); null for an index, whose source has no volume. */
   volume_lots: number | null;
+  indicators: Indicators;
 };
 
 export type DailyChart = { code: string; name: string; bars: Bar[] };

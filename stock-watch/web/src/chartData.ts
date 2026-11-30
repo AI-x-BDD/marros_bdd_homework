@@ -1,5 +1,26 @@
-import type { BusinessDay, CandlestickData, HistogramData, Time, WhitespaceData } from "lightweight-charts";
-import type { Bar } from "./api";
+import type { BusinessDay, CandlestickData, HistogramData, LineData, Time, WhitespaceData } from "lightweight-charts";
+import type { Bar, IndicatorName } from "./api";
+
+export type LineSpec = { name: IndicatorName; label: string; color: string };
+export type IndicatorPane = { title: string; lines: LineSpec[] };
+
+/** Drawn over the candles. */
+export const MOVING_AVERAGES: LineSpec[] = [
+  { name: "ma5", label: "MA5", color: "#f39c12" },
+  { name: "ma10", label: "MA10", color: "#2980b9" },
+  { name: "ma20", label: "MA20", color: "#8e44ad" },
+];
+
+/** Each gets a pane of its own below the candles (and the volume, for a stock). */
+export const INDICATOR_PANES: IndicatorPane[] = [
+  {
+    title: "乖離率",
+    lines: [
+      { name: "bias5", label: "BIAS5", color: "#f39c12" },
+      { name: "bias10", label: "BIAS10", color: "#2980b9" },
+    ],
+  },
+];
 
 // Taiwan quotes show a rising day in red and a falling day in green.
 export const UP_COLOR = "#e53935";
@@ -34,6 +55,13 @@ export function toVolumes(bars: Bar[]): HistogramData<Time>[] {
   return bars
     .filter((bar) => bar.volume_lots !== null)
     .map((bar) => ({ time: bar.date, value: bar.volume_lots as number, color: candleColor(bar) }));
+}
+
+export function toLine(bars: Bar[], name: IndicatorName): (LineData<Time> | WhitespaceData<Time>)[] {
+  return bars.map((bar) => {
+    const value = bar.indicators[name];
+    return value === null ? { time: bar.date } : { time: bar.date, value };
+  });
 }
 
 export function hasVolume(bars: Bar[]): boolean {

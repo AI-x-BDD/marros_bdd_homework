@@ -79,4 +79,9 @@ make check
 | 路徑 | 回什麼 |
 |---|---|
 | `GET /api/instruments` | 選單：加權指數排第一，上櫃個股依代號排 |
-| `GET /api/instruments/{代號}/daily-bars` | 存下的每一天，由舊到新；量是張，加權指數沒有量；沒有整股成交的那天開高低收是 `null` |
+| `GET /api/instruments/{代號}/daily-bars` | 存下的每一天，由舊到新；量是張，加權指數沒有量；沒有整股成交的那天開高低收是 `null`。每天的 `indicators` 是指標，四捨五入到小數點後兩位，天數不夠時是 `null` |
+
+| 指標 | 算法 | 功能 |
+|---|---|---|
+| `ma5`、`ma10`、`ma20` | 最近 n 個有收盤價的交易日，收盤的簡單平均 | F4 |
+| `bias5`、`bias10` | (收盤 − MAn) ÷ MAn × 100 | F4 |

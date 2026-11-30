@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CandleChart } from "./CandleChart";
 import { type Bar, type DailyChart, fetchDailyChart, fetchInstruments, type Instrument } from "./api";
-import { formatLots, formatPrice, hasVolume } from "./chartData";
+import { formatLots, formatPrice, hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES } from "./chartData";
 
 type Api = {
   fetchInstruments: () => Promise<Instrument[]>;
@@ -87,6 +87,8 @@ export function App({ api = defaultApi }: { api?: Api }) {
             {chart.code} {chart.name}
           </h1>
           {shown && <Legend bar={shown} showVolume={hasVolume(chart.bars)} />}
+          {shown && <IndicatorLegend bar={shown} lines={MOVING_AVERAGES} />}
+          {shown && INDICATOR_PANES.map((pane) => <IndicatorLegend key={pane.title} bar={shown} lines={pane.lines} />)}
           <CandleChart chart={chart} onHover={onHover} />
         </main>
       )}
@@ -120,6 +122,19 @@ function Legend({ bar, showVolume }: { bar: Bar; showVolume: boolean }) {
           <dd>{formatLots(bar.volume_lots)}</dd>
         </>
       )}
+    </dl>
+  );
+}
+
+function IndicatorLegend({ bar, lines }: { bar: Bar; lines: LineSpec[] }) {
+  return (
+    <dl className="legend">
+      {lines.map((line) => (
+        <div key={line.name} className="legend-item">
+          <dt style={{ color: line.color }}>{line.label}</dt>
+          <dd>{formatPrice(bar.indicators[line.name])}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

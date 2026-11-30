@@ -9,16 +9,36 @@ import {
   formatLots,
   formatPrice,
   hasVolume,
+  INDICATOR_PANES,
+  MOVING_AVERAGES,
   timeToDate,
   toCandles,
+  toLine,
   toVolumes,
 } from "./chartData";
+import { noIndicators } from "./testBars";
 
-const up: Bar = { date: "2026-11-27", open: 140, high: 142.5, low: 139, close: 141.5, volume_lots: 5000 };
-const down: Bar = { date: "2026-11-30", open: 151, high: 151, low: 143.5, close: 149, volume_lots: 8977 };
-const flat: Bar = { date: "2026-12-01", open: 149, high: 150, low: 148, close: 149, volume_lots: 10 };
-const untraded: Bar = { date: "2026-12-02", open: null, high: null, low: null, close: null, volume_lots: 0 };
-const index: Bar = { date: "2026-11-27", open: 39168.57, high: 39495.41, low: 38890.53, close: 39308.08, volume_lots: null };
+const up: Bar = { date: "2026-11-27", open: 140, high: 142.5, low: 139, close: 141.5, volume_lots: 5000, indicators: noIndicators };
+const down: Bar = {
+  date: "2026-11-30",
+  open: 151,
+  high: 151,
+  low: 143.5,
+  close: 149,
+  volume_lots: 8977,
+  indicators: { ...noIndicators, ma5: 143.9, bias5: 3.54 },
+};
+const flat: Bar = { date: "2026-12-01", open: 149, high: 150, low: 148, close: 149, volume_lots: 10, indicators: noIndicators };
+const untraded: Bar = { date: "2026-12-02", open: null, high: null, low: null, close: null, volume_lots: 0, indicators: noIndicators };
+const index: Bar = {
+  date: "2026-11-27",
+  open: 39168.57,
+  high: 39495.41,
+  low: 38890.53,
+  close: 39308.08,
+  volume_lots: null,
+  indicators: noIndicators,
+};
 
 describe("candleColor", () => {
   it("is red when the close is above the open, as Taiwan quotes show it", () => {
@@ -52,11 +72,25 @@ describe("toVolumes", () => {
   });
 });
 
+describe("toLine", () => {
+  it("draws one indicator, leaving gaps where it has no value yet", () => {
+    expect(toLine([up, down], "ma5")).toEqual([{ time: "2026-11-27" }, { time: "2026-11-30", value: 143.9 }]);
+  });
+});
+
+describe("indicator layout", () => {
+  it("puts MA5, MA10 and MA20 on the candles and BIAS5, BIAS10 in a pane of their own", () => {
+    expect(MOVING_AVERAGES.map((line) => line.label)).toEqual(["MA5", "MA10", "MA20"]);
+    expect(INDICATOR_PANES.map((pane) => pane.lines.map((line) => line.label))).toEqual([["BIAS5", "BIAS10"]]);
+  });
+});
+
 describe("formatting", () => {
   it("shows prices with two decimals and thousands separators", () => {
     expect(formatPrice(39308.08)).toBe("39,308.08");
     expect(formatPrice(149)).toBe("149.00");
     expect(formatPrice(null)).toBe("–");
+    expect(formatPrice(-2.41)).toBe("-2.41");
   });
 
   it("shows whole lots with thousands separators", () => {

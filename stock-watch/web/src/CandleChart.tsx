@@ -1,7 +1,14 @@
-import { CandlestickSeries, createChart, HistogramSeries, type MouseEventParams } from "lightweight-charts";
+import {
+  CandlestickSeries,
+  createChart,
+  HistogramSeries,
+  type IChartApi,
+  LineSeries,
+  type MouseEventParams,
+} from "lightweight-charts";
 import { useEffect, useRef } from "react";
 import type { DailyChart } from "./api";
-import { hasVolume, timeToDate, toCandles, toVolumes } from "./chartData";
+import { hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES, timeToDate, toCandles, toLine, toVolumes } from "./chartData";
 
 type Props = {
   chart: DailyChart;
@@ -23,11 +30,20 @@ export function CandleChart({ chart, onHover }: Props) {
       rightPriceScale: { borderColor: "#ddd" },
     });
     api.addSeries(CandlestickSeries, { priceLineVisible: false }).setData(toCandles(chart.bars));
+    for (const line of MOVING_AVERAGES) drawLine(api, chart, line);
+    let pane = 0;
     if (hasVolume(chart.bars)) {
+      pane += 1;
       api
-        .addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, 1)
+        .addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false }, pane)
         .setData(toVolumes(chart.bars));
     }
+    for (const indicatorPane of INDICATOR_PANES) {
+      pane += 1;
+      for (const line of indicatorPane.lines) drawLine(api, chart, line, pane);
+    }
+    // The candles get most of the height; each pane below shares the rest.
+    api.panes()[0]?.setStretchFactor(3);
     api.subscribeCrosshairMove((param: MouseEventParams) => {
       onHover?.(param.time === undefined ? null : timeToDate(param.time));
     });
@@ -36,4 +52,14 @@ export function CandleChart({ chart, onHover }: Props) {
   }, [chart, onHover]);
 
   return <div className="chart" ref={container} />;
+}
+
+function drawLine(api: IChartApi, chart: DailyChart, line: LineSpec, pane?: number) {
+  api
+    .addSeries(
+      LineSeries,
+      { color: line.color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false },
+      pane,
+    )
+    .setData(toLine(chart.bars, line.name));
 }
