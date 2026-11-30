@@ -1,5 +1,7 @@
 Feature: 日 K 線頁：上櫃個股和加權指數都能看
-  階段：定義（brief 未確認：需求方 2026-12-01 睡前授權先做，需要決策的先跳過）
+  階段：交付完成（scenario 全數通過；brief、方案都還沒確認：需求方 2026-12-01 睡前授權先做，需要決策的先跳過）
+  方案：FastAPI 的 JSON API＋React、Vite、TypeScript，圖用 TradingView Lightweight Charts；`python -m stock_watch serve` 開在 127.0.0.1:8000（未確認）；另外兩個方案的比較見 stock-watch/docs/decisions/0002-網站前後端.md
+  方案：scenario 驗到 API 為止；畫面怎麼呈現 API 的內容，由 web/src 的 Vitest 測試驗，並在瀏覽器實際看過一次
   問題：F1、F2 每天存下的行情只在資料庫裡，你盤後還是得開看盤 App 才看得到日 K
   問題：你要用自己的網站取代看盤 App，第一步是在自己的網站上看上櫃個股和加權指數的日 K
   受影響的人：你自己，盤後在自己的電腦上看盤的時候
