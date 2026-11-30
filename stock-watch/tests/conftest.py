@@ -1,4 +1,10 @@
+import os
+
+import psycopg
 import pytest
+
+from stock_watch.quote_repository import PostgresQuoteRepository
+from stock_watch.schema_migrations import migrate_up
 
 # A row as TPEx returned it for 5483 on 2026-11-30; tests override fields.
 _BASE_ROW = {
@@ -31,3 +37,29 @@ def tpex_row():
         return {**_BASE_ROW, **fields}
 
     return build
+
+
+TEST_DATABASE_URL = os.environ.get("STOCK_WATCH_TEST_DATABASE_URL", "postgresql:///stock_watch_test")
+
+
+@pytest.fixture
+def empty_database() -> str:
+    """A test database with an empty public schema; returns its connection string."""
+    try:
+        conn = psycopg.connect(TEST_DATABASE_URL, autocommit=True)
+    except psycopg.OperationalError as error:
+        pytest.fail(
+            f"cannot reach the test database {TEST_DATABASE_URL}: {error}\n"
+            "Start PostgreSQL (brew services start postgresql@17) and run: createdb stock_watch_test"
+        )
+    with conn:
+        conn.execute("DROP SCHEMA public CASCADE")
+        conn.execute("CREATE SCHEMA public")
+    return TEST_DATABASE_URL
+
+
+@pytest.fixture
+def repository(empty_database):
+    with psycopg.connect(empty_database, autocommit=True) as conn:
+        migrate_up(conn)
+    return PostgresQuoteRepository(empty_database)
