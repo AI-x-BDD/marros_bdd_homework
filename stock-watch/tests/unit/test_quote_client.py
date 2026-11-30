@@ -6,7 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from stock_watch.tpex.quote_client import FetchError, TpexQuoteClient
+from stock_watch.open_api_client import FetchError
+from stock_watch.tpex.quote_client import TpexQuoteClient
 
 
 class _Handler(BaseHTTPRequestHandler):

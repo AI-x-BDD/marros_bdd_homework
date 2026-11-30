@@ -38,3 +38,7 @@ class QuoteBatch:
 
     data_date: date
     quotes: tuple[DailyQuote, ...]
+
+    @property
+    def row_count(self) -> int:
+        return len(self.quotes)

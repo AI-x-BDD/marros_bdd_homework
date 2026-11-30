@@ -2,6 +2,7 @@ import re
 from typing import Any
 
 from stock_watch.exchange_numbers import parse_count, parse_decimal_or_none
+from stock_watch.invalid_response import InvalidResponseError
 from stock_watch.roc_date import parse_roc_date
 from stock_watch.tpex.daily_quote import DailyQuote, QuoteBatch
 
@@ -32,7 +33,7 @@ REQUIRED_FIELDS = (
 _COMMON_STOCK_CODE = re.compile(r"\d{4}")
 
 
-class InvalidQuotesError(Exception):
+class InvalidQuotesError(InvalidResponseError):
     """The response cannot be trusted as one day's quotes; the message is shown to the user."""
 
 

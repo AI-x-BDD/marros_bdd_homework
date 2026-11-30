@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from stock_watch.collection import collect_daily_quotes
-from stock_watch.tpex.quote_client import FetchedResponse, FetchError
+from stock_watch.open_api_client import FetchedResponse, FetchError
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 START = datetime(2026, 11, 30, 18, 0, tzinfo=TAIPEI)

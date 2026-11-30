@@ -28,6 +28,7 @@ def test_keeps_only_common_stocks(tpex_row):
         ]
     )
     assert [q.code for q in batch.quotes] == ["5483"]
+    assert batch.row_count == 1
 
 
 def test_maps_every_field_in_exchange_units(tpex_row):
