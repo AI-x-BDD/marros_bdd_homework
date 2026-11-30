@@ -28,6 +28,8 @@ TAIPEI = ZoneInfo("Asia/Taipei")
 DEFAULT_DATABASE_URL = "postgresql:///stock_watch"
 _PROJECT_DIRECTORY = Path(__file__).resolve().parents[2]
 _LOG_DIRECTORY = Path.home() / "Library" / "Logs" / "stock-watch"
+_WEB_DIST = _PROJECT_DIRECTORY / "web" / "dist"
+LOCALHOST = "127.0.0.1"
 
 
 def main(argv: list[str] | None = None, *, notifier: Notifier | None = None) -> int:
@@ -37,11 +39,15 @@ def main(argv: list[str] | None = None, *, notifier: Notifier | None = None) -> 
     commands.add_parser("migrate", help="apply pending database migrations")
     commands.add_parser("schedule-plist", help="print the launchd agent that runs collect")
     commands.add_parser("install-schedule", help="install and load the launchd agent")
+    serve = commands.add_parser("serve", help="serve the website on 127.0.0.1")
+    serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args(argv)
 
     database_url = os.environ.get("STOCK_WATCH_DATABASE_URL", DEFAULT_DATABASE_URL)
     if args.command == "collect":
         return _collect(database_url, notifier or MacNotifier())
+    if args.command == "serve":
+        return _serve(database_url, args.port)
     if args.command == "migrate":
         with psycopg.connect(database_url, autocommit=True) as conn:
             applied = migrate_up(conn)
@@ -102,3 +108,20 @@ def _report(run: CollectionRun, stored: str) -> None:
         print(f"{run.finished_at:%Y-%m-%d %H:%M} stored {stored}")
     else:
         print(f"{run.finished_at:%Y-%m-%d %H:%M} failed: {run.error}", file=sys.stderr)
+
+
+def _serve(database_url: str, port: int) -> int:
+    # Imported here so the scheduled collect never depends on the web stack.
+    import uvicorn
+
+    from stock_watch.charts.bar_queries import PostgresBarQueries
+    from stock_watch.web.app import create_app
+
+    with psycopg.connect(database_url, autocommit=True) as conn:
+        migrate_up(conn)
+    static = _WEB_DIST if _WEB_DIST.is_dir() else None
+    if static is None:
+        print(f"no built frontend at {_WEB_DIST}; serving the API only", file=sys.stderr)
+    # Local only until deployment is decided (D3).
+    uvicorn.run(create_app(PostgresBarQueries(database_url), static_directory=static), host=LOCALHOST, port=port)
+    return 0

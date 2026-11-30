@@ -122,3 +122,13 @@ def test_migrate_creates_the_tables(empty_database, monkeypatch, capsys):
 
     assert main(["migrate"]) == 0
     assert "0002_create_index_daily_bars" in capsys.readouterr().out
+
+
+def test_serve_listens_on_localhost_only(empty_database, monkeypatch):
+    monkeypatch.setenv("STOCK_WATCH_DATABASE_URL", empty_database)
+    calls = []
+    monkeypatch.setattr("uvicorn.run", lambda app, **options: calls.append(options))
+
+    assert main(["serve", "--port", "8123"]) == 0
+
+    assert calls == [{"host": "127.0.0.1", "port": 8123}]
