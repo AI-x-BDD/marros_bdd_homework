@@ -5,7 +5,7 @@ description: 照 Conventional Commits 1.0.0 規格寫 git commit 訊息：選型
 
 # Conventional Commits
 
-> 狀態：**未驗證**。依 Conventional Commits 1.0.0 規格和它的 FAQ 寫成，還沒在實際的專案上用過。
+> 狀態：**未驗證**。依 Conventional Commits 1.0.0 規格和它的 FAQ 寫成，用 skill-creator 在臨時的 repo 跑過測試案例，還沒在實際的專案上用過。
 
 ## 這個 skill 做什麼
 
