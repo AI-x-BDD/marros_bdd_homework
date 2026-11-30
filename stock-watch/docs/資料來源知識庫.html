@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>看盤資料知識庫</title>
+<style>
+/* Same visual language as 知識典藏: cool paper, ink, one accent.
+   Colour here says what class a piece of data is in. Every class hue was checked
+   with the dataviz palette validator (CVD and normal-vision separation), per chart:
+   the screen map uses raw / derived / unavailable (+ neutral dashed for out of scope);
+   the history timeline uses raw (OpenAPI) / restricted. */
+:root {
+  --paper: #f3f6f8;
+  --panel: #ffffff;
+  --ink: #1c2b3a;
+  --ink-muted: #586a7c;
+  --rule: #dce3e9;
+  --grid: #e9eef2;
+  --frame: #a9b6c2;
+  --accent: #2747c9;
+  --accent-tint: rgba(39, 71, 201, 0.08);
+  --code-bg: #eef2f5;
+  --shadow: rgb(28 43 58 / 0.12);
+  --raw: #0d9488;
+  --raw-fill: #e0f3f0;
+  --der: #2f5bd3;
+  --der-fill: #e6ecfb;
+  --na: #c0392b;
+  --na-fill: #fbe9e6;
+  --out: #7a8794;
+  --out-fill: #eef1f4;
+  --rst: #a8701a;
+  --rst-fill: #f8eedb;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #11171d;
+    --panel: #19212a;
+    --ink: #e3e9ef;
+    --ink-muted: #9aa9b7;
+    --rule: #2a3540;
+    --grid: #1e2832;
+    --frame: #4a5866;
+    --accent: #8ea4ff;
+    --accent-tint: rgba(142, 164, 255, 0.12);
+    --code-bg: #222c36;
+    --shadow: rgb(0 0 0 / 0.5);
+    --raw: #1f9e87;
+    --raw-fill: #13302b;
+    --der: #6f88ea;
+    --der-fill: #1c2544;
+    --na: #e0675c;
+    --na-fill: #3a1c18;
+    --out: #7d8b99;
+    --out-fill: #212a33;
+    --rst: #b8842c;
+    --rst-fill: #33280f;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.75 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+code { font: 0.86em var(--mono); background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.35; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--panel);
+  border-bottom: 1px solid var(--rule);
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) 10px max(16px, env(safe-area-inset-right, 0px));
+}
+.topbar-inner { max-width: 1120px; margin: 0 auto; display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; }
+.topbar strong { font-size: 15px; }
+.topbar nav { display: flex; gap: 2px 14px; flex-wrap: wrap; font-size: 14px; }
+.topbar nav a { color: var(--ink-muted); text-decoration: none; }
+.topbar nav a:hover { color: var(--accent); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 80px max(16px, env(safe-area-inset-right, 0px)); }
+header.hero h1 { font-size: 30px; margin: 8px 0 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--ink-muted); font-size: 14px; margin: 0 0 14px; }
+.meta span { background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 10px; }
+.lead { font-size: 17px; max-width: 46em; }
+section.part { margin-top: 48px; }
+section.part > h2 { font-size: 22px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--rule); }
+.intro { color: var(--ink-muted); max-width: 46em; margin: 0 0 16px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 2px var(--shadow); min-width: 0; }
+
+/* Findings */
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.finding h3 { font-size: 16px; margin: 0 0 4px; }
+.finding p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+.finding .n { font: 600 12px var(--mono); color: var(--accent); letter-spacing: 0.06em; }
+.finding.key { border-color: var(--accent); background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--panel); }
+
+/* Class chips and legend */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; }
+.chip::before { content: ""; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--c); background: var(--f); }
+.chip[data-cls="out"]::before { border-style: dashed; }
+[data-cls="raw"] { --c: var(--raw); --f: var(--raw-fill); }
+[data-cls="der"] { --c: var(--der); --f: var(--der-fill); }
+[data-cls="na"]  { --c: var(--na);  --f: var(--na-fill); }
+[data-cls="out"] { --c: var(--out); --f: var(--out-fill); }
+[data-cls="rst"] { --c: var(--rst); --f: var(--rst-fill); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; }
+.badge { font: 600 11px var(--mono); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; color: var(--ink-muted); white-space: nowrap; }
+.badge.ok { color: var(--raw); border-color: var(--raw); }
+
+/* Class share bar */
+.share { display: flex; gap: 2px; height: 28px; margin: 6px 0 8px; }
+.share > div { background: var(--f); border: 2px solid var(--c); border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 600 13px var(--sans); color: var(--ink); min-width: 28px; }
+.share > div[data-cls="out"] { border-style: dashed; }
+
+/* Screen maps */
+.screen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; margin-bottom: 18px; }
+.screen.wide { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 860px) { .screen { grid-template-columns: minmax(0, 1fr); } }
+.screen h3 { font-size: 18px; margin: 0 0 4px; }
+.canvas { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 10px; overflow-x: auto; }
+.canvas svg { display: block; width: 100%; height: auto; min-width: 300px; }
+.canvas svg.wide { min-width: 540px; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg .t { font-size: 12px; }
+svg .ts { font-size: 10.5px; fill: var(--ink-muted); }
+svg .tl { font-size: 15px; font-weight: 600; }
+svg .ui rect { fill: none; stroke: var(--frame); stroke-width: 1; }
+svg .ui text { fill: var(--ink-muted); font-size: 11px; }
+svg .deco { stroke: var(--ink-muted); fill: none; stroke-width: 1.2; opacity: 0.65; }
+svg .deco-fill { fill: var(--ink-muted); opacity: 0.45; }
+.hot { cursor: pointer; outline: none; }
+.hot rect, .hot polygon { fill: var(--f); stroke: var(--c); stroke-width: 1.5; }
+.hot[data-cls="out"] rect, .hot[data-cls="out"] polygon { stroke-dasharray: 4 3; }
+.hot path.hit { stroke: transparent; stroke-width: 12; fill: none; }
+.hot path.line { stroke: var(--c); stroke-width: 2; fill: none; }
+.hot:hover rect, .hot:focus-visible rect, .hot:hover polygon, .hot:focus-visible polygon { stroke-width: 3; }
+.hot.is-selected rect, .hot.is-selected polygon { stroke: var(--accent); stroke-width: 3; }
+.hot.is-selected path.line { stroke: var(--accent); stroke-width: 3; }
+.panel-note { position: sticky; top: 72px; }
+.panel-note h4 { margin: 0 0 6px; font-size: 17px; }
+.panel-note dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; font-size: 14px; }
+.panel-note dt { color: var(--ink-muted); white-space: nowrap; }
+.panel-note dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.panel-note .empty { color: var(--ink-muted); font-size: 14px; margin: 0; }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; letter-spacing: 0.04em; color: var(--ink-muted); font-weight: 600; background: var(--grid); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr[data-id] { cursor: pointer; }
+tbody tr[data-id]:hover { background: var(--accent-tint); }
+tbody tr.is-selected { background: var(--accent-tint); box-shadow: inset 3px 0 0 var(--accent); }
+details.more { margin-top: 10px; }
+details.more summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+details.more[open] summary { margin-bottom: 8px; }
+
+/* Timeline */
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 14px var(--shadow); max-width: 280px; }
+svg .axis { stroke: var(--frame); stroke-width: 1; }
+svg .gridline { stroke: var(--grid); stroke-width: 1; }
+svg .bar { fill: var(--rst-fill); stroke: var(--rst); stroke-width: 1.5; }
+svg .dot { fill: var(--raw); stroke: var(--panel); stroke-width: 2; }
+svg .nodot { fill: var(--panel); stroke: var(--na); stroke-width: 2; }
+svg g.mark { cursor: default; }
+svg g.mark:hover .bar { stroke-width: 3; }
+
+/* Formulas */
+.formulas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.formula h3 { font-size: 16px; margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.formula pre { font: 13px/1.6 var(--mono); background: var(--code-bg); border-radius: 8px; padding: 8px 10px; margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.formula p { margin: 0; font-size: 14px; color: var(--ink-muted); }
+.check { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 12px; }
+
+/* Options */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.option h3 { margin: 0 0 4px; font-size: 16px; }
+.option .tag { font: 700 13px var(--mono); color: var(--accent); }
+.option ul { margin: 6px 0 0; padding-left: 1.1em; font-size: 14px; }
+.option li.plus::marker { content: "＋ "; color: var(--raw); }
+.option li.minus::marker { content: "－ "; color: var(--na); }
+.callout { border-left: 4px solid var(--accent); background: var(--accent-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+.callout.pending { border-left-color: var(--out); background: var(--out-fill); }
+ul.tight { margin: 4px 0; padding-left: 1.2em; }
+ol.qs > li { margin-bottom: 10px; }
+footer { margin-top: 56px; color: var(--ink-muted); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <strong>看盤資料知識庫</strong>
+  <nav aria-label="本頁段落">
+    <a href="#findings">結論</a><a href="#history">歷史資料</a><a href="#screens">截圖對照</a><a href="#scope">商品範圍</a><a href="#formulas">算法</a><a href="#missing">拿不到的</a><a href="#terms">條款</a><a href="#decide">要你決定</a>
+  </nav>
+</div></div>
+
+<main>
+<header class="hero">
+  <h1>看盤資料：要什麼、從哪來、怎麼算</h1>
+  <p class="meta"><span>發現階段的研究結果</span><span>2026-11-30</span><span>只看盤後</span><span>能畫 K 線的商品與指數</span></p>
+  <p class="lead">把你給的三張截圖拆成一項一項的資料，逐項查出臺灣的交易所有沒有提供、要怎麼算出來，拿不到的也記下原因。文字版是 <a href="資料來源研究.md">資料來源研究.md</a>，延後的決策在 <a href="決策遞延清單.md">決策遞延清單.md</a>。</p>
+</header>
+
+<section class="part" id="findings">
+  <h2>結論</h2>
+  <p class="intro">先看這六點。最要緊的是第二點：它決定上線第一天看得到什麼。</p>
+  <div class="findings">
+    <div class="card finding"><span class="n">01</span><h3>大部分拿得到</h3><p>截圖裡盤後的數字，大多能從官方免費來源拿到或算出來。拿不到的是券商分點資料（主力、八大行庫），以及 App 自己做的分析。</p></div>
+    <div class="card finding key"><span class="n">02</span><h3>卡在歷史資料</h3><p>OpenAPI 只給最新一天；網站報表有多年歷史，但條款禁止用程式下載。上市個股的三大法人和除權息結果，OpenAPI 根本沒有。</p></div>
+    <div class="card finding"><span class="n">03</span><h3>股和張</h3><p>交易所的量用「股」，截圖用「張」，1 張 = 1000 股。用 2330 在 11/27 的法人資料核對，四欄全部對上。</p></div>
+    <div class="card finding"><span class="n">04</span><h3>截圖是盤中拍的</h3><p>拿官方 11 月日資料加上截圖當下的 2230 元，算出 BIAS5 1.97、BIAS10 4.16，和截圖一樣。所以截圖的總量是盤中數字，盤後會不同。</p></div>
+    <div class="card finding"><span class="n">05</span><h3>不是每樣都有開高低收</h3><p>興櫃沒有開盤價；證交所 200 多個指數、櫃買主題指數只有收盤值；VIX 每天只公布收盤值，盤中檔只保留約 4 個月。這些畫不出一般的 K 線。</p></div>
+    <div class="card finding"><span class="n">06</span><h3>指數、期貨、選擇權</h3><p>加權指數、櫃買指數和有成交的每個期貨、選擇權合約有官方開高低收；另有 37 個證交所指數能從每 5 秒資料算出來。台指期的 ISIN 是每個月份各一個。</p></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <strong>截圖裡的項目，分成四類</strong>
+    <div class="share" id="share" role="img" aria-label="截圖項目的分類比例"></div>
+    <div class="legend" id="share-legend"></div>
+    <p style="margin:0;font-size:14px;color:var(--ink-muted)">同一項出現在兩張截圖只算一次。分類的定義：原始是官方直接給的；衍生是用原始資料算的；拿不到是官方沒有、要付費或要過驗證碼；這階段不做是只有盤中才有意義，或屬於之後的交易階段。</p>
+  </div>
+</section>
+
+<section class="part" id="history">
+  <h2>歷史資料：有，但拿的方式受限</h2>
+  <p class="intro">每一條橫條是一份報表在交易所網站上的歷史長度，起點取自各報表的官方說明。網站報表可以查歷史，但條款禁止用程式下載。右端的圓點表示 OpenAPI 有這份資料，但只有最新一天；空心紅圈表示 OpenAPI 沒有。</p>
+  <div class="legend">
+    <span class="chip" data-cls="rst">網站報表：有歷史，條款禁止程式下載</span>
+    <span class="chip" data-cls="raw">OpenAPI：可用，只有最新一天</span>
+    <span class="chip" data-cls="na">OpenAPI 沒有</span>
+  </div>
+  <div class="canvas"><svg class="wide" id="timeline" viewBox="0 0 720 444" role="img" aria-label="各報表的歷史起點：期貨每日行情 1998 年、加權指數 1999 年、櫃買指數 1999 年、融資融券與選擇權 2001 年、除權息結果 2003 年、每日收盤行情 2004 年、波動率指數 2006 年、個股日成交 2010 年、三大法人 2012 年。除權息結果、波動率指數和上市三大法人在 OpenAPI 沒有。"></svg></div>
+  <details class="more"><summary>用表格看</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>報表</th><th>網站報表起點</th><th>OpenAPI</th></tr></thead>
+      <tbody id="timeline-table"></tbody>
+    </table></div>
+  </details>
+</section>
+
+<section class="part" id="screens">
+  <h2>截圖逐項對照</h2>
+  <p class="intro">三張截圖照版面重畫成線框，只留資訊和排版，不照抄 App 的圖示。點線框上的區塊，或下面表格的一列，旁邊會出現它的來源、查證程度和備註。灰色的部分只是版面，不是資料。</p>
+  <div class="legend" id="cls-legend"></div>
+  <p style="margin:-4px 0 14px;font-size:13px;color:var(--ink-muted)">查證程度：<span class="badge ok">✔</span> 實際取得資料核對過　<span class="badge">文件</span> 只讀過官方說明　<span class="badge">未查證</span> 推測或社群說法</p>
+
+  <div class="screen" data-screen="list">
+    <div>
+      <h3>自選清單與底部列</h3>
+      <div class="canvas"><svg viewBox="0 0 360 440" role="group" aria-label="自選清單的線框：分組、每一列的小 K 棒、名稱代碼、股價、漲跌、漲跌幅、走勢小圖，以及底部的加權指數和台指期">
+        <g class="ui"><rect x="10" y="8" width="340" height="32" rx="8"/><text x="60" y="29">即時</text><text x="160" y="29">盤後</text><text x="260" y="29">討論</text></g>
+        <g class="hot" data-id="grp-etf"><rect x="10" y="50" width="66" height="30" rx="6"/><text class="t" x="43" y="70" text-anchor="middle">ETF</text></g>
+        <g class="hot" data-id="grp-const"><rect x="84" y="50" width="266" height="30" rx="6"/><text class="t" x="217" y="70" text-anchor="middle">00981A成分股　00405A成分股</text></g>
+        <g class="ui"><text x="40" y="102">自選股</text><text x="168" y="102">股價</text><text x="232" y="102">漲跌幅</text><text x="300" y="102">走勢</text></g>
+        <g id="rows"></g>
+        <g class="hot" data-id="taiex"><rect x="10" y="390" width="166" height="40" rx="6"/><text class="t" x="20" y="415">加權　40466.59 ▲1158.51</text></g>
+        <g class="hot" data-id="tx"><rect x="184" y="390" width="166" height="40" rx="6"/><text class="t" x="194" y="415">台指期　40578 ▲1228</text></g>
+      </svg></div>
+    </div>
+    <aside class="card panel-note" aria-live="polite"><p class="empty">點圖上的區塊看詳細。</p></aside>
+  </div>
+
+  <div class="screen" data-screen="stock">
+    <div>
+      <h3>個股標頭、標籤與 K 線圖</h3>
+      <div class="canvas"><svg class="wide" viewBox="0 0 640 770" role="group" aria-label="個股頁的線框：標頭的價格與總量、屬性與標籤、分頁、K 線工具列、K 線主圖、成交量、乖離率、KD、MACD">
+        <g class="hot" data-id="name-code"><rect x="10" y="10" width="112" height="50" rx="6"/><text class="tl" x="66" y="33" text-anchor="middle">台積電</text><text class="ts" x="66" y="51" text-anchor="middle">2330</text></g>
+        <g class="hot" data-id="price"><rect x="130" y="10" width="100" height="50" rx="6"/><text x="180" y="42" text-anchor="middle" style="font-size:22px;font-weight:600">2230</text></g>
+        <g class="hot" data-id="change"><rect x="238" y="10" width="70" height="23" rx="5"/><text class="t" x="273" y="26" text-anchor="middle">▲50</text></g>
+        <g class="hot" data-id="pct"><rect x="238" y="37" width="70" height="23" rx="5"/><text class="t" x="273" y="53" text-anchor="middle">2.29%</text></g>
+        <g class="hot" data-id="vol-total"><rect x="316" y="10" width="110" height="50" rx="6"/><text class="t" x="371" y="40" text-anchor="middle">總量 12557</text></g>
+        <g class="hot" data-id="est-vol"><rect x="434" y="10" width="118" height="50" rx="6"/><text class="t" x="493" y="40" text-anchor="middle">估量 縮 36%</text></g>
+        <g class="hot" data-id="order"><rect x="580" y="10" width="50" height="50" rx="6"/><text class="t" x="605" y="40" text-anchor="middle">下單</text></g>
+        <g class="hot" data-id="attr"><rect x="10" y="68" width="160" height="24" rx="5"/><text class="t" x="20" y="85">屬性　波段價值</text></g>
+        <g class="hot" data-id="market"><rect x="10" y="100" width="48" height="24" rx="5"/><text class="t" x="34" y="117" text-anchor="middle">上市</text></g>
+        <g class="hot" data-id="industry"><rect x="64" y="100" width="170" height="24" rx="5"/><text class="t" x="149" y="117" text-anchor="middle">龍頭電子上游-IC-代工</text></g>
+        <g class="hot" data-id="hashtags"><rect x="240" y="100" width="250" height="24" rx="5"/><text class="t" x="365" y="117" text-anchor="middle">#題材標籤 ×3</text></g>
+        <g id="badges"></g>
+        <g id="tabs"></g>
+        <g id="toolbar"></g>
+        <g class="hot" data-id="ohlc"><rect x="10" y="236" width="330" height="22" rx="5"/><text class="t" x="18" y="252">開2225 高2235 低2205 收2230 ▲50.0 (2.29%)</text></g>
+        <g class="hot" data-id="kbars"><rect x="10" y="266" width="620" height="160" rx="6"/></g>
+        <g id="candles"></g>
+        <g class="hot" data-id="ma"><path class="hit" d="M20 330 C120 300 220 310 320 320 S520 360 620 352"/><path class="line" d="M20 330 C120 300 220 310 320 320 S520 360 620 352"/><path class="hit" d="M20 372 C160 360 300 350 440 345 S580 338 620 336"/><path class="line" d="M20 372 C160 360 300 350 440 345 S580 338 620 336"/></g>
+        <g class="hot" data-id="hilo"><rect x="190" y="272" width="62" height="20" rx="4"/><text class="ts" x="221" y="286" text-anchor="middle">←2590.0</text><rect x="470" y="396" width="62" height="20" rx="4"/><text class="ts" x="501" y="410" text-anchor="middle">1970.0→</text></g>
+        <g class="hot" data-id="events"><polygon points="40,421 46,411 52,421"/><polygon points="330,421 336,411 342,421"/><polygon points="470,421 476,411 482,421"/><polygon points="560,421 566,411 572,421"/></g>
+        <g class="hot" data-id="volume"><rect x="10" y="436" width="160" height="22" rx="5"/><text class="t" x="18" y="452">成交量 12557 (張)</text></g>
+        <g class="hot" data-id="avg-lots"><rect x="176" y="436" width="56" height="22" rx="5"/><text class="t" x="204" y="452" text-anchor="middle">均張</text></g>
+        <g id="volbars"></g>
+        <g class="hot" data-id="bias"><rect x="10" y="532" width="620" height="70" rx="6"/><text class="t" x="18" y="550">乖離率　BIAS5: 1.97　BIAS10: 4.16</text></g>
+        <g class="hot" data-id="kd"><rect x="10" y="610" width="620" height="70" rx="6"/><text class="t" x="18" y="628">KD　K(9): 66.95　D(9): 50.36</text></g>
+        <g class="hot" data-id="macd"><rect x="10" y="688" width="620" height="72" rx="6"/><text class="t" x="18" y="706">MACD　DIF: –　MACD: –　DIF−MACD: –</text></g>
+        <g class="deco"><path d="M20 585 C90 570 150 590 220 575 S360 560 420 582 S560 556 620 568"/><path d="M20 662 C80 640 140 668 220 650 S380 636 460 660 S580 642 620 646"/><path d="M20 740 C120 735 220 728 320 742 S520 752 620 744"/></g>
+      </svg></div>
+    </div>
+    <aside class="card panel-note" aria-live="polite"><p class="empty">點圖上的區塊看詳細。</p></aside>
+  </div>
+
+  <div class="screen" data-screen="inst">
+    <div>
+      <h3>法人買賣超</h3>
+      <div class="canvas"><svg class="wide" viewBox="0 0 640 420" role="group" aria-label="法人頁的線框：外資、投信、自營商、三大法人、八大行庫分頁，買賣超長條圖疊股價線，以及每日表格">
+        <g id="inst-tabs"></g>
+        <g class="hot" data-id="inst-bars"><rect x="10" y="48" width="620" height="200" rx="6"/></g>
+        <g id="inst-bar-deco"></g>
+        <g class="hot" data-id="inst-price"><path class="hit" d="M20 150 C90 120 150 130 200 110 S300 90 360 140 S470 170 520 160 S600 220 620 200"/><path class="line" d="M20 150 C90 120 150 130 200 110 S300 90 360 140 S470 170 520 160 S600 220 620 200"/></g>
+        <g class="hot" data-id="inst-table"><rect x="10" y="258" width="620" height="154" rx="6"/></g>
+        <g id="inst-rows"></g>
+      </svg></div>
+    </div>
+    <aside class="card panel-note" aria-live="polite"><p class="empty">點圖上的區塊看詳細。</p></aside>
+  </div>
+
+  <details class="more"><summary>全部項目用表格看</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>截圖</th><th>項目</th><th>分類</th><th>查證</th><th>來源與備註</th></tr></thead>
+      <tbody id="all-items"></tbody>
+    </table></div>
+  </details>
+</section>
+
+<section class="part" id="scope">
+  <h2>商品範圍</h2>
+  <p class="intro">範圍是所有因為交易而產生、能畫 K 線的商品與指數（使用者，2026-11-30）。判斷標準：要有每期的開、高、低、收才能畫 K 線；只有一個值的序列（例如 Put/Call 比、融資餘額）當輔助指標。</p>
+  <h3 style="font-size:17px;margin:18px 0 8px">代碼怎麼編</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>商品</th><th>代碼樣式</th></tr></thead>
+    <tbody>
+      <tr><td>普通股（上市、上櫃、興櫃）</td><td>4 碼數字，換市場時代碼不變</td></tr>
+      <tr><td>特別股</td><td>4 碼數字＋A～W</td></tr>
+      <tr><td>權證</td><td>6 碼。第 6 碼 P 是認售，C、B 是牛熊證，X、Y 是可展延牛熊證，F、Q 是外國標的</td></tr>
+      <tr><td>ETF</td><td>00 開頭再加 3 碼。第 6 碼 K 外幣、L/M 槓桿、R/S 反向、U/V 期貨、B/C 債券</td></tr>
+      <tr><td>ETN</td><td>02 開頭再加 4 碼，第 6 碼的 L、R、B 規則同 ETF</td></tr>
+      <tr><td>TDR、封閉式基金</td><td>6 碼：2 碼類別碼＋4 碼</td></tr>
+      <tr><td>受益證券</td><td>第 6 碼 S、P、T</td></tr>
+      <tr><td>主動式 ETF（例如 00981A）</td><td>「A」結尾不在 2020 年版本裡，應有更新的編碼原則（未查證）</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 0">依據：證交所〈有價證券編碼原則〉（2020-05-01）。實際分類以代碼清單的 CFICode 欄為準。</p>
+
+  <h3 style="font-size:17px;margin:22px 0 8px">各市場拿得到什麼</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>市場</th><th>完整代碼清單</th><th>每日開高低收量</th><th>三大法人</th><th>融資融券</th></tr></thead>
+    <tbody>
+      <tr><td><strong>上市</strong><br>股票、ETF、ETN、權證、TDR、特別股、受益證券、封閉式基金、可轉債</td><td>代碼清單 <code>strMode=2</code>，超過 9.6 MB；權證之後的段落還沒看到</td><td>每檔每月 <code>STOCK_DAY</code>；全部代碼每天 <code>MI_INDEX</code>（type 分類型）；最新一天 <code>STOCK_DAY_ALL</code></td><td><code>T86</code>（只在網站報表）</td><td><code>MI_MARGN</code></td></tr>
+      <tr><td><strong>上櫃</strong><br>股票、ETF、ETN、權證</td><td><code>strMode=4</code>（未查證）</td><td><code>tpex_mainboard_daily_close_quotes</code>；權證 <code>tpex_warrant_daily_quts</code></td><td><code>tpex_3insti_daily_trading</code></td><td><code>tpex_mainboard_margin_balance</code></td></tr>
+      <tr><td><strong>興櫃</strong></td><td><code>strMode=5</code>（未查證）</td><td><code>tpex_esb_latest_statistics</code>：<strong>沒有開盤價</strong></td><td>沒找到</td><td>沒找到（興櫃不能信用交易）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="font-size:17px;margin:22px 0 8px">指數、期貨、選擇權</h3>
+  <div class="legend">
+    <span class="chip" data-cls="raw">能，官方開高低收</span>
+    <span class="chip" data-cls="der">能，算出來的開高低收</span>
+    <span class="chip" data-cls="na">不能，只有收盤</span>
+    <span class="chip" data-cls="out">部分或不明</span>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>類別</th><th>能畫 K 線？</th><th>最新一天</th><th>歷史</th><th>備註</th></tr></thead>
+    <tbody>
+      <tr><td>加權指數</td><td><span class="chip" data-cls="raw">官方開高低收</span> <span class="badge ok">✔</span></td><td>OpenAPI <code>MI_5MINS_HIST</code></td><td>網站報表，從民國 88/01/05 起</td><td></td></tr>
+      <tr><td>3 個未含指數＋34 個產業指數</td><td><span class="chip" data-cls="der">算出來</span> <span class="badge ok">✔</span></td><td>OpenAPI 只有收盤</td><td>網站報表 <code>MI_5MINS_INDEX</code>：每 5 秒一列，一天約 1.2 MB</td><td>只核對了一天；早年是每 10 秒、15 秒、1 分鐘一筆</td></tr>
+      <tr><td>證交所其他指數：臺灣50、中型100、高股息、寶島、槓桿反向、跨市場、所有報酬指數…</td><td><span class="chip" data-cls="na">只有收盤</span> <span class="badge ok">✔</span></td><td>OpenAPI <code>MI_INDEX</code> 等</td><td>網站報表，6 張表共 267 列，從民國 93/2/11 起</td><td>只有中文名稱，沒有代碼</td></tr>
+      <tr><td>櫃買指數</td><td><span class="chip" data-cls="raw">官方開高低收</span> <span class="badge">文件</span></td><td>OpenAPI <code>tpex_index</code></td><td>櫃買網站，從民國 88 年 9 月起</td><td></td></tr>
+      <tr><td>櫃買主題指數：富櫃50／200、高殖利率、公司治理…</td><td><span class="chip" data-cls="na">只有收盤</span> <span class="badge">文件</span></td><td>OpenAPI <code>*_change</code></td><td>未查證</td><td></td></tr>
+      <tr><td>櫃買產業指數</td><td><span class="chip" data-cls="raw">官方開高低收</span> <span class="badge ok">✔</span></td><td>OpenAPI 沒有</td><td>櫃買網站 <code>indexInfo/sectinx</code>，23 個指數，從 2007 起；每 5 秒資料從 2014-01-06 起</td><td>研究 agent 補查（2026-11-30）</td></tr>
+      <tr><td>期貨：全部 377 個契約</td><td><span class="chip" data-cls="raw">每個月份、每個時段各一根</span> <span class="badge ok">✔</span></td><td>OpenAPI <code>DailyMarketReportFut</code></td><td>期交所下載頁，一次一個月；1998 起有年度檔</td><td>漲跌對前一日結算價；排除價差單</td></tr>
+      <tr><td>選擇權：36 個契約</td><td><span class="chip" data-cls="out">有成交的序列才有</span> <span class="badge ok">✔</span></td><td>OpenAPI <code>DailyMarketReportOpt</code>（實際回 CSV）</td><td>期交所下載頁；2001 起有年度檔</td><td>11/27 台指選擇權 7,282 個序列只有 1,732 個有成交</td></tr>
+      <tr><td>台指選擇權波動率指數（VIX）</td><td><span class="chip" data-cls="out">要從盤中資料算</span> <span class="badge ok">✔</span></td><td>OpenAPI 沒有</td><td>盤中每 15 秒的檔案約 4 個月滾動；完整歷史要付費，價格未查到</td><td>從 2006-12-18 起發布；從盤中檔算開高低收的算法未核對</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:13px;color:var(--ink-muted);margin:6px 0 0">可能也在範圍內、還沒研究的：櫃買的黃金現貨、可轉債、零股交易。</p>
+
+  <h3 style="font-size:17px;margin:22px 0 8px">識別碼：用什麼當鍵</h3>
+  <ul class="tight" style="font-size:15px">
+    <li>期貨、選擇權的 ISIN 是<strong>每個合約月份各一個</strong>，例如 2026 年 12 月台指期 <code>TXFL6</code> → <code>TW000TXFL607</code>；到期就從清單消失，連續的「台指期」沒有 ISIN。</li>
+    <li>加權指數：用名稱查了兩次都沒查到，可能是查詢參數的編碼問題，還不能確定有沒有 ISIN。查過的市場都沒有「指數」類別。</li>
+    <li>代碼清單可以只查單一類型（<code>class_main.jsp?market=…&amp;issuetype=…</code>），不必抓 9.6 MB 的整頁。</li>
+  </ul>
+  <div class="tbl" style="margin-top:8px"><table>
+    <thead><tr><th>類別</th><th>建議的鍵</th><th>為什麼</th></tr></thead>
+    <tbody>
+      <tr><td>證券</td><td>交易所代碼</td><td>換市場時代碼不變</td></tr>
+      <tr><td>權證</td><td>代碼＋ISIN</td><td>權證代碼會重複使用</td></tr>
+      <tr><td>指數</td><td>自訂的穩定代號，對應官方中文名稱</td><td>官方報表沒有代碼</td></tr>
+      <tr><td>期貨</td><td>契約代碼＋月份＋交易時段；ISIN 存成屬性</td><td>連續月另給合成代號，例如 <code>TX@near</code></td></tr>
+      <tr><td>選擇權</td><td>契約＋到期（含週別）＋履約價＋買賣權＋時段</td><td></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="formulas">
+  <h2>衍生值的算法</h2>
+  <p class="intro">截圖上的衍生數字都用下面的算法從原始資料算出。標 ✔ 的已經用截圖的數字核對過。</p>
+  <div class="formulas">
+    <div class="card formula"><h3>乖離率 BIAS(n) <span class="badge ok">✔</span></h3><pre>BIAS(n) = (收盤 − MAn) ÷ MAn × 100
+MAn = 最近 n 天收盤價的簡單平均</pre><p>均線的台股慣稱：週線 5、月線 20、季線 60、半年線 120、年線 240（社群）。</p></div>
+    <div class="card formula"><h3>KD(9,3,3) <span class="badge">文件</span></h3><pre>RSV = (收盤 − 9日最低) ÷ (9日最高 − 9日最低) × 100
+K = ⅔ × 前一日K + ⅓ × RSV
+D = ⅔ × 前一日D + ⅓ × K
+起始 K = D = 50</pre><p>要較長的歷史暖機。9 日最高等於最低時怎麼處理，來源沒寫。依據 MoneyDJ。</p></div>
+    <div class="card formula"><h3>MACD(12,26,9) <span class="badge">文件</span></h3><pre>P = (最高 + 最低 + 2 × 收盤) ÷ 4
+DIF = EMA12(P) − EMA26(P)
+MACD = EMA9(DIF)
+柱狀 = DIF − MACD
+EMA 平滑係數 = 2 ÷ (n + 1)</pre><p>台股慣用需求指數 P 當輸入，App 用 P 還是收盤價要再核對。EMA 起始值來源沒寫。</p></div>
+    <div class="card formula"><h3>週 K、月 K <span class="badge">文件</span></h3><pre>開 = 第一個交易日的開盤價
+高 = 期間最高　低 = 期間最低
+收 = 最後一個交易日的收盤價
+量 = 加總</pre><p>交易日用 OpenAPI 的休市日 <code>holidaySchedule</code> 判斷。還原週 K 由還原日 K 合併。</p></div>
+    <div class="card formula"><h3>還原價（向後還原） <span class="badge">文件</span></h3><pre>因子 = 除權息參考價 ÷ 前一日收盤價
+之前的開高低收 × 因子累乘
+之前的成交量 ÷ 同一個因子</pre><p>官方參考價 = (除權息前收盤價 − 息值 + 現增認購價 × 現增配股率) ÷ (1 + 無償配股率 + 現增配股率)。減資、面額變更、ETF 分割在另外三份網站報表：<code>TWTAUU</code>、<code>TWTB8U</code>、<code>TWTCAU</code>。</p></div>
+    <div class="card formula"><h3>張、漲跌幅 <span class="badge">文件</span></h3><pre>張 = 股 ÷ 1000
+漲跌幅 = 漲跌 ÷ 前一日收盤 × 100</pre><p>張已核對 ✔。除權息日官方標「X」（不比價）、不給漲跌，漲跌幅改用除權息參考價當基準。</p></div>
+    <div class="card formula"><h3>產業指數的開高低收 <span class="badge ok">✔</span></h3><pre>09:00:00 那列 = 前一日收盤（不是開盤）
+開 = 09:00:05 那列
+高、低 = 全天最大、最小
+收 = 最後一列</pre><p>從每 5 秒的指數資料算。用加權指數 11/27 的官方開高低收核對，四個值全對；只核對了一天。</p></div>
+    <div class="card formula"><h3>期貨全日 K、近月連續 <span class="badge">文件</span></h3><pre>D 日夜盤 = D−1 日 15:00 ～ D 日 05:00
+全日：開 = 夜盤開盤　收 = 日盤收盤
+　　　高低 = 兩段的最大最小　量 = 加總
+近月：每天取最近到期的合約
+　　　到期日收盤後換月（台指期：第三個星期三）</pre><p>換月價差可以不還原（價格會跳），或向後還原（把價差加到之前所有的價格）。各家做法不同。</p></div>
+  </div>
+
+  <div class="check">
+    <div class="card"><strong>核對一：乖離率</strong>
+      <p style="margin:4px 0 8px;font-size:14px;color:var(--ink-muted)">2330 的官方 11 月日收盤價，最後接上截圖當下的 2230 元。</p>
+      <div class="tbl"><table><thead><tr><th>指標</th><th>均線</th><th>算出</th><th>截圖</th></tr></thead><tbody>
+        <tr><td>BIAS5</td><td class="num">2187.0</td><td class="num">1.97</td><td class="num">1.97</td></tr>
+        <tr><td>BIAS10</td><td class="num">2141.0</td><td class="num">4.16</td><td class="num">4.16</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="card"><strong>核對二：三大法人</strong>
+      <p style="margin:4px 0 8px;font-size:14px;color:var(--ink-muted)">2330 在 11/27 的 <code>T86</code>，股換成張再四捨五入。</p>
+      <div class="tbl"><table><thead><tr><th>欄位</th><th>官方（股）</th><th>張</th><th>截圖</th></tr></thead><tbody>
+        <tr><td>外資</td><td class="num">−8,710,559</td><td class="num">−8,711</td><td class="num">−8,711</td></tr>
+        <tr><td>投信</td><td class="num">912,051</td><td class="num">912</td><td class="num">912</td></tr>
+        <tr><td>自營商</td><td class="num">592,423</td><td class="num">592</td><td class="num">592</td></tr>
+        <tr><td>三大法人</td><td class="num">−7,206,085</td><td class="num">−7,206</td><td class="num">−7206</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="missing">
+  <h2>拿不到和不做的項目</h2>
+  <p class="intro">你說抓不到的資料不用做畫面，但要記錄（使用者，2026-11-30）。這裡就是那份紀錄；標了 D 編號的，在決策遞延清單裡有對應的項目。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>項目</th><th>為什麼</th><th>之後</th></tr></thead>
+    <tbody>
+      <tr><td>主力熱門買超、八大行庫、籌碼日報的分點部分</td><td>要券商分點資料。證交所查詢頁有驗證碼而且禁止散布；櫃買的買賣日報表每月 NT$50,000～55,000</td><td>D5</td></tr>
+      <tr><td>產業的三層分類、屬性、#標籤、龍頭</td><td>App 自己的分類與分析</td><td>D6</td></tr>
+      <tr><td>熱門股、週線上、週強勢、營收創新高、投信熱門買超</td><td>可以算，但 App 的規則不明</td><td>D6</td></tr>
+      <tr><td>多空、討論、健檢、法人目標</td><td>App 自己的內容，或要付費的分析師資料</td><td>不做</td></tr>
+      <tr><td>主動式 ETF 的成分股分組</td><td>交易所沒有持股端點；投信網站有當天的持股</td><td>見<a href="其他資料來源.md">其他資料來源</a></td></tr>
+      <tr><td>即時走勢、1 分 K、日分價量、估量</td><td>只有盤中才有意義</td><td>D2</td></tr>
+      <tr><td>下單</td><td>這階段只做看盤</td><td>D4</td></tr>
+      <tr><td>興櫃的 K 線</td><td>官方沒有開盤價</td><td>要你決定</td></tr>
+      <tr><td>證交所 200 多個指數、櫃買主題指數的 K 線</td><td>官方只有收盤值</td><td>見<a href="其他資料來源.md">其他資料來源</a>的 G7</td></tr>
+      <tr><td>選擇權的連續 K 線</td><td>序列多、存續短，大部分序列當天沒成交</td><td>單一序列有成交時才畫</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="part" id="terms">
+  <h2>條款與存取限制</h2>
+  <p class="intro">授權只記重點，等商業化時再研究（D1）。</p>
+  <div class="tbl"><table>
+    <thead><tr><th>來源</th><th>給什麼</th><th>歷史</th><th>條款</th></tr></thead>
+    <tbody>
+      <tr><td>證交所 OpenAPI</td><td>上市行情、融資券、可當沖、月營收、指數</td><td>只有最新一天</td><td><span class="chip" data-cls="raw">政府資料開放授權，要標出處</span></td></tr>
+      <tr><td>證交所網站報表</td><td>上市各種盤後報表，可指定日期</td><td>多年</td><td><span class="chip" data-cls="rst">條款禁止用程式下載</span></td></tr>
+      <tr><td>櫃買中心 OpenAPI</td><td>上櫃、興櫃的行情、法人、融資券、指數</td><td>只有最新一天</td><td>網站禁止爬蟲；OpenAPI 授權未查證</td></tr>
+      <tr><td>期交所 OpenAPI</td><td>期貨、選擇權行情與法人</td><td>只有最新一天</td><td>除了授權給政府資料開放平臺的資料，不得逕自使用、重製；OpenAPI 屬不屬於那份授權未查證</td></tr>
+      <tr><td>公開資訊觀測站</td><td>法說會、月營收歷史</td><td>有</td><td><span class="chip" data-cls="rst">屬證交所網站條款</span></td></tr>
+      <tr><td>國際證券編碼</td><td>完整代碼清單與類別</td><td>只有現況</td><td><span class="chip" data-cls="rst">屬證交所網站條款</span></td></tr>
+      <tr><td>券商分點查詢</td><td>各分點買賣</td><td>—</td><td><span class="chip" data-cls="na">驗證碼，禁止散布；不繞過</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="tight" style="margin-top:12px;font-size:15px">
+    <li>證交所條款原文（2026-11-30 讀過）：未經同意「禁止透過…爬蟲程式或擷取程式等方式下載本網站之軟體或資料」；已授權政府資料開放平臺的資料「不在此限」。<a href="https://www.twse.com.tw/zh/terms/use.html" target="_blank" rel="noopener">證交所網站使用條款</a></li>
+    <li>期交所條款原文（2026-11-30 讀過）：沒有禁止爬蟲的文字，但除了授權給政府資料開放平臺的資料，「不得逕自使用、修改、重製」。櫃買網站條款第五條同樣禁止用程式下載。</li>
+    <li>官方沒公布頻率上限。這次約 18 次請求、間隔 5 秒以上，除了分點查詢都正常。社群說法是每 5 秒超過 3 次會被封鎖（未查證）。</li>
+    <li>對設計的影響：收資料要排程、限速、能重試，而且中斷後能接續。</li>
+  </ul>
+</section>
+
+<section class="part" id="decide">
+  <h2>要你決定的事</h2>
+  <div class="callout"><strong>這三個問題後來併成一個</strong><p style="margin:4px 0 0">先建每種商品的理想模型、標出缺口、再找來源（使用者，2026-11-30）。見<a href="理想資料模型.md">理想資料模型</a>和<a href="其他資料來源.md">其他資料來源</a>。以下保留原文。</p></div>
+  <ol class="qs">
+    <li><strong>上線第一天要看到多長的歷史？</strong>這是需求問題，答案決定走哪條路拿歷史。路怎麼選，到發展階段再用決策文件比較。
+      <div class="options" style="margin-top:10px">
+        <div class="card option"><span class="tag">A</span><h3>每天收 OpenAPI，從零累積</h3><ul><li class="plus">完全照條款</li><li class="minus">第一天沒有歷史，年線要一年後才有</li><li class="minus">上市個股的三大法人、除權息結果拿不到</li></ul></div>
+        <div class="card option"><span class="tag">B</span><h3>用程式從網站報表補歷史</h3><ul><li class="plus">資料齊，個股日成交從民國 99 年起</li><li class="minus">和證交所條款的文字衝突</li></ul></div>
+        <div class="card option"><span class="tag">C</span><h3>申請同意或買歷史資料</h3><ul><li class="plus">合規又齊全</li><li class="minus">要錢要時間；櫃買上櫃統計每月 NT$10,000，證交所價格未查</li></ul></div>
+        <div class="card option"><span class="tag">D</span><h3>第三方資料商</h3><ul><li class="minus">沒研究過</li></ul></div>
+      </div>
+    </li>
+    <li><strong>沒有完整開高低收的，要不要收、怎麼顯示？</strong>興櫃（沒有開盤價）、證交所 200 多個指數和櫃買主題指數（只有收盤）、VIX（只有收盤）。可以不收（範圍是能畫 K 線的），或收進來畫成折線；興櫃還可以用前一日均價當開盤價，畫成近似的 K 線。</li>
+    <li><strong>期貨的 K 線要怎麼接？</strong>全日 K 要不要包含夜盤，還是只畫日盤、或兩者可切換？近月連續的換月價差要不要向後還原？</li>
+  </ol>
+  <div class="callout"><strong>我先這樣假設，不對再改</strong><p style="margin:4px 0 0">「即時走勢」小圖，盤後改成近 N 日收盤價的小圖。</p></div>
+</section>
+
+<footer>
+  研究方式：研究 agent 實際打了約 18 次資料端點，每次間隔 5 秒以上；讀了三個交易所的 OpenAPI 說明檔和各報表說明頁；不過驗證碼、不登入、不送個人資料，也沒有下載壓縮檔。原始回應存在 session 的暫存資料夾，沒有放進 repo。本頁不從網路載入任何東西，直接用瀏覽器打開即可。
+</footer>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+
+<script>
+"use strict";
+
+// One record per item seen in the screenshots. cls: raw | der | na | out.
+// verify: ok (data checked) | doc (official docs only) | no (guess or community) | "" (not applicable).
+const ITEMS = {
+  "grp-etf":     { screens: ["list"], name: "ETF 分組", cls: "der", verify: "doc", src: "代碼清單的 CFICode 欄可分出 ETF", note: "分組本身是依商品類型篩選。" },
+  "grp-const":   { screens: ["list"], name: "主動式 ETF 成分股分組", cls: "na", verify: "no", src: "—", note: "交易所沒有主動式 ETF 持股的端點；投信網站有當天的持股，FinMind 付費方案有 2025-05 起的歷史。" },
+  "mini-candle": { screens: ["list"], name: "清單左側的小 K 棒", cls: "der", verify: "", src: "當天的開高低收", note: "" },
+  "name-code":   { screens: ["list", "stock"], name: "名稱、代碼", cls: "raw", verify: "ok", src: "代碼清單；各行情端點也帶名稱", note: "" },
+  "price":       { screens: ["list", "stock"], name: "股價（盤後就是收盤價）", cls: "raw", verify: "ok", src: "上市 STOCK_DAY_ALL（最新）、STOCK_DAY（歷史）；上櫃 tpex_mainboard_daily_close_quotes", note: "數字是帶千分位的字串，日期是民國年。" },
+  "change":      { screens: ["list", "stock"], name: "漲跌", cls: "raw", verify: "ok", src: "同股價的端點", note: "有正負號的字串，例如 +35.00。" },
+  "pct":         { screens: ["list", "stock"], name: "漲跌幅", cls: "der", verify: "doc", src: "漲跌 ÷ 前一日收盤 × 100", note: "除權息日官方標「X」（不比價），不給漲跌，要改用除權息參考價當基準。" },
+  "spark":       { screens: ["list"], name: "即時走勢小圖", cls: "out", verify: "", src: "—", note: "盤中才有意義（D2）。盤後可以改成近 N 日收盤的小圖，要你決定。" },
+  "taiex":       { screens: ["list"], name: "加權指數與漲跌", cls: "raw", verify: "doc", src: "MI_INDEX、FMTQIK、MI_5MINS_HIST", note: "加權指數有開高低收，從民國 88 年起。" },
+  "tx":          { screens: ["list"], name: "台指期與漲跌", cls: "raw", verify: "ok", src: "期交所 DailyMarketReportFut", note: "要挑近月合約、排除價差單；分一般和盤後兩個交易時段。漲跌是對前一日結算價。" },
+  "vol-total":   { screens: ["stock"], name: "總量（張）", cls: "der", verify: "ok", src: "成交股數 ÷ 1000", note: "官方總量含零股、盤後定價、鉅額，和 App 的整股量可能略有差異。截圖的 12557 是盤中數字。" },
+  "est-vol":     { screens: ["stock"], name: "估量、縮 36%", cls: "out", verify: "", src: "—", note: "要盤中的分鐘量（D2）。算法記在研究報告第四節。" },
+  "order":       { screens: ["stock"], name: "下單", cls: "out", verify: "", src: "—", note: "這階段只做看盤（D4）。" },
+  "attr":        { screens: ["stock"], name: "屬性「波段價值」", cls: "na", verify: "", src: "—", note: "App 自己的分析（D6）。" },
+  "market":      { screens: ["stock"], name: "上市", cls: "raw", verify: "ok", src: "代碼清單的「市場別」", note: "" },
+  "industry":    { screens: ["stock"], name: "產業「電子上游-IC-代工」、龍頭", cls: "na", verify: "", src: "—", note: "官方只有產業別（例如半導體業），三層供應鏈分類是 App 自己的（D6）。" },
+  "hashtags":    { screens: ["stock"], name: "#題材標籤", cls: "na", verify: "", src: "—", note: "App 自己的分析。" },
+  "daytrade":    { screens: ["stock"], name: "可當沖", cls: "raw", verify: "doc", src: "上市 TWTB4U；上櫃 tpex_securities", note: "" },
+  "ir-today":    { screens: ["stock"], name: "法說會今天", cls: "der", verify: "ok", src: "公開資訊觀測站的法說會查詢", note: "日期可以是一段區間，例如 2330 是 115/11/30 至 115/12/04；今天落在區間內就顯示。" },
+  "main-force":  { screens: ["stock"], name: "主力熱門買超", cls: "na", verify: "ok", src: "要券商分點資料", note: "分點查詢有驗證碼，查到驗證碼就停了（D5）。「主力」沒有固定定義，例如 Yahoo 用前 15 大券商。" },
+  "hot":         { screens: ["stock"], name: "熱門股", cls: "der", verify: "", src: "可用成交量前 20 名 MI_INDEX20 近似", note: "App 的規則不明（D6）。" },
+  "rev-high":    { screens: ["stock"], name: "營收創新高", cls: "der", verify: "ok", src: "最新月 t187ap05_L；歷史在觀測站；上櫃有現成的營收創新高一覽表", note: "「新高」是歷史新高還是 N 年新高，App 沒說（D6）。" },
+  "above-ma5":   { screens: ["stock"], name: "週線上", cls: "der", verify: "no", src: "收盤價在 5 日均線之上", note: "「週線」在台股慣稱 MA5；App 的規則未查證（D6）。" },
+  "trust-buy":   { screens: ["stock"], name: "投信熱門買超", cls: "der", verify: "", src: "T86 的投信欄排名", note: "門檻不明（D6）。" },
+  "week-strong": { screens: ["stock"], name: "週強勢", cls: "der", verify: "no", src: "可能是週漲幅排名", note: "規則不明（D6）。" },
+  "tab-live":    { screens: ["stock"], name: "分頁「即時」", cls: "out", verify: "", src: "—", note: "盤中（D2）。" },
+  "tab-margin":  { screens: ["stock"], name: "分頁「資券」", cls: "raw", verify: "doc", src: "上市 MI_MARGN；上櫃 tpex_mainboard_margin_balance", note: "融資、融券的買進、賣出、餘額、限額，資券互抵。網站報表從民國 90 年起。" },
+  "tab-chip":    { screens: ["stock"], name: "分頁「籌碼日報」", cls: "der", verify: "", src: "法人＋融資券可做", note: "分點的部分拿不到（D5）。" },
+  "tab-app":     { screens: ["stock"], name: "分頁「多空」「討論」「健檢」「屬性」「法人目標」", cls: "na", verify: "", src: "—", note: "App 自己的內容，或要付費的分析師目標價。" },
+  "tab-inst":    { screens: ["stock"], name: "分頁「法人」", cls: "raw", verify: "ok", src: "見法人買賣超那張圖", note: "" },
+  "tf-minute":   { screens: ["stock"], name: "日分價量、1 分 K", cls: "out", verify: "", src: "—", note: "盤中（D2）。上櫃盤後有分價表 tpex_prvol，上市沒找到。" },
+  "tf-day":      { screens: ["stock"], name: "日 K", cls: "raw", verify: "ok", src: "STOCK_DAY", note: "" },
+  "tf-week":     { screens: ["stock"], name: "週 K、月 K", cls: "der", verify: "doc", src: "由日 K 合併", note: "官方月報 FMSRFK_ALL 只有高低和均價，沒有開收。" },
+  "tf-adj":      { screens: ["stock"], name: "還原日 K", cls: "der", verify: "ok", src: "日 K ＋ 除權息 TWT49U（上櫃 tpex_exright_daily）", note: "TWT49U 不含減資和分割；減資、面額變更、ETF 分割在 TWTAUU、TWTB8U、TWTCAU。這幾份都只在網站報表。" },
+  "ohlc":        { screens: ["stock"], name: "開高低收列", cls: "raw", verify: "ok", src: "STOCK_DAY：日期、成交股數、成交金額、開高低收、漲跌、成交筆數、註記", note: "註記有 ** 表示變更面額或 ETF 分割。" },
+  "kbars":       { screens: ["stock"], name: "K 線主圖", cls: "raw", verify: "ok", src: "STOCK_DAY", note: "台股慣例紅漲綠跌。" },
+  "ma":          { screens: ["stock"], name: "均線", cls: "der", verify: "", src: "收盤價的簡單平均", note: "截圖看不出用哪幾條。" },
+  "hilo":        { screens: ["stock"], name: "區間最高、最低標記", cls: "der", verify: "", src: "畫面範圍內的最高價、最低價", note: "" },
+  "events":      { screens: ["stock"], name: "三角形事件標記", cls: "der", verify: "no", src: "可能是除權息、法說會、營收、重大訊息", note: "App 標哪些事件不明。" },
+  "volume":      { screens: ["stock"], name: "成交量（張）", cls: "der", verify: "ok", src: "成交股數 ÷ 1000", note: "" },
+  "avg-lots":    { screens: ["stock"], name: "均張", cls: "der", verify: "no", src: "每筆平均張數，或成交量的均線", note: "意思未確認。" },
+  "bias":        { screens: ["stock"], name: "乖離率 BIAS5、BIAS10", cls: "der", verify: "ok", src: "(收盤 − MAn) ÷ MAn × 100", note: "和截圖的 1.97、4.16 一致。" },
+  "kd":          { screens: ["stock"], name: "KD(9)", cls: "der", verify: "doc", src: "RSV 與 ⅔、⅓ 平滑", note: "要較長的歷史暖機，這次沒核對。" },
+  "macd":        { screens: ["stock"], name: "MACD", cls: "der", verify: "doc", src: "需求指數的 EMA12 − EMA26", note: "截圖的數值是「–」，無法核對 App 用哪種輸入。" },
+  "inst-tabs":   { screens: ["inst"], name: "外資、投信、自營商、三大法人", cls: "raw", verify: "ok", src: "上市 T86（只在網站報表，OpenAPI 沒有）；上櫃 tpex_3insti_daily_trading", note: "從民國 101 年起。外資分成外陸資和外資自營商兩欄，App 的外資有沒有加外資自營商未確認。" },
+  "inst-8banks": { screens: ["inst"], name: "八大行庫", cls: "na", verify: "", src: "要券商分點資料", note: "一般指 8 家公股銀行旗下的券商（社群說法）（D5）。" },
+  "inst-bars":   { screens: ["inst"], name: "買賣超長條圖", cls: "der", verify: "ok", src: "法人資料，股換成張", note: "" },
+  "inst-price":  { screens: ["inst"], name: "疊在上面的股價線", cls: "der", verify: "", src: "收盤價", note: "" },
+  "inst-table":  { screens: ["inst"], name: "每日表格（張）", cls: "raw", verify: "ok", src: "T86，股換成張", note: "11/27 的四欄四捨五入後和截圖全部對上。" }
+};
+
+const CLS = {
+  raw: "原始：官方直接給",
+  der: "衍生：用原始資料算",
+  na:  "拿不到",
+  out: "這階段不做"
+};
+const VERIFY = { ok: ["✔", "實際取得資料核對過"], doc: ["文件", "只讀過官方說明"], no: ["未查證", "推測或社群說法"] };
+const SCREEN = { list: "自選清單", stock: "個股與 K 線", inst: "法人買賣超" };
+const SVGNS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+  if (text != null) node.textContent = text;
+  return node;
+}
+function hot(id, children) {
+  const g = svgEl("g", { class: "hot", "data-id": id });
+  children.forEach(c => g.appendChild(c));
+  return g;
+}
+function chip(cls, label) {
+  const s = document.createElement("span");
+  s.className = "chip"; s.dataset.cls = cls; s.textContent = label;
+  return s;
+}
+function badge(v) {
+  if (!v) return null;
+  const b = document.createElement("span");
+  b.className = "badge" + (v === "ok" ? " ok" : "");
+  b.textContent = VERIFY[v][0]; b.title = VERIFY[v][1];
+  return b;
+}
+
+// Draw the repeated parts of the wireframes.
+function drawList() {
+  const rows = document.getElementById("rows");
+  const names = [["主動式台股 A", "00981A"], ["主動式台股 B", "00405A"], ["槓桿 ETF", "00708L"]];
+  names.forEach(([name, code], i) => {
+    const y = 112 + i * 92;
+    rows.appendChild(hot("mini-candle", [svgEl("rect", { x: 10, y: y + 18, width: 20, height: 46, rx: 4 }), svgEl("path", { class: "deco", d: `M20 ${y + 24}V${y + 58}` }), svgEl("rect", { class: "deco-fill", x: 16, y: y + 32, width: 8, height: 16 })]));
+    rows.appendChild(hot("name-code", [svgEl("rect", { x: 36, y: y + 10, width: 116, height: 62, rx: 6 }), svgEl("text", { class: "t", x: 44, y: y + 36 }, name), svgEl("text", { class: "ts", x: 44, y: y + 58 }, code)]));
+    rows.appendChild(hot("price", [svgEl("rect", { x: 158, y: y + 10, width: 56, height: 62, rx: 6 }), svgEl("text", { class: "t", x: 186, y: y + 46, "text-anchor": "middle" }, ["22.58", "6.69", "54.35"][i])]));
+    rows.appendChild(hot("change", [svgEl("rect", { x: 220, y: y + 10, width: 62, height: 29, rx: 5 }), svgEl("text", { class: "t", x: 251, y: y + 29, "text-anchor": "middle" }, ["▲1.00", "▲0.31", "▲0.25"][i])]));
+    rows.appendChild(hot("pct", [svgEl("rect", { x: 220, y: y + 43, width: 62, height: 29, rx: 5 }), svgEl("text", { class: "t", x: 251, y: y + 62, "text-anchor": "middle" }, ["4.63%", "4.86%", "0.46%"][i])]));
+    rows.appendChild(hot("spark", [svgEl("rect", { x: 288, y: y + 10, width: 62, height: 62, rx: 6 }), svgEl("path", { class: "deco", d: `M294 ${y + 50} L304 ${y + 30} L312 ${y + 44} L322 ${y + 36} L332 ${y + 48} L344 ${y + 40}` })]));
+  });
+}
+
+function drawStock() {
+  const badges = document.getElementById("badges");
+  [["daytrade", "可當沖"], ["ir-today", "法說會今天"], ["main-force", "主力熱門買超"], ["hot", "熱門股"], ["rev-high", "營收創新高"], ["above-ma5", "週線上"], ["trust-buy", "投信熱門買超"], ["week-strong", "週強勢"]].forEach(([id, label], i) => {
+    const x = 10 + i * 78;
+    badges.appendChild(hot(id, [svgEl("rect", { x, y: 132, width: 74, height: 26, rx: 13 }), svgEl("text", { class: "ts", x: x + 37, y: 149, "text-anchor": "middle", style: "fill:var(--ink)" }, label)]));
+  });
+  const tabs = document.getElementById("tabs");
+  [["", "K線"], ["tab-live", "即時"], ["tab-margin", "資券"], ["tab-chip", "籌碼日報"], ["tab-app", "多空"], ["tab-app", "討論"], ["tab-app", "健檢"], ["tab-app", "屬性"], ["tab-app", "法人目標"], ["tab-inst", "法人"]].forEach(([id, label], i) => {
+    const x = 10 + i * 62;
+    const parts = [svgEl("rect", { x, y: 168, width: 58, height: 26, rx: 5 }), svgEl("text", { class: "ts", x: x + 29, y: 185, "text-anchor": "middle", style: "fill:var(--ink)" }, label)];
+    if (id) tabs.appendChild(hot(id, parts));
+    else { const g = svgEl("g", { class: "ui" }); parts.forEach(p => g.appendChild(p)); tabs.appendChild(g); }
+  });
+  const bar = document.getElementById("toolbar");
+  [["tf-minute", "日分價量", 66], ["tf-day", "日", 34], ["tf-week", "週", 34], ["tf-week", "月", 34], ["tf-minute", "1分", 40], ["tf-adj", "還日", 44]].reduce((x, [id, label, w]) => {
+    bar.appendChild(hot(id, [svgEl("rect", { x, y: 204, width: w, height: 24, rx: 5 }), svgEl("text", { class: "ts", x: x + w / 2, y: 220, "text-anchor": "middle", style: "fill:var(--ink)" }, label)]));
+    return x + w + 4;
+  }, 10);
+  // Decorative candles and volume bars, drawn from a fixed pseudo series (not market data).
+  const candles = document.getElementById("candles");
+  const vol = document.getElementById("volbars");
+  let p = 330;
+  for (let i = 0; i < 46; i++) {
+    const x = 22 + i * 13;
+    const d = Math.sin(i * 0.7) * 9 + Math.cos(i * 0.31) * 6;
+    const o = p, c = p + d;
+    const hi = Math.min(o, c) - 6, lo = Math.max(o, c) + 6;
+    candles.appendChild(svgEl("path", { class: "deco", d: `M${x + 3.5} ${hi}V${lo}` }));
+    candles.appendChild(svgEl("rect", { class: "deco-fill", x, y: Math.min(o, c), width: 7, height: Math.max(2, Math.abs(d)) }));
+    const h = 14 + Math.abs(Math.sin(i * 1.3)) * 44;
+    vol.appendChild(svgEl("rect", { class: "deco-fill", x, y: 524 - h, width: 7, height: h }));
+    p = c > 380 ? c - 12 : c < 290 ? c + 12 : c;
+  }
+}
+
+function drawInst() {
+  const tabs = document.getElementById("inst-tabs");
+  [["inst-tabs", "外資"], ["inst-tabs", "投信"], ["inst-tabs", "自營商"], ["inst-tabs", "三大法人"], ["inst-8banks", "八大行庫"]].forEach(([id, label], i) => {
+    const x = 150 + i * 70;
+    tabs.appendChild(hot(id, [svgEl("rect", { x, y: 10, width: 66, height: 28, rx: 5 }), svgEl("text", { class: "ts", x: x + 33, y: 28, "text-anchor": "middle", style: "fill:var(--ink)" }, label)]));
+  });
+  const deco = document.getElementById("inst-bar-deco");
+  deco.appendChild(svgEl("path", { class: "deco", d: "M20 140H620" }));
+  for (let i = 0; i < 44; i++) {
+    const x = 24 + i * 13.5;
+    const v = Math.sin(i * 0.55) * 30 - (i > 18 ? 28 : 0) + Math.cos(i * 1.7) * 14;
+    deco.appendChild(svgEl("rect", { class: "deco-fill", x, y: v < 0 ? 140 : 140 - v, width: 8, height: Math.max(2, Math.abs(v)) }));
+  }
+  const rows = document.getElementById("inst-rows");
+  const g = svgEl("g", { class: "ui" });
+  const head = ["日期", "外資", "投信", "自營商", "三大法人"];
+  const data = [["11/27", "-8,711", "912", "592", "-7206"], ["11/26", "-18,134", "1,176", "1,461", "-15497"], ["11/25", "-26,972", "4,791", "-439", "-22619"]];
+  head.forEach((h, j) => g.appendChild(svgEl("text", { x: j === 0 ? 24 : 150 + j * 118, y: 282, "text-anchor": j === 0 ? "start" : "end" }, h)));
+  data.forEach((r, i) => r.forEach((c, j) => g.appendChild(svgEl("text", { x: j === 0 ? 24 : 150 + j * 118, y: 318 + i * 34, "text-anchor": j === 0 ? "start" : "end", style: "fill:var(--ink);font-size:12.5px" }, c))));
+  rows.appendChild(g);
+}
+
+// Colour every hot region from the data, so the drawing and the tables cannot disagree.
+function paint() {
+  document.querySelectorAll(".hot").forEach(g => {
+    const item = ITEMS[g.dataset.id];
+    if (!item) { console.warn("no item for", g.dataset.id); return; }
+    g.dataset.cls = item.cls;
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", `${item.name}：${CLS[item.cls]}`);
+  });
+}
+
+function fillNote(screenEl, id) {
+  const item = ITEMS[id];
+  const panel = screenEl.querySelector(".panel-note");
+  panel.replaceChildren();
+  const h = document.createElement("h4"); h.textContent = item.name; panel.appendChild(h);
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+  head.appendChild(chip(item.cls, CLS[item.cls]));
+  const b = badge(item.verify); if (b) head.appendChild(b);
+  panel.appendChild(head);
+  const dl = document.createElement("dl");
+  [["來源", item.src], ["備註", item.note || "—"]].forEach(([k, v]) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  panel.appendChild(dl);
+}
+
+function select(screenEl, id) {
+  screenEl.querySelectorAll(".hot").forEach(g => g.classList.toggle("is-selected", g.dataset.id === id));
+  document.querySelectorAll("#all-items tr").forEach(tr => tr.classList.toggle("is-selected", tr.dataset.id === id && tr.dataset.screen === screenEl.dataset.screen));
+  fillNote(screenEl, id);
+}
+
+function wire() {
+  document.querySelectorAll(".screen").forEach(screenEl => {
+    screenEl.addEventListener("click", e => {
+      const g = e.target.closest(".hot");
+      if (g) select(screenEl, g.dataset.id);
+    });
+    screenEl.addEventListener("keydown", e => {
+      const g = e.target.closest(".hot");
+      if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(screenEl, g.dataset.id); }
+    });
+  });
+}
+
+function legends() {
+  const l = document.getElementById("cls-legend");
+  Object.entries(CLS).forEach(([k, v]) => l.appendChild(chip(k, v)));
+}
+
+function allItemsTable() {
+  const body = document.getElementById("all-items");
+  Object.keys(SCREEN).forEach(screen => {
+    Object.entries(ITEMS).filter(([, it]) => it.screens.includes(screen)).forEach(([id, it]) => {
+      const tr = document.createElement("tr");
+      tr.dataset.id = id; tr.dataset.screen = screen;
+      const cells = [SCREEN[screen], it.name, null, null, it.src + (it.note ? "。" + it.note : "")];
+      cells.forEach((c, j) => {
+        const td = document.createElement("td");
+        if (j === 2) td.appendChild(chip(it.cls, CLS[it.cls].split("：")[0]));
+        else if (j === 3) { const b = badge(it.verify); if (b) td.appendChild(b); }
+        else td.textContent = c;
+        tr.appendChild(td);
+      });
+      tr.addEventListener("click", () => {
+        const screenEl = document.querySelector(`.screen[data-screen="${screen}"]`);
+        select(screenEl, id);
+        screenEl.scrollIntoView({ block: "start" });
+      });
+      body.appendChild(tr);
+    });
+  });
+}
+
+function shareBar() {
+  const counts = { raw: 0, der: 0, na: 0, out: 0 };
+  Object.values(ITEMS).forEach(it => counts[it.cls]++);
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const bar = document.getElementById("share");
+  const legend = document.getElementById("share-legend");
+  bar.setAttribute("aria-label", `截圖共 ${total} 項：` + Object.entries(counts).map(([k, n]) => `${CLS[k].split("：")[0]} ${n} 項`).join("、"));
+  Object.entries(counts).forEach(([k, n]) => {
+    const seg = document.createElement("div");
+    seg.dataset.cls = k; seg.style.flex = String(n); seg.textContent = n;
+    seg.title = `${CLS[k]}：${n} 項`;
+    bar.appendChild(seg);
+    legend.appendChild(chip(k, `${CLS[k].split("：")[0]} ${n} 項`));
+  });
+}
+
+// History timeline: years on x, one row per report.
+const HISTORY = [
+  { name: "期貨每日行情（期交所）", code: "DailyMarketReportFut", start: [1998, 1, 1], roc: "1998 年（年度下載檔）", api: true, note: "下載頁一次最多一個月；不得逕自重製" },
+  { name: "加權指數開高低收", code: "MI_5MINS_HIST", start: [1999, 1, 5], roc: "民國 88/01/05", api: true, note: "" },
+  { name: "櫃買指數開高低收", code: "tpex_index", start: [1999, 9, 1], roc: "民國 88 年 9 月（櫃買網站）", api: true, note: "櫃買網站同樣禁止爬蟲" },
+  { name: "融資融券", code: "MI_MARGN", start: [2001, 1, 1], roc: "民國 90/01/01", api: true, note: "" },
+  { name: "選擇權每日行情（期交所）", code: "DailyMarketReportOpt", start: [2001, 1, 1], roc: "2001 年（年度下載檔）", api: true, note: "OpenAPI 實際回 CSV" },
+  { name: "除權息結果", code: "TWT49U", start: [2003, 5, 5], roc: "民國 92/05/05", api: false, note: "OpenAPI 只有預告表 TWT48U_ALL" },
+  { name: "每日收盤行情", code: "MI_INDEX", start: [2004, 2, 11], roc: "民國 93/02/11", api: true, note: "" },
+  { name: "台指選擇權波動率指數", code: "VIX", start: [2006, 12, 18], roc: "2006-12-18", api: false, note: "盤中檔約 4 個月滾動，完整歷史要付費" },
+  { name: "個股日成交", code: "STOCK_DAY", start: [2010, 1, 4], roc: "民國 99/01/04", api: true, note: "OpenAPI 是 STOCK_DAY_ALL" },
+  { name: "三大法人（上市）", code: "T86", start: [2012, 5, 2], roc: "民國 101/05/02", api: false, note: "上櫃的法人在櫃買 OpenAPI 有" }
+];
+function drawTimeline() {
+  const svg = document.getElementById("timeline");
+  const x0 = 190, x1 = 690, y0 = 30, rowH = 38;
+  const t0 = 1998, t1 = 2027;
+  const X = (y, m = 1, d = 1) => x0 + ((y + (m - 1) / 12 + (d - 1) / 365 - t0) / (t1 - t0)) * (x1 - x0);
+  const today = X(2026, 11, 30);
+  for (let y = 2000; y <= 2025; y += 5) {
+    svg.appendChild(svgEl("line", { class: "gridline", x1: X(y), x2: X(y), y1: y0 - 6, y2: y0 + HISTORY.length * rowH }));
+    svg.appendChild(svgEl("text", { class: "ts", x: X(y), y: y0 + HISTORY.length * rowH + 18, "text-anchor": "middle" }, String(y)));
+  }
+  svg.appendChild(svgEl("line", { class: "axis", x1: x0, x2: x1, y1: y0 + HISTORY.length * rowH, y2: y0 + HISTORY.length * rowH }));
+  svg.appendChild(svgEl("line", { class: "axis", x1: today, x2: today, y1: y0 - 14, y2: y0 + HISTORY.length * rowH, "stroke-dasharray": "3 3" }));
+  svg.appendChild(svgEl("text", { class: "ts", x: today, y: y0 - 18, "text-anchor": "end" }, "今天 2026-11-30"));
+  const tip = document.getElementById("tip");
+  const tbody = document.getElementById("timeline-table");
+  HISTORY.forEach((h, i) => {
+    const cy = y0 + i * rowH + rowH / 2;
+    svg.appendChild(svgEl("text", { class: "t", x: x0 - 10, y: cy - 2, "text-anchor": "end" }, h.name));
+    svg.appendChild(svgEl("text", { class: "ts", x: x0 - 10, y: cy + 12, "text-anchor": "end", style: "font-family:var(--mono)" }, h.code));
+    const g = svgEl("g", { class: "mark", tabindex: "0" });
+    const sx = X(...h.start);
+    g.appendChild(svgEl("rect", { class: "bar", x: sx, y: cy - 8, width: Math.max(2, today - sx - 8), height: 16, rx: 4 }));
+    g.appendChild(svgEl("circle", { class: h.api ? "dot" : "nodot", cx: today, cy, r: 6 }));
+    const msg = `${h.name}：網站報表從 ${h.roc} 起；OpenAPI ${h.api ? "有，只有最新一天" : "沒有"}${h.note ? "。" + h.note : ""}`;
+    g.setAttribute("aria-label", msg);
+    const show = e => {
+      tip.textContent = msg; tip.hidden = false;
+      const r = e.currentTarget.getBoundingClientRect();
+      const px = e.clientX ?? (r.left + r.width / 2), py = e.clientY ?? r.top;
+      tip.style.left = Math.min(px + 12, window.innerWidth - 290) + "px";
+      tip.style.top = (py + 14) + "px";
+    };
+    g.addEventListener("mousemove", show);
+    g.addEventListener("focus", show);
+    g.addEventListener("mouseleave", () => { tip.hidden = true; });
+    g.addEventListener("blur", () => { tip.hidden = true; });
+    svg.appendChild(g);
+    const tr = document.createElement("tr");
+    [`${h.name}（${h.code}）`, h.roc, (h.api ? "有，只有最新一天" : "沒有") + (h.note ? "。" + h.note : "")].forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+}
+
+drawList();
+drawStock();
+drawInst();
+paint();
+wire();
+legends();
+allItemsTable();
+shareBar();
+drawTimeline();
+</script>
+</body>
+</html>
