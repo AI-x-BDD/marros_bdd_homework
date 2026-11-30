@@ -63,3 +63,20 @@ def repository(empty_database):
     with psycopg.connect(empty_database, autocommit=True) as conn:
         migrate_up(conn)
     return PostgresQuoteRepository(empty_database)
+
+
+@pytest.fixture
+def twse_index_row():
+    """Build a TWSE MI_5MINS_HIST row (TAIEX on 2026-11-27); keyword arguments replace fields."""
+
+    def build(**fields: str) -> dict[str, str]:
+        base = {
+            "Date": "1151127",
+            "OpeningIndex": "39168.57",
+            "HighestIndex": "39495.41",
+            "LowestIndex": "38890.53",
+            "ClosingIndex": "39308.08",
+        }
+        return {**base, **fields}
+
+    return build

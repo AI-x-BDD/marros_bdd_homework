@@ -5,6 +5,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from stock_watch.tpex.daily_quote import DailyQuote, QuoteBatch
+from stock_watch.twse.index_bar import IndexBar, IndexBatch
 
 _QUOTE_COLUMNS = (
     "code",
@@ -40,6 +41,16 @@ _UPSERT = (
     + " WHERE stock_daily_quotes.raw IS DISTINCT FROM EXCLUDED.raw"
 )
 
+_BAR_COLUMNS = ("index_code", "data_date", "open", "high", "low", "close", "raw")
+
+_UPSERT_BAR = (
+    f"INSERT INTO index_daily_bars (source, {', '.join(_BAR_COLUMNS)}, fetched_at)"
+    f" VALUES (%s, {', '.join(['%s'] * len(_BAR_COLUMNS))}, %s)"
+    " ON CONFLICT (source, index_code, data_date) DO UPDATE SET "
+    + ", ".join(f"{c} = EXCLUDED.{c}" for c in ("open", "high", "low", "close", "raw", "fetched_at"))
+    + " WHERE index_daily_bars.raw IS DISTINCT FROM EXCLUDED.raw"
+)
+
 _RUN_COLUMNS = (
     "source",
     "started_at",
@@ -60,6 +71,13 @@ class StoredQuote:
 
 
 @dataclass(frozen=True)
+class StoredIndexBar:
+    source: str
+    bar: IndexBar
+    fetched_at: datetime
+
+
+@dataclass(frozen=True)
 class CollectionRun:
     """One attempt to collect a source: what came back, or why it failed."""
 
@@ -74,7 +92,7 @@ class CollectionRun:
 
 
 class PostgresQuoteRepository:
-    """Stores daily quotes and collection runs in PostgreSQL."""
+    """Stores daily quotes, index bars and collection runs in PostgreSQL."""
 
     def __init__(self, conninfo: str):
         self._conninfo = conninfo
@@ -107,6 +125,32 @@ class PostgresQuoteRepository:
             ).fetchone()
         return count
 
+    def save_index_batch(self, batch: IndexBatch, *, source: str, fetched_at: datetime) -> None:
+        """Upsert every day of the batch in one transaction; unchanged days keep their first fetch time."""
+        params = [(source, *(_column_value(b, c) for c in _BAR_COLUMNS), fetched_at) for b in batch.bars]
+        with psycopg.connect(self._conninfo) as conn, conn.transaction():
+            conn.cursor().executemany(_UPSERT_BAR, params)
+
+    def find_index_bar(self, source: str, index_code: str, data_date: date) -> StoredIndexBar | None:
+        with psycopg.connect(self._conninfo) as conn:
+            row = conn.execute(
+                f"SELECT {', '.join(_BAR_COLUMNS)}, fetched_at FROM index_daily_bars"
+                " WHERE source = %s AND index_code = %s AND data_date = %s",
+                (source, index_code, data_date),
+            ).fetchone()
+        if row is None:
+            return None
+        values = dict(zip(_BAR_COLUMNS, row[:-1], strict=True))
+        return StoredIndexBar(source=source, bar=IndexBar(**values), fetched_at=row[-1])
+
+    def count_index_bars(self, source: str, index_code: str) -> int:
+        with psycopg.connect(self._conninfo) as conn:
+            (count,) = conn.execute(
+                "SELECT count(*) FROM index_daily_bars WHERE source = %s AND index_code = %s",
+                (source, index_code),
+            ).fetchone()
+        return count
+
     def record_run(self, run: CollectionRun) -> None:
         with psycopg.connect(self._conninfo) as conn:
             conn.execute(
@@ -121,6 +165,6 @@ class PostgresQuoteRepository:
         return [CollectionRun(*row) for row in rows]
 
 
-def _column_value(quote: DailyQuote, column: str):
-    value = getattr(quote, column)
+def _column_value(record: DailyQuote | IndexBar, column: str):
+    value = getattr(record, column)
     return Jsonb(value) if column == "raw" else value
