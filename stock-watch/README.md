@@ -16,3 +16,41 @@ make check
 |---|---|
 | Python | 3.12 以上 |
 | PostgreSQL | 17，本機用 Homebrew 的常駐服務（`brew services start postgresql@17`） |
+
+第一次在本機準備資料庫：
+
+```bash
+brew install postgresql@17
+```
+
+```bash
+brew services start postgresql@17
+```
+
+```bash
+/opt/homebrew/opt/postgresql@17/bin/createdb stock_watch
+```
+
+```bash
+/opt/homebrew/opt/postgresql@17/bin/createdb stock_watch_test
+```
+
+測試用 `stock_watch_test`，每個測試會清空它；平常收的資料在 `stock_watch`。
+
+## 收上櫃股票的盤後行情（F1）
+
+| 指令 | 做什麼 |
+|---|---|
+| `.venv/bin/python -m stock_watch collect` | 收一次：先套用資料庫 migration，再抓櫃買 OpenAPI、存進 `stock_daily_quotes`。失敗時跳 macOS 通知，結束碼是 1 |
+| `.venv/bin/python -m stock_watch migrate` | 只套用資料庫 migration |
+| `.venv/bin/python -m stock_watch schedule-plist` | 印出 launchd 的排程設定，不安裝 |
+| `.venv/bin/python -m stock_watch install-schedule` | 安裝排程：每天 18:00、08:30 各收一次。Mac 睡著時錯過的那次，醒來會補跑；關機就補不到 |
+
+- 每次收的結果，包括失敗原因和櫃買回應的 `Last-Modified`，記在 `collection_runs`。
+- 排程的輸出寫在 `~/Library/Logs/stock-watch/collect.log`。
+
+| 環境變數 | 預設值 |
+|---|---|
+| `STOCK_WATCH_DATABASE_URL` | `postgresql:///stock_watch` |
+| `STOCK_WATCH_TEST_DATABASE_URL` | `postgresql:///stock_watch_test` |
+| `STOCK_WATCH_TPEX_URL` | 櫃買 OpenAPI 的 `tpex_mainboard_daily_close_quotes` |
