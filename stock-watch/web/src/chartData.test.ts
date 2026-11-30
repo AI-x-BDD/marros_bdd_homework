@@ -79,9 +79,12 @@ describe("toLine", () => {
 });
 
 describe("indicator layout", () => {
-  it("puts MA5, MA10 and MA20 on the candles and BIAS5, BIAS10 in a pane of their own", () => {
+  it("puts MA5, MA10 and MA20 on the candles, then BIAS and KD in panes of their own", () => {
     expect(MOVING_AVERAGES.map((line) => line.label)).toEqual(["MA5", "MA10", "MA20"]);
-    expect(INDICATOR_PANES.map((pane) => pane.lines.map((line) => line.label))).toEqual([["BIAS5", "BIAS10"]]);
+    expect(INDICATOR_PANES.map((pane) => pane.lines.map((line) => line.label))).toEqual([
+      ["BIAS5", "BIAS10"],
+      ["K", "D"],
+    ]);
   });
 });
 

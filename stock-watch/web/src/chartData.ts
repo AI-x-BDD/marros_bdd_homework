@@ -20,6 +20,13 @@ export const INDICATOR_PANES: IndicatorPane[] = [
       { name: "bias10", label: "BIAS10", color: "#2980b9" },
     ],
   },
+  {
+    title: "KD",
+    lines: [
+      { name: "k", label: "K", color: "#f39c12" },
+      { name: "d", label: "D", color: "#2980b9" },
+    ],
+  },
 ];
 
 // Taiwan quotes show a rising day in red and a falling day in green.

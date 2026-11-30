@@ -7,6 +7,8 @@ export type Indicators = {
   ma20: number | null;
   bias5: number | null;
   bias10: number | null;
+  k: number | null;
+  d: number | null;
 };
 
 export type IndicatorName = keyof Indicators;
