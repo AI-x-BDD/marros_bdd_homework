@@ -28,7 +28,7 @@ CHART = DailyChart(
 )
 
 
-NO_INDICATORS = {"ma5": None, "ma10": None, "ma20": None, "bias5": None, "bias10": None}
+NO_INDICATORS = {"ma5": None, "ma10": None, "ma20": None, "bias5": None, "bias10": None, "k": None, "d": None}
 
 
 @pytest.fixture

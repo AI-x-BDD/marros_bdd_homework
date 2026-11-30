@@ -29,3 +29,12 @@ def test_a_day_without_a_close_has_no_values():
     rows = daily_indicators(_bars("10", None))
 
     assert set(rows[1].values()) == {None}
+
+
+def test_gives_every_bar_its_kd():
+    rows = daily_indicators(_bars(*(str(100 + i) for i in range(9))))
+
+    assert rows[7]["k"] is None
+    # Every close is the 9-day high, so RSV is 100 on day 9.
+    assert round(rows[8]["k"], 2) == Decimal("66.67")
+    assert round(rows[8]["d"], 2) == Decimal("55.56")
