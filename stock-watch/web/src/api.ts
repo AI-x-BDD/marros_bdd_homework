@@ -1,5 +1,8 @@
 export type Instrument = { code: string; name: string };
 
+/** The first matches for a search, and how many matched in all. */
+export type SearchResult = { items: Instrument[]; total: number };
+
 /** Computed by the backend from exact prices and rounded to two decimals; null until there is enough history. */
 export type Indicators = {
   ma5: number | null;
@@ -44,6 +47,10 @@ type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
 export async function fetchInstruments(fetcher: Fetcher = fetch): Promise<Instrument[]> {
   return read(await fetcher("/api/instruments"));
+}
+
+export async function searchInstruments(query: string, fetcher: Fetcher = fetch): Promise<SearchResult> {
+  return read(await fetcher(`/api/search?q=${encodeURIComponent(query)}`));
 }
 
 export async function fetchDailyChart(code: string, fetcher: Fetcher = fetch): Promise<DailyChart> {

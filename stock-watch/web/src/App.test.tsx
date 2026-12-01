@@ -50,6 +50,10 @@ const api = {
     { code: "TAIEX", name: "加權指數" },
     { code: "1259", name: "安心" },
   ]),
+  searchInstruments: vi.fn(async (query: string) => {
+    const items = [{ code: "1259", name: "安心" }].filter((i) => i.code.startsWith(query) || i.name.includes(query));
+    return { items, total: items.length };
+  }),
   fetchWatchlist: vi.fn(async () => watched.map((code) => latest[code])),
   addToWatchlist: vi.fn(async (code: string) => {
     if (!watched.includes(code)) watched.push(code);
@@ -76,8 +80,9 @@ describe("App", () => {
     render(<App api={api} />);
 
     expect(await screen.findByRole("heading", { name: "TAIEX 加權指數" })).toBeTruthy();
-    const options = screen.getAllByRole("option").map((o) => o.textContent);
-    expect(options).toEqual(["TAIEX 加權指數", "1259 安心"]);
+    // The search box replaced the dropdown: nothing is listed until something is typed.
+    expect((screen.getByRole("combobox", { name: "商品" }) as HTMLInputElement).value).toBe("");
+    expect(screen.queryByRole("listbox")).toBeNull();
     expect(screen.getByText("39,308.08")).toBeTruthy();
     expect(screen.queryByText("量（張）")).toBeNull();
   });
@@ -96,11 +101,12 @@ describe("App", () => {
     expect(screen.getByText("OSC").nextSibling?.textContent).toBe("0.29");
   });
 
-  it("switches to the chosen stock and remembers it in the address", async () => {
+  it("opens a stock found with the search box and remembers it in the address", async () => {
     render(<App api={api} />);
     await screen.findByRole("heading", { name: "TAIEX 加權指數" });
 
-    fireEvent.change(screen.getByLabelText("商品"), { target: { value: "1259" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "商品" }), { target: { value: "安" } });
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "1259 安心" }));
 
     expect(await screen.findByRole("heading", { name: "1259 安心" })).toBeTruthy();
     expect(window.location.hash).toBe("#/1259");

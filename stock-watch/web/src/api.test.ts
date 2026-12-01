@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import { addToWatchlist, fetchDailyChart, fetchInstruments, fetchWatchlist, removeFromWatchlist } from "./api";
+import {
+  addToWatchlist,
+  fetchDailyChart,
+  fetchInstruments,
+  fetchWatchlist,
+  removeFromWatchlist,
+  searchInstruments,
+} from "./api";
 
 function respond(status: number, body?: unknown) {
   return vi.fn().mockResolvedValue(new Response(body === undefined ? null : JSON.stringify(body), { status }));
@@ -65,5 +72,23 @@ describe("watchlist", () => {
 
   it("fails with the API's reason when a code cannot be added", async () => {
     await expect(addToWatchlist("9999", respond(404, { detail: "沒有 9999 的資料" }))).rejects.toThrow("沒有 9999 的資料");
+  });
+});
+
+describe("searchInstruments", () => {
+  it("returns the matches and how many there are in all", async () => {
+    const found = { items: [{ code: "6274", name: "台燿" }], total: 1 };
+    const fetcher = respond(200, found);
+
+    expect(await searchInstruments("燿", fetcher)).toEqual(found);
+    expect(fetcher).toHaveBeenCalledWith("/api/search?q=%E7%87%BF");
+  });
+
+  it("escapes what was typed", async () => {
+    const fetcher = respond(200, { items: [], total: 0 });
+
+    await searchInstruments("S&P 500", fetcher);
+
+    expect(fetcher).toHaveBeenCalledWith("/api/search?q=S%26P%20500");
   });
 });

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CandleChart } from "./CandleChart";
+import { SearchBox } from "./SearchBox";
 import { Watchlist } from "./Watchlist";
 import {
   addToWatchlist,
@@ -10,12 +11,15 @@ import {
   fetchWatchlist,
   type Instrument,
   removeFromWatchlist,
+  type SearchResult,
+  searchInstruments,
   type WatchItem,
 } from "./api";
 import { CHART_THEME, formatLots, formatPrice, hasVolume, INDICATOR_PANES, type LineSpec, MOVING_AVERAGES } from "./chartData";
 
 type Api = {
   fetchInstruments: () => Promise<Instrument[]>;
+  searchInstruments: (query: string) => Promise<SearchResult>;
   fetchDailyChart: (code: string) => Promise<DailyChart>;
   fetchWatchlist: () => Promise<WatchItem[]>;
   addToWatchlist: (code: string) => Promise<void>;
@@ -24,6 +28,7 @@ type Api = {
 
 const defaultApi: Api = {
   fetchInstruments: () => fetchInstruments(),
+  searchInstruments: (query) => searchInstruments(query),
   fetchDailyChart: (code) => fetchDailyChart(code),
   fetchWatchlist: () => fetchWatchlist(),
   addToWatchlist: (code) => addToWatchlist(code),
@@ -36,7 +41,6 @@ function codeInAddress(): string | null {
 }
 
 export function App({ api = defaultApi }: { api?: Api }) {
-  const [instruments, setInstruments] = useState<Instrument[]>([]);
   const [code, setCode] = useState<string | null>(codeInAddress);
   const [chart, setChart] = useState<DailyChart | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -64,12 +68,10 @@ export function App({ api = defaultApi }: { api?: Api }) {
   const changeWatchlist = (change: Promise<void>) =>
     change.then(reloadWatchlist, (reason: Error) => setWatchError(reason.message));
 
+  // Without a code in the address, the page opens the first instrument (TAIEX once collected).
   useEffect(() => {
     api.fetchInstruments().then(
-      (list) => {
-        setInstruments(list);
-        setCode((current) => current ?? list[0]?.code ?? null);
-      },
+      (list) => setCode((current) => current ?? list[0]?.code ?? null),
       (reason: Error) => setError(reason.message),
     );
   }, [api]);
@@ -112,16 +114,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
   return (
     <div className="page">
       <header>
-        <label>
-          商品
-          <select value={code ?? ""} onChange={(event) => choose(event.target.value)}>
-            {instruments.map((i) => (
-              <option key={i.code} value={i.code}>
-                {i.code} {i.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SearchBox search={api.searchInstruments} onOpen={choose} />
       </header>
       <div className="layout">
         <aside>

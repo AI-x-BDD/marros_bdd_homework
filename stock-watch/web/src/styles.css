@@ -29,15 +29,73 @@ body {
   padding: 16px;
 }
 
-header label {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
+.search {
+  position: relative;
+  width: min(360px, 100%);
 }
 
-select {
+.search input {
+  box-sizing: border-box;
+  width: 100%;
   font-size: 1rem;
-  padding: 4px 8px;
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.search input:focus {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+/* Floats over the watchlist and the chart below it. */
+.search-results {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 50%);
+}
+
+.search-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.search-results li {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.search-results li:hover,
+.search-results li[aria-selected="true"] {
+  background: var(--current);
+}
+
+.search-code {
+  display: inline-block;
+  min-width: 4.5em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.search-results p {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--muted);
+}
+
+.search-results p[role="alert"] {
+  color: var(--error);
 }
 
 h1 {
