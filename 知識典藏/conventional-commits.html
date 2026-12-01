@@ -16,6 +16,9 @@
       <p>整理自 conventionalcommits.org 的 1.0.0 規格頁、About 頁，以及 1.0.0 之前的五個 beta 版規格頁，2026-11-27 讀。原文以 CC BY 3.0 授權；本頁用自己的話改寫。commit 範例不是原文的：有的取自本 repo，其他是本頁寫的示意；原文的範例只描述它在說什麼。每則摘要附上依據。</p>
     </div>
     <p>點圖上的項目，下方會滑出它的摘要；點空白處或按 Esc 收起。</p>
+    <h3>關鍵字</h3>
+    <p>本篇常出現的詞，照閱讀順序排；「見」是講到它的那一部分。</p>
+    <div class="scroll"><table><thead><tr><th>關鍵字</th><th>原文</th><th>意思</th><th>見</th></tr></thead><tbody><tr><td>慣例式提交</td><td>Conventional Commits</td><td>加在 commit 訊息上的輕量約定，讓人和工具都讀得懂歷史</td><td>規格</td></tr><tr><td>標頭</td><td>header</td><td>訊息的第一行，唯一必填：型別、可選的範圍和 !、冒號加空格、描述</td><td>規格</td></tr><tr><td>型別</td><td>type</td><td>說明改動性質的名詞，例如 feat、fix</td><td>規格</td></tr><tr><td>範圍</td><td>scope</td><td>寫在型別後面的括號裡，說明改到程式的哪一區</td><td>規格</td></tr><tr><td>描述</td><td>description</td><td>冒號加空格之後，簡短總結這次的改動</td><td>規格</td></tr><tr><td>內文</td><td>body</td><td>標頭空一行之後的自由文字，補充背景</td><td>規格</td></tr><tr><td>頁尾</td><td>footer</td><td>內文之後空一行，token 加分隔符號再加值，例如 Refs: #123</td><td>規格</td></tr><tr><td>feat</td><td>feat</td><td>加了新功能，對應 SemVer 的 MINOR</td><td>規格</td></tr><tr><td>fix</td><td>fix</td><td>修了 bug，對應 SemVer 的 PATCH</td><td>規格</td></tr><tr><td>破壞性變更</td><td>BREAKING CHANGE</td><td>現有的使用者必須跟著改；標頭加 ! 或頁尾寫 BREAKING CHANGE:，對應 MAJOR</td><td>規格</td></tr><tr><td>語意化版號</td><td>SemVer</td><td>MAJOR.MINOR.PATCH 的版號規則，Conventional Commits 和它搭配</td><td>規格</td></tr><tr><td>變更紀錄</td><td>CHANGELOG</td><td>每一版改了什麼；工具可以從結構化的歷史自動產出</td><td>採用</td></tr><tr><td>commitlint</td><td>commitlint</td><td>檢查訊息合不合格式的 linter，About 頁列的工具之一</td><td>採用</td></tr><tr><td>撤回</td><td>revert</td><td>規格刻意不定義；FAQ 建議用 revert 型別，頁尾用 Refs 列出被撤回的 commit</td><td>採用</td></tr><tr><td>Angular 準則</td><td>Angular commit guidelines</td><td>規格的基礎；規格和幾個 commit 工具的作者一起起草</td><td>來歷</td></tr></tbody></table></div>
   </template>
 
   <section class="part" id="spec">

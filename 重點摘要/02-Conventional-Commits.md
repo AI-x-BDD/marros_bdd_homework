@@ -29,6 +29,28 @@ mindmap
       版本沿革
 ```
 
+## 關鍵字
+
+本篇常出現的詞，照閱讀順序排；「見」是講到它的那一部分。
+
+| 關鍵字 | 原文 | 意思 | 見 |
+|---|---|---|---|
+| 慣例式提交 | Conventional Commits | 加在 commit 訊息上的輕量約定，讓人和工具都讀得懂歷史 | 規格 |
+| 標頭 | header | 訊息的第一行，唯一必填：型別、可選的範圍和 !、冒號加空格、描述 | 規格 |
+| 型別 | type | 說明改動性質的名詞，例如 feat、fix | 規格 |
+| 範圍 | scope | 寫在型別後面的括號裡，說明改到程式的哪一區 | 規格 |
+| 描述 | description | 冒號加空格之後，簡短總結這次的改動 | 規格 |
+| 內文 | body | 標頭空一行之後的自由文字，補充背景 | 規格 |
+| 頁尾 | footer | 內文之後空一行，token 加分隔符號再加值，例如 Refs: #123 | 規格 |
+| feat | feat | 加了新功能，對應 SemVer 的 MINOR | 規格 |
+| fix | fix | 修了 bug，對應 SemVer 的 PATCH | 規格 |
+| 破壞性變更 | BREAKING CHANGE | 現有的使用者必須跟著改；標頭加 ! 或頁尾寫 BREAKING CHANGE:，對應 MAJOR | 規格 |
+| 語意化版號 | SemVer | MAJOR.MINOR.PATCH 的版號規則，Conventional Commits 和它搭配 | 規格 |
+| 變更紀錄 | CHANGELOG | 每一版改了什麼；工具可以從結構化的歷史自動產出 | 採用 |
+| commitlint | commitlint | 檢查訊息合不合格式的 linter，About 頁列的工具之一 | 採用 |
+| 撤回 | revert | 規格刻意不定義；FAQ 建議用 revert 型別，頁尾用 Refs 列出被撤回的 commit | 採用 |
+| Angular 準則 | Angular commit guidelines | 規格的基礎；規格和幾個 commit 工具的作者一起起草 | 來歷 |
+
 ## 一、規格
 
 ### 訊息的三個部分
