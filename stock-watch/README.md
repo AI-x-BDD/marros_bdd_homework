@@ -2,6 +2,22 @@
 
 自己的看盤網站，先做盤後。需求見 [第一階段需求](docs/第一階段需求.md)，技術選型見 [0001 技術選型](docs/decisions/0001-技術選型.md)。
 
+## 每個功能的 commit
+
+交付過的功能，在交付點打了 `stock-watch/F<編號>` 標籤（F1～F7、F10）。標籤說明列出這個功能的 commit 範圍和每一個 commit：先在 main 上寫的 brief 另外列出，其餘是功能分支快轉合回 main 的那一段。
+
+依編號列出所有功能：
+
+```bash
+git tag -n1 -l --sort=v:refname 'stock-watch/*'
+```
+
+看單一功能的 commit，例如 F4：
+
+```bash
+git show -s stock-watch/F4
+```
+
 ## 完整建置
 
 ```bash
