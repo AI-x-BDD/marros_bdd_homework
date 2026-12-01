@@ -182,3 +182,18 @@ def test_accepts_localhost_with_a_port():
     client = TestClient(create_app(FakeCharts([CHART])), base_url="http://localhost:5173")
 
     assert client.get("/api/instruments").status_code == 200
+
+
+def test_searches_instruments_and_counts_every_match(client):
+    response = client.get("/api/search", params={"q": "1"})
+    assert response.status_code == 200
+    assert response.json() == {"items": [{"code": "1259", "name": "安心"}], "total": 1}
+
+
+def test_a_search_without_a_query_finds_nothing(client):
+    assert client.get("/api/search").json() == {"items": [], "total": 0}
+
+
+def test_rejects_a_search_query_longer_than_fifty_characters(client):
+    assert client.get("/api/search", params={"q": "台" * 50}).status_code == 200
+    assert client.get("/api/search", params={"q": "台" * 51}).status_code == 422

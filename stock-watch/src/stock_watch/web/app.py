@@ -2,12 +2,13 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Annotated, Protocol
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi import Path as PathParameter
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from stock_watch.charts.daily_chart import DailyBar, DailyChart, Instrument
+from stock_watch.charts.instrument_search import search_instruments
 from stock_watch.indicators.daily_indicators import daily_indicators
 from stock_watch.watchlist.watchlist_item import WatchlistItem
 
@@ -19,6 +20,8 @@ _DISPLAY_STEP = Decimal("0.01")
 # resolves its own name to 127.0.0.1 (DNS rebinding) is turned away.
 LOCAL_HOSTS = ("127.0.0.1", "localhost")
 Code = Annotated[str, PathParameter(pattern=_CODE)]
+# Longer than any code or name; caps the work one keystroke can ask for.
+SearchQuery = Annotated[str, Query(max_length=50)]
 
 
 class ChartQueries(Protocol):
@@ -48,6 +51,11 @@ def create_app(
     @app.get("/api/instruments")
     def list_instruments() -> list[dict]:
         return [{"code": i.code, "name": i.name} for i in charts.list_instruments()]
+
+    @app.get("/api/search")
+    def search(q: SearchQuery = "") -> dict:
+        result = search_instruments(charts.list_instruments(), q)
+        return {"items": [{"code": i.code, "name": i.name} for i in result.instruments], "total": result.total}
 
     @app.get("/api/instruments/{code}/daily-bars")
     def daily_bars(code: Code) -> dict:
