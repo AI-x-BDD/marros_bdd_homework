@@ -58,7 +58,7 @@ brew services start postgresql@17
 | `STOCK_WATCH_TPEX_URL` | 櫃買 OpenAPI 的 `tpex_mainboard_daily_close_quotes` |
 | `STOCK_WATCH_TWSE_INDEX_URL` | 證交所 OpenAPI 的 `indicesReport/MI_5MINS_HIST` |
 
-## 日 K 線頁（F3）與自選清單（F7）
+## 日 K 線頁（F3）、自選清單（F7）與搜尋列（F10）
 
 先建置前端（`make check` 也會建），再開網站：
 
@@ -70,7 +70,7 @@ make check
 .venv/bin/python -m stock_watch serve
 ```
 
-打開 http://127.0.0.1:8000 。網址後面的 `#/5483` 是目前看的代號，可以直接改。左邊是自選清單：圖上方的「加入自選」把目前這一檔加進去，點清單裡的一檔就打開它的日 K。清單存在資料庫，關掉網站再打開還在。
+打開 http://127.0.0.1:8000 。上方的搜尋列打代號的開頭或名稱裡的字，例如 `2` 或「台」，就會列出符合的；點一項，或用上下鍵選、Enter 打開。網址後面的 `#/5483` 是目前看的代號，可以直接改。左邊是自選清單：圖上方的「加入自選」把目前這一檔加進去，點清單裡的一檔就打開它的日 K。清單存在資料庫，關掉網站再打開還在。
 
 - 網站只聽 `127.0.0.1`，同一台電腦以外連不到；部署到別處見決策遞延清單的 D3。
 - 只接受 Host 是 `127.0.0.1` 或 `localhost` 的請求，其他的回 400。這擋住 DNS rebinding：別的網站把自己的網域指到 127.0.0.1，就能用你的瀏覽器改自選清單。
@@ -79,7 +79,8 @@ make check
 
 | 路徑 | 回什麼 |
 |---|---|
-| `GET /api/instruments` | 選單：加權指數排第一，上櫃個股依代號排 |
+| `GET /api/instruments` | 全部的商品：加權指數排第一，上櫃個股依代號排；網址沒有代號時，頁面打開第一個 |
+| `GET /api/search?q=台` | 搜尋列：只有數字時比對代號的開頭，否則也比對名稱的任何位置；全形和半形、大小寫、「臺」和「台」都當成一樣。回 `items`（最多 50 筆，加權指數排第一，其他依代號）和 `total`（符合的總數）；`q` 超過 50 個字回 422 |
 | `GET /api/instruments/{代號}/daily-bars` | 存下的每一天，由舊到新；量是張，加權指數沒有量；沒有整股成交的那天開高低收是 `null`。每天的 `indicators` 是指標，四捨五入到小數點後兩位，天數不夠時是 `null` |
 | `GET /api/watchlist` | 自選清單，依加入的順序：每一檔最近一個交易日的 `date`、`close`、`change`、`change_percent`；沒有整股成交、或加權指數只存了一天時是 `null` |
 | `PUT /api/watchlist/{代號}` | 加入，回 204；已經在清單裡也回 204，不會多一筆；沒存過這個代號回 404 |
