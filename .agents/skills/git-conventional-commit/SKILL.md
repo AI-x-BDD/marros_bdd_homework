@@ -5,7 +5,7 @@ description: 照 Conventional Commits 1.0.0 規格寫 git commit 訊息：選型
 
 # Conventional Commits
 
-> 狀態：**未驗證**。依 Conventional Commits 1.0.0 規格和它的 FAQ 寫成，用 skill-creator 在臨時的 repo 跑過測試案例，還沒在實際的專案上用過。
+> 狀態：**已驗證**（學員，2026-12-01）。在本 repo 實際用過：stock-watch、skills、notes 的 commit 都照這份規格寫，用過 `feat`、`fix`、`docs`、`test`、`refactor`、`build`、`chore`，body 寫原因、最後一段是 `Co-Authored-By` trailer。還沒遇過的：破壞性變更、revert。寫成時另用 skill-creator 在臨時的 repo 跑過測試案例。
 
 ## 這個 skill 做什麼
 

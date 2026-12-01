@@ -5,7 +5,7 @@ description: 照主幹開發（Trunk-Based Development）把程式碼改動整�
 
 # 主幹開發
 
-> 狀態：**未驗證**。依 trunkbaseddevelopment.com 的內容寫成；用 skill-creator 在臨時的 repo 跑過情境測試（見 `evals/`），還沒在實際的專案上用過。
+> 狀態：**已驗證**（學員，2026-12-01）。在本 repo 的 stock-watch 實際用過：第一個功能先建了 `make check` 當完整建置；之後每個功能開工前同步、跑建置，在 `feature/<名稱>` 短命分支上做，進主幹前再同步、再建置，用 `git merge --ff-only` 合回、刪掉分支；小的文件改動直接進 `main`。還沒遇過的：功能旗標、抽象分支、發布分支與 cherry-pick、好幾個 agent 同時改、CI（還沒架）。寫成時另用 skill-creator 在臨時的 repo 跑過情境測試（見 `evals/`）。
 
 ## 這個 skill 做什麼
 
