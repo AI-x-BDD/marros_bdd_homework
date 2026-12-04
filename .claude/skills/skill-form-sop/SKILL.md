@@ -16,6 +16,6 @@ description: 把使用者要的流程寫成 SKILL.md 的 SOP。當需要撰寫SK
 
 ## Phase 2 -- 通過格式檢查的 SKILL.md
 
-1. WRITE 依照本 skill 的 `rules/SKILL-frontmatter寫法.md`，寫好目標 SKILL.md 的 frontmatter；目標 SKILL.md 不存在時，新建它。
-2. WRITE 把設計寫入目標 SKILL.md 的 `# SOP`；若有舊流程併進了設計，刪掉原本寫它的段落。
-3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查目標 SKILL.md；有不符合的，回到點名那份 RuleFile 的步驟。
+1. WRITE 依照本 skill 的 `rules/SKILL-frontmatter寫法.md`，參照 `templates/SKILL-SOP.example.md` 寫好目標 SKILL.md 的 frontmatter；目標 SKILL.md 不存在時，先複製本 skill 的 `templates/SKILL-SOP.md` 新建它。
+2. WRITE 照本 skill `templates/SKILL-SOP.md` 的結構，參照 `templates/SKILL-SOP.example.md`，把設計寫入目標 SKILL.md 的 `# SOP`；若有舊流程併進了設計，刪掉原本寫它的段落。
+3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，和 `templates/SKILL-SOP.md` 的結構，逐條檢查目標 SKILL.md；有不符合的，回到點名那份 RuleFile 或樣板的步驟。

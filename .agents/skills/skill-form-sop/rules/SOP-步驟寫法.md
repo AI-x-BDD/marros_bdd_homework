@@ -1,28 +1,4 @@
-# Rule 1 - 步驟寫成 `N. <動詞> <描述>`
-
-- Level：MUST
-- 步驟是編號清單，每個 Phase 從 1 起編。
-- 編號後面先寫動詞，再寫描述。
-
-## Good Example
-
-- 一個升級套件的 skill 的兩個步驟：都照格式，順序和動作一眼看得出來。
-
-```markdown
-1. THINK 從新版本的 changelog 找出破壞性變更。
-2. WRITE 依破壞性變更修改呼叫端的程式。
-```
-
-## Bad Example
-
-- 同樣兩個步驟寫成沒有編號的條列，動作混在描述裡，看不出順序，也看不出是想還是寫。
-
-```markdown
-- 看一下 changelog 有什麼變動
-- 把該改的程式改一改
-```
-
-# Rule 2 - 動詞只用 READ、RESEARCH、WRITE、THINK、DELEGATE、ASK
+# Rule 1 - 動詞只用 READ、RESEARCH、WRITE、THINK、DELEGATE、ASK
 
 - Level：MUST
 - 動詞只用下表六個，照表上的語意使用：
@@ -54,7 +30,7 @@
 2. CHECK 對照團隊的審查清單，逐項檢查這次的 diff。
 ```
 
-# Rule 3 - 一個步驟只做一個動作
+# Rule 2 - 一個步驟只做一個動作
 
 - Level：MUST
 - 一個步驟只有一個動詞，只做一個動作。
@@ -77,7 +53,7 @@
 1. THINK 從這週的 commit 整理出完成的工作，再替每項工作補上看得出成果的數字。
 ```
 
-# Rule 4 - 描述寫出處理對象、動作和目的
+# Rule 3 - 描述寫出處理對象、動作和目的
 
 - Level：MUST
 - 描述寫出這一步處理什麼、做什麼、為了什麼。
@@ -100,7 +76,7 @@
 2. THINK 了解 API 的各個端點，保持文件品質良好。
 ```
 
-# Rule 5 - 只留影響交付物的步驟
+# Rule 4 - 只留影響交付物的步驟
 
 - Level：SHOULD
 - 拿掉之後交付物不會變的步驟，刪掉。
