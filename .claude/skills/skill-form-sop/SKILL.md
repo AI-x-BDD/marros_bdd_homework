@@ -17,4 +17,4 @@ description: 把使用者要的流程寫成 SKILL.md 的 SOP。當需要撰寫SK
 ## Phase 2 -- 通過格式檢查的 SKILL.md
 
 1. WRITE 參照本 skill 的 `templates/SKILL-SOP.example.md`，把設計寫成目標 SKILL.md：不存在就複製 `templates/SKILL-SOP.md` 新增；存在就照它的結構改寫，併進設計的舊流程段落一併刪掉。
-2. THINK 對照本 skill `rules/` 底下的全部 RuleFile，和 `templates/SKILL-SOP.md` 的結構，逐條檢查目標 SKILL.md；有不符合的，回到點名那份 RuleFile 或樣板的步驟。
+2. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查目標 SKILL.md；有不符合的，回到點名那份檔案的步驟。

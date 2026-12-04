@@ -72,7 +72,7 @@
 # Rule 4 - 最後一個 Phase 的最後一步，是對照規則或設計檢查交付物的 THINK
 
 - Level：SHOULD
-- 交付前的最後一步是 THINK，對照 RuleFile 或設計逐條檢查交付物。
+- 交付前的最後一步是 THINK，對照規則或設計逐條檢查交付物。
 - 理由：這是交付前最後一道關卡，使用者拿到的交付物都對照過規則或設計。
 
 ## Good Example
@@ -114,4 +114,27 @@
 
 ```markdown
 4. DELEGATE 把發布說明交給翻譯文件的 skill，交回英文版。
+```
+
+# Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/` 和 `templates/`
+
+- Level：MUST
+- 檢查步驟要對照這個 skill 自己的規則時，寫成對照 `rules/` 和 `templates/` 底下的全部檔案，不只寫 `rules/`。
+- 這個 skill 還沒有 `templates/` 時，也照樣寫。
+- 理由：產出檔的結構可能從 RuleFile 搬進樣板；只看 `rules/` 的檢查，結構一搬走就不再檢查，也沒有人會發現。
+
+## Good Example
+
+- 一個寫面試評估的 skill 的最後一步：同時對照 `rules/` 和 `templates/`，評估表少了一個區塊也檢查得出來。
+
+```markdown
+3. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查面試評估；有不符合的，回到點名那份檔案的步驟。
+```
+
+## Bad Example
+
+- 同一步只對照 `rules/`；評估表的區塊寫在 `templates/面試評估.md`，少了一個區塊也檢查不出來。
+
+```markdown
+3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查面試評估；有不符合的，回到點名那份 RuleFile 的步驟。
 ```
