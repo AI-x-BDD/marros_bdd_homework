@@ -17,6 +17,6 @@ description: 替已寫好的 SOP 的步驟抽出已有的規則、展開新的�
 
 ## Phase 2 -- 通過檢查的 RuleFile，和改為點名它們的步驟
 
-1. WRITE 從舊規則檔和 SKILL.md `# SOP` 以外的段落，刪掉已收進 RuleFile 的規則；舊規則檔搬空了，整份刪掉。
+1. WRITE 從步驟以外的段落和舊規則檔，刪掉已收進 RuleFile 的規則；舊規則檔搬空了，整份刪掉。
 2. WRITE 依照本 skill 的 `rules/步驟的改寫.md`，把目標步驟改為點名寫好的 RuleFile。
 3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查抽出和展開的規則，以及改寫後的步驟；有不符合的，回到點名那份 RuleFile 的步驟。
