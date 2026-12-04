@@ -1,6 +1,6 @@
 ---
 name: {{skill 的資料夾名稱}}
-description: {{skill 做什麼、什麼情況要用它}}
+description: {{這個 skill 做什麼}}。{{什麼情況要用它}}。
 ---
 
 # SOP
