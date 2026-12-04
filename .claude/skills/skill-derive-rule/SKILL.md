@@ -19,4 +19,4 @@ description: 替已寫好的 SOP 的步驟抽出已有的規則、展開新的�
 
 1. WRITE 從步驟以外的段落和舊規則檔，刪掉已收進 RuleFile 的規則；舊規則檔搬空了，整份刪掉。
 2. WRITE 依照本 skill 的 `rules/步驟的改寫.md`，把目標步驟改為點名寫好的 RuleFile。
-3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查抽出和展開的規則，以及改寫後的步驟；有不符合的，回到點名那份 RuleFile 的步驟。
+3. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查抽出和展開的規則，以及改寫後的步驟；有不符合的，回到點名那份檔案的步驟。

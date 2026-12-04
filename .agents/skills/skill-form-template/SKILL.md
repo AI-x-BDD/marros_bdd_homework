@@ -13,4 +13,4 @@ description: 把交來的檔案格式或現成的產出檔，寫成骨架和範�
 2. THINK 依照本 skill 的 `rules/骨架的寫法.md`，擬定每份樣板的骨架。
 3. THINK 依照本 skill 的 `rules/範例的寫法.md`，替每份骨架設計範例。
 4. WRITE 把設計寫成目標 skill `templates/` 底下的骨架檔和範例檔。
-5. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查寫好的樣板；有不符合的，回到點名那份 RuleFile 的步驟。
+5. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查寫好的樣板；有不符合的，回到點名那份檔案的步驟。
