@@ -1,20 +1,23 @@
 ---
 name: skill-form-sop
-description: 當需要撰寫SKILL時，只要涉及到流程（SOP）的撰寫就必須使用此skill。
+description: 把使用者要的流程寫成 SKILL.md 的 SOP，步驟裡夾帶的規則交給 skill-form-rule 寫成 RuleFile。當需要撰寫SKILL時，只要涉及到流程（SOP）的撰寫就必須使用此skill。
 ---
 
-> 狀態：**未驗證**（2026-12-03）。
+> 狀態：**未驗證**（2026-12-04）。
 
 # SOP
 
-## Phase 1 -- 設計 SOP 並備妥目標 SKILL.md
+## Phase 1 -- 設計好的 SOP 和抽出的 RuleFile
 
-1. READ 讀目標 skill 的 SKILL.md 和 `rules/`，掌握它的任務、觸發時機、現有流程和已有的規則。
-2. RESEARCH 若資訊不足以設計流程，尋訪外部資源補足。
-3. THINK 依照本 skill 的 `rules/SOP 格式規範.md`，把使用者要求的整個流程範圍的要項，設計成最短可執行的 Phase 與步驟；步驟只交代動作，不重述目標 skill 規則檔已有的內容。
-4. WRITE 若目標 SKILL.md 不存在，新建檔案：frontmatter 的 name 用 skill 名稱，description 寫這個 skill 做什麼、何時觸發。
+1. THINK 依照本 skill 的 `rules/SOP-Phase劃分.md`，把使用者要求的流程切成 Phase；目標 SKILL.md 已經存在時，連同它現有的流程一起切。
+2. THINK 依照本 skill 的 `rules/SOP-步驟寫法.md`，擬定每個 Phase 的步驟。
+3. THINK 依照本 skill 的 `rules/SOP-流程控制.md`，替步驟安排回頭、ASK、DELEGATE 和交付前的檢查。
+4. DELEGATE 步驟裡夾帶了規則時，把這些規則交給 skill-form-rule 寫成目標 skill `rules/` 底下的 RuleFile，交回寫好的 RuleFile 檔名。
+5. THINK 對照步驟裡夾帶的規則，檢查交回的 RuleFile 都收進去了；有漏掉的，帶著漏掉的規則回到第 4 步。
+6. THINK 依照本 skill 的 `rules/SOP-按需載入.md`，對照目標 skill `rules/` 底下的 RuleFile，讓每一步只交代動作、只點名它要讀的檔案。
 
-## Phase 2 -- 產出通過格式檢查的 SKILL.md
+## Phase 2 -- 通過格式檢查的 SKILL.md 和 RuleFile
 
-1. WRITE 把 Phase 1 的設計寫入目標 SKILL.md 的 `# SOP`，讓它成為檔案裡唯一的流程。
-2. THINK 對照本 skill 的 `rules/SOP 格式規範.md` 逐條檢查目標 SKILL.md 的 `# SOP`；有不符合的，回到 Phase 1 第 3 步。
+1. WRITE 依照本 skill 的 `rules/SKILL-frontmatter寫法.md`，寫好目標 SKILL.md 的 frontmatter；目標 SKILL.md 不存在時，新建它。
+2. WRITE 把設計寫入目標 SKILL.md 的 `# SOP`；若有舊流程併進了設計，刪掉原本寫它的段落。
+3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查目標 SKILL.md；有不符合的，回到點名那份 RuleFile 的步驟。
