@@ -1,27 +1,4 @@
-# Rule 1 - 步驟只交代動作，規則寫在 RuleFile
-
-- Level：MUST
-- 做好這一步要遵守的規則寫在 RuleFile，步驟只點名 RuleFile。
-- 步驟不重述 RuleFile 的內容。
-- 理由：規則只有一份，改規則不必改 SOP；步驟也短，一眼看得出流程。
-
-## Good Example
-
-- 一個整理 bug 回報的 skill 標嚴重度的步驟只點名 RuleFile，判斷的規則寫在 RuleFile 裡。
-
-```markdown
-2. THINK 依照本 skill 的 `rules/嚴重度的判斷.md`，替每個 bug 回報標上嚴重度。
-```
-
-## Bad Example
-
-- 同一步把判斷的規則寫進描述；規則一改，SOP 也得跟著改。
-
-```markdown
-2. THINK 替每個 bug 回報標上嚴重度：資料會遺失的標 P0，功能不能用的標 P1，其他標 P2。
-```
-
-# Rule 2 - 要讀的檔案在用到它的步驟才點名
+# Rule 1 - 要讀的檔案在用到它的步驟才點名
 
 - Level：MUST
 - RuleFile 只在套用它的 THINK 或 WRITE 步驟點名；每一步只點名它要套用的 RuleFile。
