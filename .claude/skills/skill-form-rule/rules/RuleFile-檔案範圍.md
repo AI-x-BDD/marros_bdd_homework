@@ -1,13 +1,12 @@
-# Rule 1 - RuleFile 只放規則，不寫何時讀、怎麼做
+# Rule 1 - RuleFile 不寫何時讀、讀完做什麼
 
 - Level：MUST
-- RuleFile 從第一條規則開始，不放標題、前言或使用說明。
 - 何時讀這份 RuleFile、讀完做什麼，由 SOP 裡點名它的步驟決定，不寫進 RuleFile。
 - 理由：讀的時機寫在 SOP，走到那一步才讀；寫進 RuleFile，就得先讀進來才知道該不該讀。
 
 ## Good Example
 
-- 一個整理 bug 回報的 skill，`rules/嚴重度的判斷.md` 直接從第一條規則開始。
+- 一個整理 bug 回報的 skill，`rules/嚴重度的判斷.md` 的規則只寫怎麼判斷嚴重度。
 
 ```markdown
 # Rule 1 - 資料會遺失的 bug 標 P0
@@ -18,16 +17,13 @@
 
 ## Bad Example
 
-- 同一份 RuleFile 多了標題和前言，交代什麼時候讀；這是 SOP 的工作。
+- 同一條規則多了一點，交代什麼時候讀、讀完做什麼；這是 SOP 的工作。
 
 ```markdown
-# Bug 分級指南
-
-替 bug 回報標嚴重度時逐條遵守。
-
 # Rule 1 - 資料會遺失的 bug 標 P0
 
 - Level：MUST
+- 替 bug 回報標嚴重度之前，先讀完這份檔案，再逐條套用。
 - 回報裡寫到資料不見、被覆蓋或存不進去，就標 P0。
 ```
 

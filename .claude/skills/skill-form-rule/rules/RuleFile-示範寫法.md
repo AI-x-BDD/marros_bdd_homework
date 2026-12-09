@@ -1,14 +1,12 @@
-# Rule 1 - 每組示範先寫一句說明，再把本體放進 code block
+# Rule 1 - 示範本體裡有 code block 時，外層的反引號比內層多
 
 - Level：MUST
-- 每組示範先用一個條列點出好在哪或錯在哪，再放示範的本體。
-- 本體放進 code block，並標上語言，例如 `markdown`、`mermaid`、`python`。
-- 本體裡還有 code block 時，外層的反引號比內層多，例如外層四個、內層三個。
-- 理由：code block 標出示範到哪裡結束，本體裡的標題也不會和 RuleFile 自己的標題混在一起。
+- 示範的本體裡還有 code block 時，包住本體的外層反引號比內層多，例如外層四個、內層三個。
+- 理由：外層和內層一樣多，內層的結尾就會把外層關掉，示範後面的 RuleFile 內容也跟著亂掉。
 
 ## Good Example
 
-- 一個寫 API 文件的 skill 一條規則的壞示範：先說明，再把本體放進 code block；外層四個反引號包住內層三個。
+- 一個寫 API 文件的 skill 一條規則的壞示範，本體裡有 code block：外層四個反引號包住內層三個。
 
 ````markdown
 ## Bad Example
@@ -22,15 +20,19 @@
 
 ## Bad Example
 
-- 同一組示範，本體沒放進 code block：`- GET /orders/{id}` 和說明接成同一個清單，分不出哪一行是示範。
+- 同一組示範，外層和內層都用三個反引號；內層的結尾就把外層關掉，最後那行反引號又開了新的 code block，把後面的內容都吞進去。
 
+````markdown
 ```markdown
 ## Bad Example
 
 - 只列出端點，沒寫參數。
 
+```markdown
 - GET /orders/{id}
 ```
+```
+````
 
 # Rule 2 - 好壞示範是同一個情境的對照組
 

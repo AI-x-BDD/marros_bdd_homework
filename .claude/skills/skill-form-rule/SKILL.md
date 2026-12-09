@@ -12,5 +12,5 @@ description: 把使用者或其他 skill 交來的規則，寫成每條都附好
 1. THINK 依照本 skill 的 `rules/RuleFile-檔案範圍.md`，把交來的規則依它們服務的步驟，分配到目標 skill `rules/` 底下已有或要新開的 RuleFile。
 2. THINK 依照本 skill 的 `rules/RuleFile-規則寫法.md`，擬定每份 RuleFile 裡每條規則的名稱與說明。
 3. THINK 依照本 skill 的 `rules/RuleFile-示範寫法.md`，替每條規則設計好壞示範。
-4. WRITE 把設計寫成目標 skill `rules/` 底下的 RuleFile。
+4. WRITE 參照本 skill 的 `templates/RuleFile.example.md`，把設計寫成目標 skill `rules/` 底下的 RuleFile：要新開的複製 `templates/RuleFile.md` 來寫，已有的照它的結構改寫。
 5. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查寫好的 RuleFile；有不符合的，回到點名那份檔案的步驟。
