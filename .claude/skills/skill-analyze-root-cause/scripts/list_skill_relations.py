@@ -1,0 +1,63 @@
+# /// script
+# requires-python = ">=3.10"
+# ///
+"""替找根因時決定重演的範圍，列出每個 skill 點名和被點名的 skill；SKILL.md 和 sops/ 底下的 SOP 都算。結束碼 0 是列好了、2 是讀不到 SKILL.md。"""
+import argparse
+import re
+import sys
+from pathlib import Path
+
+
+def skill_text(skill_dir: Path) -> str:
+    """SKILL.md plus every entry SOP under sops/, where a skill can name another."""
+    texts = [(skill_dir / "SKILL.md").read_text(encoding="utf-8")]
+    texts += [path.read_text(encoding="utf-8") for path in sorted((skill_dir / "sops").glob("*.md"))]
+    return "\n".join(texts)
+
+
+def mentions(text: str, skill_name: str) -> bool:
+    return re.search(rf"(?<![A-Za-z0-9_-]){re.escape(skill_name)}(?![A-Za-z0-9_-])", text) is not None
+
+
+def capped(names: list[str], limit: int) -> str:
+    if not names:
+        return "無"
+    shown = "、".join(names[:limit])
+    if len(names) > limit:
+        shown += f"（另有 {len(names) - limit} 個未列出；需要時用 --max-names 調高）"
+    return shown
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("skill_dirs", nargs="+", type=Path, help="要列出點名關係的 skill 資料夾，資料夾裡要有 SKILL.md")
+    parser.add_argument("--max-names", type=int, default=20, help="每一行最多列出幾個 skill")
+    args = parser.parse_args()
+
+    texts = {}
+    for skill_dir in args.skill_dirs:
+        try:
+            texts[skill_dir] = skill_text(skill_dir)
+        except OSError as error:
+            print(f"{skill_dir}: 讀不到 SKILL.md（{error.strerror}）", file=sys.stderr)
+            return 2
+
+    for skill_dir, text in texts.items():
+        name = skill_dir.resolve().name
+        siblings = {}
+        for sibling in sorted(skill_dir.resolve().parent.iterdir()):
+            if sibling.name == name or not (sibling / "SKILL.md").is_file():
+                continue
+            try:
+                siblings[sibling.name] = skill_text(sibling)
+            except OSError as error:
+                print(f"{sibling}: 讀不到，略過（{error.strerror}）", file=sys.stderr)
+        calls = [other for other in siblings if mentions(text, other)]
+        callers = [other for other, other_text in siblings.items() if mentions(other_text, name)]
+        print(f"{name}: 點名的 skill：{capped(calls, args.max_names)}")
+        print(f"{name}: 被點名：{capped(callers, args.max_names)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
