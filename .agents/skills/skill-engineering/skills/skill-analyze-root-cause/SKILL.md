@@ -10,7 +10,7 @@ description: 找出使用者不滿意的 skill 產出，問題出在哪個 skill
 ## Phase 1 -- 指到 skill 部位、附分層對策的根因分析
 
 1. DELEGATE 執行本 skill 的 `scripts/list_skill_relations.py`，傳入使用者提到的每個 skill 的資料夾，交回它們的 SOP 點名和被點名的 skill，作為重演的範圍。
-2. THINK 依照本 skill 的 `rules/根因分析.md`，把使用者的預期寫成不變量，順著第 1 步交回的點名關係，拿使用者不滿意的那次輸入，重演相關 skill 的 SOP、規則、樣板、腳本和 `memo/優化預估.md`，找出第一個破壞不變量的 skill 部位；那個部位在 `memo/優化紀錄.md` 有紀錄的，照紀錄開頭的說法翻出當時的 commit，看它當初為什麼這樣寫；交回的關係漏了重演時用到的 skill，帶著它回到第 1 步。
-3. THINK 依照本 skill 的 `rules/對策.md`，替第 2 步找到的根因和攔不住的檢查分層擬對策，說先做哪幾層。
-4. THINK 參照本 skill 的 `templates/根因分析.example.md`，照 `templates/根因分析.md` 把第 2、3 步整理成根因分析，交給使用者或委派的 skill。
+2. THINK 依照本 skill 的 `rules/根因分析.md`，把使用者的預期寫成不變量，順著 Phase 1 Step 1 交回的點名關係，拿使用者不滿意的那次輸入，重演相關 skill 的 SOP、規則、樣板、腳本和 `memo/優化預估.md`，找出第一個破壞不變量的 skill 部位；那個部位在 `memo/優化紀錄.md` 有紀錄的，照紀錄開頭的說法翻出當時的 commit，看它當初為什麼這樣寫；交回的關係漏了重演時用到的 skill，帶著它回到 Phase 1 Step 1。
+3. THINK 依照本 skill 的 `rules/對策.md`，替 Phase 1 Step 2 找到的根因和攔不住的檢查分層擬對策，說先做哪幾層。
+4. THINK 參照本 skill 的 `templates/根因分析.example.md`，照 `templates/根因分析.md` 把 Phase 1 Step 2、3 整理成根因分析，交給使用者或委派的 skill。
 5. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查根因分析；有不符合的，回到點名那份檔案的步驟。

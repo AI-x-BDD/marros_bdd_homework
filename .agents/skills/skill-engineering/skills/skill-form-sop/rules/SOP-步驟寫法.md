@@ -101,3 +101,38 @@
 3. WRITE 把術語的取捨另外寫進 `notes/翻譯筆記.md`，留作紀錄。
 4. WRITE 把譯文寫進 `docs/en/`。
 ```
+
+# Rule 5 - 引用步驟一律寫 Phase 幾 Step 幾
+
+- Level：MUST
+- SOP 分成 Phase，每個 Phase 底下的編號清單是它的 Step，各自從 Step 1 起算。
+- 步驟裡引用另一個步驟，一律寫「Phase 1 Step 2」，同一個 Phase 裡也寫出 Phase；引用好幾步時寫「Phase 1 Step 1、2」。
+- 不寫「第 2 步」，也不中英混寫成「Phase 1 第 2 步」。
+- 理由：只寫「第 2 步」，看不出是哪個 Phase 的；中英混寫時，讀的人會把「第 1 步」和「Phase 1」看成同一層。
+
+## Good Example
+
+- 一個整理會議記錄的 skill，跨 Phase 和同一個 Phase 裡的引用都寫出 Phase 和 Step。
+
+```markdown
+## Phase 1 -- 標好講者的逐字稿
+
+1. THINK 從錄音轉出的逐字稿，標出每段話的講者。
+2. THINK 檢查每段話都標了講者；有漏標的，回到 Phase 1 Step 1。
+
+## Phase 2 -- 給與會者的會議記錄
+
+1. WRITE 依 Phase 1 Step 1 標好的講者，把決議和待辦寫進 `notes/會議記錄.md`。
+2. THINK 對照逐字稿檢查會議記錄；有決議漏寫的，回到 Phase 2 Step 1。
+```
+
+## Bad Example
+
+- 同一份 Phase 2 只寫「第 1 步」：看不出是標講者的 Phase 1 Step 1，還是寫記錄的 Phase 2 Step 1；回頭時可能重標了講者，記錄卻沒重寫。
+
+```markdown
+## Phase 2 -- 給與會者的會議記錄
+
+1. WRITE 依第 1 步標好的講者，把決議和待辦寫進 `notes/會議記錄.md`。
+2. THINK 對照逐字稿檢查會議記錄；有決議漏寫的，回到第 1 步。
+```

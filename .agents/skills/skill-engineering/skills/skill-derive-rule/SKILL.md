@@ -12,8 +12,8 @@ description: 替已寫好的 SOP 的步驟整理出要遵守的規則，寫成 R
 1. THINK 依照本 skill 的 `rules/規則的抽取.md`，抽出目標步驟已有、但還沒寫進 RuleFile 的規則，讓步驟只留下動作。
 2. RESEARCH 使用者要展開的規則出自外部的規格或標準時，尋訪原文裡管到目標步驟的段落，作為展開規則的依據。
 3. THINK 使用者要展開規則時，依照本 skill 的 `rules/規則的展開.md`，替目標步驟補上還沒有的規則，擋下目標步驟容易犯的錯。
-4. WRITE 把第 1、3 步的規則寫進目標 skill `rules/` 底下的 RuleFile，讓目標步驟執行時才讀到它們。
-5. THINK 對照第 1、3 步的規則，檢查寫好的 RuleFile 每條都收進去了、意思沒有走樣；有漏掉或走樣的，回到第 4 步。
+4. WRITE 把 Phase 1 Step 1、3 的規則寫進目標 skill `rules/` 底下的 RuleFile，讓目標步驟執行時才讀到它們。
+5. THINK 對照 Phase 1 Step 1、3 的規則，檢查寫好的 RuleFile 每條都收進去了、意思沒有走樣；有漏掉或走樣的，回到 Phase 1 Step 4。
 
 ## Phase 2 -- 通過檢查的 RuleFile，和改為點名它們的步驟
 
