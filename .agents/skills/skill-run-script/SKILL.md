@@ -1,6 +1,6 @@
 ---
 name: skill-run-script
-description: 依這台電腦有沒有 uv、腳本有沒有第三方依賴，選定方式執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼。任何 skill 的步驟要執行它 scripts/ 底下的 Python 腳本時，必須使用此 skill。
+description: 執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼。任何 skill 的步驟要執行它 scripts/ 底下的 Python 腳本時，必須使用此 skill。
 ---
 
 > 狀態：**未驗證**（2026-12-10）。
