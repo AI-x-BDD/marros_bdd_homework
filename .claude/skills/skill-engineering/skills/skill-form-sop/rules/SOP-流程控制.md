@@ -138,3 +138,73 @@
 ```markdown
 3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查面試評估；有不符合的，回到點名那份 RuleFile 的步驟。
 ```
+
+# Rule 7 - 子 skill 的接力由外層的 SOP 串接
+
+- Level：MUST
+- 一件事要好幾個子 skill 接力時，外層 skill 的 SOP 依序交給它們，前一個交回的成果，外層檢查過再交給下一個。
+- 子 skill 的 SOP 不點名外層 skill 和其他子 skill；外層交辦時，也不指定它做完交給誰、照哪個 skill 做。
+- 理由：寫在交辦那句話裡的指定，子 skill 走到要用它的那一步時早已忘了；中間的成果沒經過外層，也沒人檢查。
+
+## Good Example
+
+- 一個出版書稿的 skill，底下有校對和排版兩個子 skill：外層先交給校對，檢查過再交給排版。
+
+```markdown
+1. DELEGATE 開子代理執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
+2. THINK 對照原稿，檢查校對只改了錯字、沒有改動內容；有改動內容的，回到 Phase 1 Step 1。
+3. DELEGATE 開子代理執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
+```
+
+## Bad Example
+
+- 同一個 skill 交給校對時，指定它校對完交給排版；排版前沒人檢查校對有沒有改到內容，校對也得知道排版在哪裡。
+
+```markdown
+1. DELEGATE 把書稿交給本 skill 的 `skills/proofread/SKILL.md`，並指定它校對完交給 `skills/typeset/SKILL.md` 排版，交回排好版的 PDF。
+```
+
+# Rule 8 - 交給子 skill 時開子代理
+
+- Level：MUST
+- 外層 skill 把工作交給自己 `skills/` 底下的子 skill 時，寫明開一個子代理執行它。
+- 理由：子 skill 在外層的 context 裡執行，它寫的「本 skill 的 `rules/`」會和外層的 `rules/` 混在一起，檢查時對照錯檔案。
+
+## Good Example
+
+- 一個準備報稅的 skill，把收據分類交給子 skill：開子代理執行，子 skill 最後對照的是它自己的 `rules/`。
+
+```markdown
+1. DELEGATE 開子代理執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
+```
+
+## Bad Example
+
+- 同一步直接在報稅 skill 的 context 裡讀子 skill 來做；子 skill 最後一步「對照本 skill `rules/` 底下的全部檔案」，拿到的是報稅 skill 的申報規則，分類有沒有照分類規則，沒人檢查。
+
+```markdown
+1. DELEGATE 把今年的收據交給本 skill 的 `skills/sort-receipts/SKILL.md`，交回分好類的收據清單。
+```
+
+# Rule 9 - 同一時間只有一個子代理在執行
+
+- Level：MUST
+- 子代理執行時，外層不開下一個子代理，自己也不往下做，等它交回再往下。
+- 一步要交給好幾個子 skill 時，寫明等前一個交回再開下一個，不只寫「依序」。
+- 理由：子代理各自讀檔、改完再寫回；兩個同時改同一份檔案，後寫回的可能蓋掉先寫回的改動，而且不會報錯。只寫「依序」，子代理在背景執行時，可能照順序一個接一個開出去，卻沒等前一個做完。
+
+## Good Example
+
+- 一個寫產品型錄的 skill，規格和價格交給兩個子 skill，兩個都改 `catalog.md`：等填規格的交回，才開填價格的。
+
+```markdown
+3. DELEGATE 把型錄交給兩個子 skill，一個開一個子代理，等前一個交回再開下一個：規格交給本 skill 的 `skills/fill-specs/SKILL.md`，價格交給 `skills/fill-prices/SKILL.md`；交回填好規格和價格的 `catalog.md`。
+```
+
+## Bad Example
+
+- 同一步同時開兩個子代理；兩個都讀到還沒填的 `catalog.md`，填價格的後寫回，蓋掉了剛填好的規格。
+
+```markdown
+3. DELEGATE 同時開兩個子代理，把型錄交給本 skill 的 `skills/fill-specs/SKILL.md` 和 `skills/fill-prices/SKILL.md`，交回填好規格和價格的 `catalog.md`。
+```
