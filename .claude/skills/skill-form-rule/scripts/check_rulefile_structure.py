@@ -1,11 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替寫 RuleFile 的最後一步，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」，結束碼 0 是沒有問題、1 是有問題、2 是讀不到檔案。
-
-執行：uv run scripts/check_rulefile_structure.py rules/改動的分類.md rules/條目的寫法.md
-沒有 uv：python scripts/check_rulefile_structure.py rules/改動的分類.md rules/條目的寫法.md
-"""
+"""替寫 RuleFile 的最後一步，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」，結束碼 0 是沒有問題、1 是有問題、2 是讀不到檔案。"""
 import argparse
 import re
 import sys

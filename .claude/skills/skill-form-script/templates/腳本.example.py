@@ -2,11 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["openpyxl>=3.1"]
 # ///
-"""替排產線工站的第 2 步，從工站表找出作業時間超過節拍時間的工站。
-
-執行：uv run scripts/check_takt_time.py line-a/工站表.xlsx --takt-seconds 45
-沒有 uv：建一個虛擬環境，把裡面的 pip 升到 26.0 以上，用 pip install --requirements-from-script scripts/check_takt_time.py 裝好依賴，再用這個環境的 python 執行
-"""
+"""替排產線工站的第 2 步，從工站表找出作業時間超過節拍時間的工站。"""
 import argparse
 import sys
 from pathlib import Path
