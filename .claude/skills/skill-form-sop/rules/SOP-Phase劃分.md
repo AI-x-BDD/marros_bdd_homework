@@ -38,18 +38,18 @@
 
 ## Good Example
 
-- 一個翻譯文件的 skill 的第一個 Phase：標題寫出交出的是術語一致的譯文。
+- 一個畫產線工站流程圖的 skill 的第一個 Phase：標題寫出交出的是標好節拍時間的工站清單。
 
 ```markdown
-## Phase 1 -- 術語一致的譯文
+## Phase 1 -- 標好節拍時間的工站清單
 ```
 
 ## Bad Example
 
-- 同一個 Phase，標題只說在翻譯，看不出交出什麼。
+- 同一個 Phase，標題只說在收集資料，看不出交出什麼。
 
 ```markdown
-## Phase 1 -- 翻譯
+## Phase 1 -- 收集工站資料
 ```
 
 # Rule 3 - Phase 底下最多一句主敘述，其餘只有步驟
