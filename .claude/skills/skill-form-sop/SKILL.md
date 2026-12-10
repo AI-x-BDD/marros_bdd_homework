@@ -9,12 +9,12 @@ description: 把使用者要的流程寫成 SKILL.md 的 SOP。當需要撰寫SK
 
 ## Phase 1 -- 設計好的 SOP
 
-1. THINK 依照本 skill 的 `rules/SOP-Phase劃分.md`，把使用者要求的流程切成 Phase；目標 SKILL.md 已經存在時，連同它現有的流程一起切。
-2. THINK 依照本 skill 的 `rules/SOP-步驟寫法.md`，擬定每個 Phase 的步驟。
-3. THINK 依照本 skill 的 `rules/SOP-流程控制.md`，替步驟安排回頭、ASK、DELEGATE 和交付前的檢查。
-4. THINK 依照本 skill 的 `rules/SOP-按需載入.md`，讓每一步只點名它要讀的檔案。
+1. THINK 依照本 skill 的 `rules/SOP-Phase劃分.md`，把使用者要求的流程切成 Phase，讓每個 Phase 交出一個看得到的成果；目標 SKILL.md 已經存在時，連同它現有的流程一起切。
+2. THINK 依照本 skill 的 `rules/SOP-步驟寫法.md`，擬定每個 Phase 的步驟，讓 agent 一步只做一件寫得清楚的事。
+3. THINK 依照本 skill 的 `rules/SOP-流程控制.md`，替步驟安排回頭、ASK、DELEGATE 和交付前的檢查，讓出錯時知道回到哪一步，交付物也都檢查過。
+4. THINK 依照本 skill 的 `rules/SOP-按需載入.md`，安排每一步點名的檔案，讓執行時 context 裡只有這一步要用的內容。
 
 ## Phase 2 -- 通過格式檢查的 SKILL.md
 
-1. WRITE 參照本 skill 的 `templates/SKILL-SOP.example.md`，把設計寫成目標 SKILL.md：不存在就複製 `templates/SKILL-SOP.md` 新增；存在就照它的結構改寫，併進設計的舊流程段落一併刪掉。
+1. WRITE 參照本 skill 的 `templates/SKILL-SOP.example.md`，把設計寫成目標 SKILL.md，讓 agent 照著執行：不存在就複製 `templates/SKILL-SOP.md` 新增；存在就照它的結構改寫，併進設計的舊流程段落一併刪掉。
 2. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查目標 SKILL.md；有不符合的，回到點名那份檔案的步驟。
