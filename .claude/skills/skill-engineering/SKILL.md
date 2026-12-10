@@ -11,3 +11,4 @@ description: 建立新的 skill，或優化使用者不滿意的既有 skill，�
 |---|---|
 | 建立新的 skill | `sops/建立.md` |
 | 優化使用者不滿意的既有 skill | `sops/優化.md` |
+| 依優化預估優化既有的 skill | `sops/依預估優化.md` |

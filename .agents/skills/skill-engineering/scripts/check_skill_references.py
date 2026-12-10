@@ -1,14 +1,14 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替建立或優化 skill 的最後檢查，列出 skill 點名了卻不存在的檔案，和沒有步驟點名的檔案；SKILL.md 和 sops/ 底下的 SOP 都算點名。結束碼 0 是沒有問題、1 是有問題、2 是讀不到 SKILL.md。"""
+"""替建立或優化 skill 的最後檢查，列出 skill 點名了卻不存在的檔案，和沒有步驟點名的檔案；SKILL.md 和 sops/ 底下的 SOP 都算點名，skills/ 底下的子 skill 只看它的 SKILL.md。結束碼 0 是沒有問題、1 是有問題、2 是讀不到 SKILL.md。"""
 import argparse
 import re
 import sys
 from pathlib import Path
 
 PART_DIRS = ("rules", "templates", "scripts", "sops")
-NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|sops)/[^`\s<>{}]+\.[A-Za-z0-9]+)`")
+NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|sops|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+)`")
 
 
 def step_sources(skill_dir: Path) -> dict[str, str]:
@@ -26,6 +26,8 @@ def part_files(skill_dir: Path) -> list[str]:
             relative = path.relative_to(skill_dir)
             if path.is_file() and not any(p.startswith(".") or p == "__pycache__" for p in relative.parts):
                 found.append(relative.as_posix())
+    # A sub-skill's own rules and templates are named by its SOP, not this one's.
+    found += [path.relative_to(skill_dir).as_posix() for path in sorted((skill_dir / "skills").glob("*/SKILL.md"))]
     return found
 
 

@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替找根因時決定重演的範圍，列出每個 skill 點名和被點名的 skill；SKILL.md 和 sops/ 底下的 SOP 都算。結束碼 0 是列好了、2 是讀不到 SKILL.md。"""
+"""替找根因時決定重演的範圍，列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。結束碼 0 是列好了、2 是讀不到 SKILL.md。"""
 import argparse
 import re
 import sys
@@ -9,10 +9,17 @@ from pathlib import Path
 
 
 def skill_text(skill_dir: Path) -> str:
-    """SKILL.md plus every entry SOP under sops/, where a skill can name another."""
-    texts = [(skill_dir / "SKILL.md").read_text(encoding="utf-8")]
+    """SKILL.md without its frontmatter, plus every entry SOP under sops/: only steps name another skill."""
+    skill_md = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
+    texts = [re.sub(r"\A---\n.*?\n---\n", "", skill_md, flags=re.S)]
     texts += [path.read_text(encoding="utf-8") for path in sorted((skill_dir / "sops").glob("*.md"))]
     return "\n".join(texts)
+
+
+def skills_root(skill_dir: Path) -> Path:
+    """The outermost folder named skills above skill_dir, so nested skills meet their facade."""
+    roots = [parent for parent in skill_dir.parents if parent.name == "skills"]
+    return roots[-1] if roots else skill_dir.parent
 
 
 def mentions(text: str, skill_name: str) -> bool:
@@ -45,8 +52,9 @@ def main() -> int:
     for skill_dir, text in texts.items():
         name = skill_dir.resolve().name
         siblings = {}
-        for sibling in sorted(skill_dir.resolve().parent.iterdir()):
-            if sibling.name == name or not (sibling / "SKILL.md").is_file():
+        for skill_md in sorted(skills_root(skill_dir.resolve()).rglob("SKILL.md")):
+            sibling = skill_md.parent
+            if sibling.name == name:
                 continue
             try:
                 siblings[sibling.name] = skill_text(sibling)
