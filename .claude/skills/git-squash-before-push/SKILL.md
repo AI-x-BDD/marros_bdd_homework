@@ -1,9 +1,7 @@
 ---
 name: git-squash-before-push
-description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後的 SHA 回寫進等著它的紀錄。使用者要推送 commit 之前，必須使用此 skill。
+description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後的 SHA 回寫進等著它的紀錄。要問使用者推不推，或使用者要推送 commit 之前，必須使用此 skill。
 ---
-
-> 狀態：**未驗證**（2026-12-10）。兩支腳本在臨時的 repo 跑過：壓縮、衝突還原、分組檢查和回寫；整份 SOP 還沒實際走過。
 
 # SOP
 
@@ -11,13 +9,15 @@ description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後�
 
 1. READ 用 `git log --reverse --format='%h %s' --name-status @{upstream}..HEAD` 讀出還沒推的 commit 和它們改到的檔案，作為分組的對象。
 2. THINK 依照本 skill 的 `rules/壓縮的分組.md`，把還沒推的 commit 分組，替要合併的組擬好壓縮後的 commit 訊息，讓推上去的每個 commit 各是一件完整的事。
-3. ASK 參照本 skill 的 `templates/壓縮方案.example.md`，照 `templates/壓縮方案.md` 附上分組，請使用者選照方案壓縮後推、不壓縮直接推，或先不推；要調整分組的，回到 Phase 1 Step 2；不壓縮的，改成每個 commit 各自一組；先不推的，到此結束。
+3. DELEGATE 執行本 skill 的 `scripts/squash_commits.py`，加上 `--dry-run` 試跑，照 Phase 1 Step 2 的分組依序傳入每組的 commit，交回試跑通過，或衝突的 commit。
+4. THINK 檢查試跑通過；衝突的，帶著衝突的 commit 回到 Phase 1 Step 2，把它改成不必搬動順序的分組。
+5. ASK 參照本 skill 的 `templates/壓縮方案.example.md`，照 `templates/壓縮方案.md` 附上分組，請使用者選照方案壓縮後推、不壓縮直接推，或先不推；這批 commit 使用者在這次對話已經選過怎麼推的，不再問，照選的往下，分組列進交給使用者的結果。要調整分組的，回到 Phase 1 Step 2；不壓縮的，改成每個 commit 各自一組；先不推的，到此結束。
 
 ## Phase 2 -- 壓縮好、內容和壓縮前一樣、建置通過的 commit
 
 1. WRITE 把確認的方案裡要合併的組的 commit 訊息，各寫進 repo 以外的暫存檔，留給 Phase 2 Step 2 的腳本當訊息。
-2. DELEGATE 執行本 skill 的 `scripts/squash_commits.py`，照確認的方案依序傳入每組的 commit 和訊息檔，交回壓縮後的 commit 和備份分支的名稱。
-3. THINK 對照確認的方案，檢查壓縮後的 commit 照分組排好、訊息照方案；腳本回報衝突的，帶著衝突的 commit 回到 Phase 1 Step 2，改成不必搬動順序的分組。
+2. DELEGATE 執行本 skill 的 `scripts/squash_commits.py`，照確認的方案依序傳入每組的 commit 和訊息檔，交回壓縮後的 commit 和備份分支的名稱，或衝突的 commit。
+3. THINK 對照確認的方案，檢查壓縮後的 commit 照分組排好、訊息照方案；腳本回報衝突的，帶著衝突的 commit 回到 Phase 1 Step 2。
 4. DELEGATE 執行專案的完整建置，例如 `make check`，交回結果。
 5. THINK 檢查建置通過；失敗的，壓縮不是原因，因為內容和壓縮前一樣，先不推，把失敗的原因交給使用者。
 
