@@ -2,6 +2,7 @@
 
 - Level：{{MUST、SHOULD 或 MAY}}
 - {{要求}}
+- 理由：{{為什麼要這條規則；不需要說明原因時，整行拿掉}}
 
 ## Good Example
 
