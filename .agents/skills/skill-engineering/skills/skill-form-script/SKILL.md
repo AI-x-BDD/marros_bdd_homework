@@ -3,8 +3,6 @@ name: skill-form-script
 description: 把交來的自動化工作，寫成 skill 的 scripts/ 底下跑過、輸入輸出明確的單檔 Python 腳本。撰寫 skill 之 scripts/ 底下的腳本時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # SOP
 
 ## Phase 1 -- 跑過、通過檢查的腳本

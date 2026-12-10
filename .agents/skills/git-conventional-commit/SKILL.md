@@ -5,8 +5,6 @@ description: 照 Conventional Commits 1.0.0 規格寫 git commit 訊息：選型
 
 # Conventional Commits
 
-> 狀態：**已驗證**（學員，2026-12-01）。在本 repo 實際用過：stock-watch、skills、notes 的 commit 都照這份規格寫，用過 `feat`、`fix`、`docs`、`test`、`refactor`、`build`、`chore`，body 寫原因、最後一段是 `Co-Authored-By` trailer。還沒遇過的：破壞性變更、revert。寫成時另用 skill-creator 在臨時的 repo 跑過測試案例。
-
 ## 這個 skill 做什麼
 
 Conventional Commits 是加在 commit 訊息上的一套輕量約定：照固定的結構寫，工具就能從歷史自動產出 CHANGELOG、決定下一個版號。它和 SemVer 搭配，訊息要說出這次是加了功能、修了 bug，還是有破壞性變更。

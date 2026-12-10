@@ -3,8 +3,6 @@ name: skill-run-script
 description: 執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼。任何 skill 的步驟要執行它 scripts/ 底下的 Python 腳本時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # SOP
 
 ## Phase 1 -- 腳本交回的輸出和結束碼

@@ -3,8 +3,6 @@ name: skill-engineering
 description: 建立或優化 skill。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它，或想檢查它的優化預估該不該做時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # 入口
 
 | 使用者要 | 照這份 SOP 做 |

@@ -5,8 +5,6 @@ description: 用雙鑽石（Double Diamond：Discover、Define、Develop、Deliv
 
 # 雙鑽石原則
 
-> 狀態：**已驗證**（學員，2026-12-01）。在本 repo 的 stock-watch 實際用過：9 個需求的 brief 和 scenario 都照這份格式寫在 `stock-watch/features/`，8 個交付過，其中 F1 交付後又回頭，F11 停在定義；需求方說「先做」時，把跳過的收斂點寫進「階段」也跑過。還沒遇過的：需求方逐一確認 brief 和方案（這次都授權先做）。寫成時另用 Anthropic 的 skill-creator 在臨時 repo 和舊版對照測過（情境在 `evals/`）。
-
 ## 這個 skill 做什麼
 
 雙鑽石把設計與創新的過程畫成兩次「先發散、再收斂」。第一顆鑽石找出真正的問題，第二顆鑽石找出可行的解法；原始團隊的說法是：先做對的事，再把事做對。發散是把議題探索得更廣或更深，收斂是採取聚焦的行動。

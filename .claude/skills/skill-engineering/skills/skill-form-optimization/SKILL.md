@@ -3,8 +3,6 @@ name: skill-form-optimization
 description: 把使用者或其他 skill 交來、這次先不做的優化，寫成記明何時該做、到時候怎麼做的優化預估。決定 skill 的某項優化先不做、要留到以後時，或撰寫 skill 之 memo/ 底下的優化預估時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # SOP
 
 ## Phase 1 -- 通過格式檢查的優化預估

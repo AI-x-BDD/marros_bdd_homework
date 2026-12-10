@@ -3,8 +3,6 @@ name: skill-form-rule
 description: 把使用者或其他 skill 交來的規則，寫成每條都附好壞示範的 RuleFile。撰寫 skill 之 rules/ 底下 RuleFile 類型的檔案時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-04）。
-
 # SOP
 
 ## Phase 1 -- 通過格式檢查的 RuleFile

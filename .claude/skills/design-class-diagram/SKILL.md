@@ -3,8 +3,6 @@ name: design-class-diagram
 description: 依需求設計這次要新增、修改、刪除的類別，畫成 Mermaid 類別圖寫進 docs/。寫程式前要先決定類別怎麼組織時使用。
 ---
 
-> 狀態：**未驗證**（2026-12-04）。
-
 # SOP
 
 ## Phase 1 -- 通過檢查的類別圖

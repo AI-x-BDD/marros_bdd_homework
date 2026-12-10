@@ -3,8 +3,6 @@ name: skill-derive-optimization
 description: 評估 skill 的優化預估哪些該做了，擬成使用者確認的優化方案。已寫好、有 memo/優化預估.md 的 skill 要優化之前，或使用者想檢查它有哪些優化預估該做了時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # SOP
 
 ## Phase 1 -- 使用者確認的優化方案

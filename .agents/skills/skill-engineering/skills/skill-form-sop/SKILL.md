@@ -3,8 +3,6 @@ name: skill-form-sop
 description: 把使用者要的流程寫成 skill 的 SOP。當需要撰寫SKILL時，只要涉及到流程（SOP）的撰寫就必須使用此skill。
 ---
 
-> 狀態：**未驗證**（2026-12-04）。
-
 # SOP
 
 ## Phase 1 -- 設計好的 SOP

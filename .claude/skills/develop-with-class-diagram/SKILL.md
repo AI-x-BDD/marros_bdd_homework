@@ -3,8 +3,6 @@ name: develop-with-class-diagram
 description: 寫程式前先用 Mermaid 類別圖提案這次要開發的類別怎麼組織，使用者確認後按圖施工。開發新功能，或改動會新增、修改、刪除類別時使用。
 ---
 
-> 狀態：**未驗證**（2026-12-04）。
-
 # SOP
 
 ## Phase 1 -- 使用者確認過的類別圖

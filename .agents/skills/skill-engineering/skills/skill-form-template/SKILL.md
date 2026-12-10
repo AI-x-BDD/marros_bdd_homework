@@ -3,8 +3,6 @@ name: skill-form-template
 description: 把交來的檔案格式或現成的產出檔，寫成骨架和範例成對的樣板。撰寫 skill 之 templates/ 底下的樣板檔案時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-04）。
-
 # SOP
 
 ## Phase 1 -- 通過格式檢查的樣板

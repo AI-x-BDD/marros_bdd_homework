@@ -3,8 +3,6 @@ name: skill-analyze-root-cause
 description: 找出使用者不滿意的 skill 產出，問題出在哪個 skill 的哪個部位，並分層提出對策。使用者對某個 skill 的產出不滿意，要找出 skill 哪裡出了問題時，必須使用此 skill。
 ---
 
-> 狀態：**未驗證**（2026-12-10）。
-
 # SOP
 
 ## Phase 1 -- 指到 skill 部位、附分層對策的根因分析
