@@ -3,10 +3,10 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>13 項 — ✅ 9 · 📋 2 · ⏳ 1 · ⏸️ 1</summary>
+<summary>14 項 — ✅ 10 · 📋 2 · ⏳ 1 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
-- 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化、依預估優化三個入口各走一次（優化會連帶走到 skill-analyze-root-cause 的分層對策，並寫出第一筆優化紀錄）；第一次推送時走一次 git-squash-before-push，確認壓縮後回寫的 SHA 都對
+- 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、依預估優化兩個入口各走一次
 - ⏳ **SKILL-3** 三支 derive skill（rule、template、script）補上沒指定目標步驟時怎麼挑（等待：SKILL-2 實測到雙鑽石、主幹開發、常規提交、類別圖開發這些 skill）
 - 📋 **SKILL-4** skill-form-template 還表達不了格式本身就用到 `{{` 的檔案（Mermaid 六角形、Jinja、GitHub Actions 的 `${{ }}`、Python f-string 的 `{{`），會和填位符號混在一起；skill-form-script 的腳本樣板目前靠範例不用 f-string 的 `{{` 避開
 - ✅ **SKILL-5** 補一組優化用的 skill：skill-form-optimization 把先不做的優化寫進目標 skill 的 `memo/優化預估.md`，skill-derive-optimization 先評估 skill 現在的發展，再把該做的預估融入優化方案（兩支都未驗證，實測歸 SKILL-2）
@@ -18,5 +18,6 @@
 - ✅ **SKILL-11** skill-engineering 當外觀：十支製作 skill 的子 skill 收進它的 `skills/`，由 SOP 用路徑點名、指定 derive 照哪支 form 寫，不再靠 description 觸發；根因分析改成先寫不變量、每一步問會怎麼破壞、分層列對策和取捨；每次優化在目標 skill 的 `memo/優化紀錄.md` 留一行，標題當 `git log -S` 的錨點；description 只寫交出什麼和何時用（都未驗證，實測歸 SKILL-2）
 - ✅ **SKILL-12** 補 git-squash-before-push：推送前依主題壓縮還沒推的 commit，再把壓縮後的 SHA 回寫進優化紀錄；優化紀錄改以 SHA 為準、標題為輔。步驟引用改成 Phase 底下縮排 Step，跨 Phase 寫「Phase 1 Step 2」（未驗證；兩支腳本在臨時的 repo 跑過，回寫腳本對本 repo 試跑過，10 條紀錄都對到正確的 commit）
 - ✅ **SKILL-13** 外觀依序串接子 skill：derive 系列拆成整理、改寫兩個入口，skill-engineering 依序交給 derive 整理、form 寫檔、derive 改寫，每個子 skill 各開一個子代理、一次一個；skill-derive-optimization 只交使用者確認的優化方案，依預估優化也走改動方案和部位分派。步驟引用一律寫「Phase M Step N」（未驗證；引用檢查和 RuleFile 檢查跑過，整條串接還沒實際走過）
+- ✅ **SKILL-14** git-squash-before-push 第一次走完全程後，用 skill-engineering 的優化入口改它，整條子代理串接也是第一次實際走：推送的選擇只問一次，description 改成要問推不推之前就觸發；分組先用 `--dry-run` 試跑，衝突時卡住的 commit 排在原因第一行。所有 skill 拿掉驗證狀態行
 
 </details>
