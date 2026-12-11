@@ -1,6 +1,6 @@
 ---
 name: build-from-class-diagram
-description: 照確認過的 Mermaid 類別圖逐一實作類別，完工後對照類別圖檢查程式碼。已有確認過的類別圖、要按圖寫程式時使用。
+description: 把確認過的 Mermaid 類別圖寫成和它一致的程式碼。已有確認過的類別圖、要按圖寫程式時使用。
 ---
 
 # SOP
