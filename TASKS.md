@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>16 項 — ✅ 11 · 📋 2 · ⏳ 2 · ⏸️ 1</summary>
+<summary>18 項 — ✅ 11 · 🚧 1 · 📋 2 · ⏳ 3 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、依預估優化兩個入口各走一次
@@ -21,5 +21,7 @@
 - ✅ **SKILL-14** git-squash-before-push 第一次走完全程後，用 skill-engineering 的優化入口改它，整條子代理串接也是第一次實際走：推送的選擇只問一次，description 改成要問推不推之前就觸發；分組先用 `--dry-run` 試跑，衝突時卡住的 commit 排在原因第一行。所有 skill 拿掉驗證狀態行
 - ✅ **SKILL-15** 照使用者審查的三點再走一次優化入口：主幹開發的短命分支等需求方判定階段做完、審查通過才合回主幹，審查要改的改在同一條分支上；兩天（約 16 小時）當檢視任務大小的標準，先記進優化預估，等深度開發 git 工作流時再整合；git-squash-before-push 只併相鄰的 commit、不搬動順序，`--dry-run` 換成只檢查分組的 `--check`；skill-form-script 規定結束碼用 `ExitCode(enum.IntEnum)`、自訂的失敗從 3 起、失敗時 stderr 最後一行印出名稱，既有的 5 支腳本跟著改。README 拿掉驗證狀態
 - ⏳ **SKILL-16** git-squash-before-push 交給 Dotfiles 用，取代已刪掉的全域「相機壓縮」 · 等 git-squash-before-push 開發完
+- 🚧 **SKILL-17** 用 skill-engineering 的依預估優化入口優化它自己：改動方案和整理出的規則、格式存成 repo 以外的暫存檔，對話壓縮或交給子代理時接得上；使用者交代做完再審、或沒人可問時，中途的 ASK 不問，自己定的決定列進結果；散文格式的 skill 保留格式、只改根因落在的段落（`rules/改動的層級.md` Rule 3），不交給 form-sop 整份改寫
+- ⏳ **SKILL-18** 平行開子代理，各在自己的分支用 skill-engineering 優化類別圖的三支 skill，和第一堂課要做的三支 skill（雙鑽石、主幹開發、常規提交），完成後逐條分支審查 · 等 SKILL-17 審查完
 
 </details>
