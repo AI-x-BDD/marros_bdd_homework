@@ -1,6 +1,6 @@
 ---
 name: git-squash-before-push
-description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後的 SHA 回寫進等著它的紀錄。要問使用者推不推，或使用者要推送 commit 之前，必須使用此 skill。
+description: 推送前把還沒推的 commit 依主題壓縮。要問使用者推不推，或使用者要推送 commit 之前，必須使用此 skill。
 ---
 
 # SOP
@@ -29,12 +29,8 @@ description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後�
 5. THINK 檢查建置通過。
    - 如果建置失敗，壓縮不是原因，因為內容和壓縮前一樣，就先不推，把失敗的原因交給使用者。
 
-## Phase 3 -- 回寫好 SHA、推上去的 commit
+## Phase 3 -- 推上去的 commit
 
-1. DELEGATE 執行本 skill 的 `scripts/fill_record_commits.py`，交回填上 SHA 的紀錄，和找不到 commit 的紀錄。
-2. THINK 檢查每條紀錄填的是新增它的那個 commit。
-   - 如果有紀錄找不到 commit，就讓它留著「待回寫」，列進交給使用者的結果。
-3. WRITE 有填上 SHA 的紀錄時，照專案的 commit 規範把它們提交成新的 commit，不併進被它記下的 commit，免得那些 commit 的 SHA 又變。
-4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查要推的 commit 和回寫的紀錄。
+1. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查要推的 commit。
    - 如果有不符合的，就回到點名那份檔案的步驟。
    - 如果都符合，就推上去，推成功後刪掉備份分支。
