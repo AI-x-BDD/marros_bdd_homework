@@ -3,9 +3,11 @@
 # ///
 """替建立或優化 skill 時寫好改動方案的下一步，把方案「改好之後的 SOP」裡的每份 SOP，或直接傳入的 SKILL.md、sops/ 底下的 SOP 檔，畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
 import argparse
+import difflib
 import enum
 import html
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +24,7 @@ VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE|ASK) ")
 PRECONDITION = re.compile(r"^([^，。]*時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
 END_PHRASES = ("到此結束", "不往下做")
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
+SIMILAR = 0.5  # a changed line this similar to an old one in the same diff block counts as rewritten, not added
 
 
 class ExitCode(enum.IntEnum):
@@ -29,6 +32,7 @@ class ExitCode(enum.IntEnum):
     SOURCE_UNREADABLE = 3
     UNDRAWABLE = 4
     OUTPUT_UNWRITABLE = 5
+    BASE_UNREADABLE = 6
 
 
 @dataclass
@@ -40,6 +44,7 @@ class Case:
     kind: str  # back | named | end | action
     target: tuple[int, int] | None = None
     extra: bool = False
+    change: str = ""  # 新增 | 改寫 against --base
 
 
 @dataclass
@@ -48,6 +53,7 @@ class Step:
     text: str
     line_no: int
     cases: list[Case] = field(default_factory=list)
+    change: str = ""  # 新增 | 改寫 against --base
 
 
 @dataclass
@@ -267,6 +273,44 @@ def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
                     )
 
 
+def lines_at(path: Path, base: str) -> list[str] | None:
+    """The file's lines at commit `base`: empty when the file is not there yet, None when git or the commit is unavailable."""
+    def git(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(["git", "-C", str(path.resolve().parent), *args], capture_output=True, encoding="utf-8", errors="replace")
+
+    try:
+        if git("rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode != 0:
+            return None
+        shown = git("show", f"{base}:./{path.name}")
+    except OSError:
+        return None
+    return shown.stdout.splitlines() if shown.returncode == 0 else []
+
+
+def mark_changes(old: Sop, new: Sop) -> None:
+    """Mark each step and sub-case of `new` 新增 or 改寫 against `old`; renumbering alone marks nothing."""
+    def items(sop: Sop) -> list[tuple[Step | Case, tuple[str, str]]]:
+        found: list[tuple[Step | Case, tuple[str, str]]] = []
+        for phase in sop.phases:
+            for step in phase.steps:
+                found.append((step, ("step", step.text)))
+                found += [(case, ("case", f"如果{case.condition}，就{case.result}。")) for case in step.cases]
+        return found
+
+    before = [key for _, key in items(old)]
+    after = items(new)
+    matcher = difflib.SequenceMatcher(None, before, [key for _, key in after], autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal" or tag == "delete":
+            continue
+        for item, (kind, text) in after[j1:j2]:
+            similar = any(
+                old_kind == kind and difflib.SequenceMatcher(None, old_text, text, autojunk=False).ratio() >= SIMILAR
+                for old_kind, old_text in before[i1:i2]
+            )
+            item.change = "改寫" if similar else "新增"
+
+
 def mark_class(text: str) -> str | None:
     matched = MARK.search(text)
     return MARK_CLASS[matched.group(1)] if matched else None
@@ -368,7 +412,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
         for step in phase.steps:
             sid = f"{prefix}P{phase.number}S{step.number}"
             ids.add(sid)
-            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
+            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, MARK_CLASS.get(step.change) or mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
             if step.cases:
                 out.append('<div class="tree">')
                 for case in step.cases:
@@ -384,7 +428,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
                     elif case.kind == "end":
                         tag = '<span class="tag end">■ 結束</span>'
                     out.append(
-                        f'<div class="{classes("case", case.kind, mark_class(case.mark))}"{attrs}>'
+                        f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change) or mark_class(case.mark))}"{attrs}>'
                         f'<div class="cond">如果{fmt(case.condition)}，</div><div class="res">就{fmt(case.result)}。{fmt(case.mark)}{tag}</div></div>'
                     )
                 out.append("</div>")
@@ -547,6 +591,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
 </html>
 """
 COLORS = '<span><i class="lg-box lg-added"></i>方案新增的，標了（新增，問題 N）</span>\n<span><i class="lg-box lg-rewritten"></i>方案改寫的，標了（改寫，問題 N）</span>\n'
+BASE_COLORS = '<span><i class="lg-box lg-added"></i>和 @BASE@ 比，新增的</span>\n<span><i class="lg-box lg-rewritten"></i>和 @BASE@ 比，改寫的</span>\n'
 BACK_MARKERS = "".join(
     f'<marker id="arrow-back-{index}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="{color}"/></marker>\n'
     for index, color in enumerate(BACK_COLORS)
@@ -562,6 +607,7 @@ def main() -> ExitCode:
     )
     parser.add_argument("sources", nargs="+", type=Path, help="改動方案，或 SKILL.md、sops/ 底下的 SOP 檔")
     parser.add_argument("--output", type=Path, help="圖檔路徑；只傳入改動方案時，預設是第一份方案同資料夾的 流程圖.html")
+    parser.add_argument("--base", help="commit；和 SOP 檔在這個 commit 的版本比，新增、改寫的步驟和子情境上色")
     parser.add_argument("--max-problems", type=int, default=30, help="stderr 最多列出幾個畫不出來的問題")
     args = parser.parse_args()
 
@@ -569,6 +615,8 @@ def main() -> ExitCode:
         if any(is_sop_file(path) for path in args.sources):
             parser.error("傳入 SKILL.md 或 sops/ 底下的 SOP 檔時，要用 --output 指定圖檔，免得圖寫進 skill 的資料夾")
         args.output = args.sources[0].parent / "流程圖.html"
+    if args.base and not all(is_sop_file(path) for path in args.sources):
+        parser.error("--base 只用在 SKILL.md 或 sops/ 底下的 SOP 檔")
 
     texts: list[list[str]] = []
     for path in args.sources:
@@ -586,7 +634,15 @@ def main() -> ExitCode:
             blocks = [(sop_file_name(path), [(number + 1, text) for number, text in enumerate(lines)])]
         else:
             blocks = blocks_from_plan(path, lines, source, problems)
-        sops += [parse_sop(name, numbered, source, problems) for name, numbered in blocks]
+        parsed = [parse_sop(name, numbered, source, problems) for name, numbered in blocks]
+        if args.base:
+            old_lines = lines_at(path, args.base)
+            if old_lines is None:
+                print(f"{path}: 讀不到 {args.base} 的版本（不是 git 的 repo、沒有 git，或沒有這個 commit）", file=sys.stderr)
+                return ExitCode.BASE_UNREADABLE
+            old = parse_sop(blocks[0][0], [(number + 1, text) for number, text in enumerate(old_lines)], source, Problems())
+            mark_changes(old, parsed[0])
+        sops += parsed
 
     if problems.items:
         ordered = [message for _, _, message in sorted(problems.items, key=lambda item: (item[0], item[1]))]
@@ -614,7 +670,7 @@ def main() -> ExitCode:
         PAGE.replace("@SOURCES@", "、".join(html.escape(str(path.resolve())) for path in args.sources))
         .replace("@BACKMARKERS@", BACK_MARKERS)
         .replace("@BACKSTRIPES@", BACK_STRIPES)
-        .replace("@COLORS@", COLORS if colored else "")
+        .replace("@COLORS@", (BASE_COLORS.replace("@BASE@", html.escape(args.base)) if args.base else COLORS) if colored else "")
         .replace("@SECTIONS@", "\n".join(sections))
     )
     if output.is_dir() or not output.parent.is_dir() or any(output == path.resolve() for path in args.sources):
