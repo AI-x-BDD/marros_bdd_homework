@@ -19,6 +19,7 @@ MARK = re.compile(r"（(新增|改寫)，問題[^）]*）")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE|ASK) ")
+PRECONDITION = re.compile(r"^([^，。]*時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
 END_PHRASES = ("到此結束", "不往下做")
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
 
@@ -283,11 +284,22 @@ def fmt(text: str) -> str:
     )
 
 
+def precondition(text: str) -> re.Match[str] | None:
+    """The whole-step precondition after the verb, e.g. "方案改了 SOP 時，"; when it fails, the step is skipped."""
+    matched = VERB.match(text)
+    return PRECONDITION.match(text[matched.end():]) if matched else None
+
+
 def step_html(text: str) -> str:
     matched = VERB.match(text)
     if not matched:
         return fmt(text)
-    return f'<span class="verb">{matched.group(1)}</span>{fmt(text[matched.end():])}'
+    verb, rest = matched.group(1), text[matched.end():]
+    chip = f'<span class="verb v-{verb.lower()}">{verb}</span>'
+    pre = PRECONDITION.match(rest)
+    if pre:
+        return f'{chip}<span class="pre">{fmt(pre.group(1))}</span>，{fmt(rest[pre.end():])}'
+    return chip + fmt(rest)
 
 
 BACK_COLORS = ("#e0823d", "#539bf5", "#e275ad", "#57ab5a", "#b083f0", "#c69026", "#39c5cf")
@@ -356,7 +368,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
         for step in phase.steps:
             sid = f"{prefix}P{phase.number}S{step.number}"
             ids.add(sid)
-            out.append(f'<div class="block"><div class="{classes("step", mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
+            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
             if step.cases:
                 out.append('<div class="tree">')
                 for case in step.cases:
@@ -381,7 +393,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
     out.append(f'<div class="done" id="{prefix}DONE">結束</div>')
     body = "".join(out)
 
-    steps = len(re.findall(r'<div class="step(?: [a-z]+)?" id=', body))
+    steps = len(re.findall(r'<div class="step(?: [a-z]+)*" id=', body))
     cases = len(re.findall(r'<div class="case [a-z]+', body))
     assert steps == sum(len(phase.steps) for phase in sop.phases), f"{sop.name}: drew {steps} steps"
     assert cases == sum(len(step.cases) for phase in sop.phases for step in phase.steps), f"{sop.name}: drew {cases} sub-cases"
@@ -398,23 +410,26 @@ PAGE = """<!DOCTYPE html>
 <meta name="color-scheme" content="dark">
 <title>流程圖</title>
 <style>
-:root{--bg:#22272e;--surface:#2d333b;--case:#262c33;--text:#adbac7;--muted:#909dab;--line:#768390;--branch:#6b7684;--edge:#545d68;--chip:#373e47}
+:root{--bg:#22272e;--surface:#2d333b;--case:#262c33;--text:#adbac7;--muted:#909dab;--line:#768390;--branch:#6b7684;--edge:#545d68;--pre:#56d4dd}
 *{box-sizing:border-box}
-body{margin:24px;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--text);background:var(--bg)}
-h1{font-size:20px;margin:0 0 4px}
-.src{color:var(--muted);font-size:12px;margin:0 0 10px;word-break:break-all}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin:0 0 24px}
+body{margin:24px;font:14pt/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--text);background:var(--bg)}
+h1{font-size:1.45em;margin:0 0 4px}
+.src{color:var(--muted);font-size:.8em;margin:0 0 10px;word-break:break-all}
+.legend{font-size:.86em;color:var(--muted);margin:0 0 28px}
+.lg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 6px}
+.lg-row>b{color:var(--text);min-width:3em}
 .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
 .lg-trunk{width:24px;height:3px;background:var(--muted)}
 .lg-step{width:24px;height:2px;background:var(--line)}
 .lg-branch{width:24px;height:2px;background:var(--branch)}
 .lg-back{width:42px;height:3px;background:linear-gradient(90deg,@BACKSTRIPES@)}
-.lg-added,.lg-rewritten{width:14px;height:12px;border-radius:3px;border:1.5px solid}
+.lg-box{width:16px;height:13px;border-radius:3px;border:1.5px solid var(--edge);background:var(--surface)}
+.lg-optional{border-style:dashed}
 .lg-added{background:#273b2f;border-color:#57ab5a}
 .lg-rewritten{background:#3a3222;border-color:#c69026}
 section{margin:0 0 48px}
-h2{font-size:16px;margin:0 0 14px}
-h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:13px}
+h2{font-size:1.15em;margin:0 0 14px}
+h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:.8em}
 .entry{color:var(--muted)}
 .canvas{position:relative;width:max-content}
 .wires{position:absolute;left:0;top:0;overflow:visible}
@@ -426,20 +441,28 @@ h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:13px}
 .dot{fill:var(--muted)}
 .flow{position:relative}
 .phase{padding:0 0 28px 28px}
-.phase-head{width:496px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
+.phase-head{width:676px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
 .narr{font-weight:400;color:var(--muted);margin-top:2px}
 .steps{margin:24px 0 0 36px}
 .block{margin:0 0 24px}
 .block:last-child{margin-bottom:0}
-.step{width:460px;background:var(--surface);border:1.5px solid var(--edge);border-radius:8px;padding:8px 12px}
+.step{width:640px;background:var(--surface);border:1.5px solid var(--edge);border-radius:8px;padding:8px 12px}
+.step.optional{border-style:dashed}
+.pre{color:var(--pre);font-weight:600}
 .no{font-weight:700;margin-right:6px}
-.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:var(--chip);border-radius:4px;padding:0 5px;margin-right:6px}
+.verb{display:inline-block;font:600 .76em/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--text);border:1.5px solid var(--v);border-radius:4px;padding:0 5px;margin-right:6px;vertical-align:1px}
+.v-read{--v:#6cb6ff}
+.v-research{--v:#eac55f}
+.v-write{--v:#8ddb8c}
+.v-think{--v:#dcbdfb}
+.v-delegate{--v:#f69d50}
+.v-ask{--v:#fc8dc7}
 .tree{margin:12px 0 0 70px}
-.case{width:390px;background:var(--case);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.case{width:570px;background:var(--case);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:.95em}
 .case.back{border-right:3px solid var(--c)}
 .case:last-child{margin-bottom:0}
 .cond{font-weight:600}
-.tag{display:inline-block;font-size:11.5px;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
+.tag{display:inline-block;font-size:.8em;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
 .tag.back{color:var(--c);border-color:var(--c)}
 .tag.named{color:#b083f0;border-color:#6e40c9}
 .tag.end{color:#e5534b;border-color:#ad2e2c}
@@ -447,7 +470,7 @@ h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:13px}
 .step.rewritten,.case.rewritten{background:#3a3222;border-color:#c69026}
 .case.back.added,.case.back.rewritten{border-right-color:var(--c)}
 .done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;background:var(--surface)}
-code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,.3);border-radius:3px;padding:0 3px;word-break:break-all}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,.3);border-radius:3px;padding:0 3px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -457,11 +480,24 @@ code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,12
 <h1>流程圖</h1>
 <p class="src">來源：@SOURCES@</p>
 <div class="legend">
+<div class="lg-row"><b>線</b>
 <span><i class="lg-trunk"></i>Phase 的主幹</span>
 <span><i class="lg-step"></i>步驟的主幹，往下就是其他情況</span>
 <span><i class="lg-branch"></i>這一步的 if-then</span>
-<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣和標籤同色</span>
-@COLORS@</div>
+<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣和標籤同色</span></div>
+<div class="lg-row"><b>框</b>
+<span><i class="lg-box lg-optional"></i>虛線框、<span class="pre">青色字</span>：這一步的前提，不成立就整步不做</span></div>
+<div class="lg-row"><b>動詞</b>
+<span><span class="verb v-read">READ</span>讀取檔案</span>
+<span><span class="verb v-research">RESEARCH</span>尋訪外部資源</span>
+<span><span class="verb v-write">WRITE</span>撰寫檔案</span>
+<span><span class="verb v-think">THINK</span>延伸思考</span>
+<span><span class="verb v-delegate">DELEGATE</span>委派給腳本或其他 skill</span>
+<span><span class="verb v-ask">ASK</span>交給使用者決定</span></div>
+<div class="lg-row"><b>底色</b>
+<span><i class="lg-box"></i>Phase、步驟和情境的卡片</span>
+@COLORS@<span><code>灰底</code>檔名、路徑和指令</span></div>
+</div>
 @SECTIONS@
 <script>
 (function(){
@@ -510,7 +546,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
 </body>
 </html>
 """
-COLORS = '<span><i class="lg-added"></i>標了（新增，問題 N）</span>\n<span><i class="lg-rewritten"></i>標了（改寫，問題 N）</span>\n'
+COLORS = '<span><i class="lg-box lg-added"></i>方案新增的，標了（新增，問題 N）</span>\n<span><i class="lg-box lg-rewritten"></i>方案改寫的，標了（改寫，問題 N）</span>\n'
 BACK_MARKERS = "".join(
     f'<marker id="arrow-back-{index}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="{color}"/></marker>\n'
     for index, color in enumerate(BACK_COLORS)
