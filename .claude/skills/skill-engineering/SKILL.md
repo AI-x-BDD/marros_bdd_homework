@@ -8,6 +8,5 @@ description: 建立或優化 skill。要建立新的 skill，或使用者對某�
 | 使用者要 | 照這份 SOP 做 |
 |---|---|
 | 建立新的 skill | `sops/建立.md` |
-| 優化使用者不滿意的既有 skill | `sops/優化.md` |
-| 依優化預估優化既有的 skill | `sops/依預估優化.md` |
+| 優化既有的 skill，連同它的優化預估一起看 | `sops/優化.md` |
 | 同時建立或優化好幾個 skill | `sops/多個skill.md` |
