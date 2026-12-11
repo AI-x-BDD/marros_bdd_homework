@@ -1,6 +1,6 @@
 ---
 name: git-conventional-commit
-description: 照 Conventional Commits 1.0.0 寫好 git commit 訊息再提交，讓工具照型別算出 CHANGELOG 和版號。每次要 git commit、寫或修改 commit 訊息、squash、amend、revert 之前都先用；檢查別人寫的 commit 訊息合不合規格時也用。型別決定 CHANGELOG 和版號，所以就算只是一行小改動也要用。
+description: 照 Conventional Commits 1.0.0 寫好 git commit 訊息再提交，讓工具照型別算出 CHANGELOG 和版號。每次要 git commit、寫或修改 commit 訊息、squash、amend、revert 之前都先用，就算只是一行小改動也要用；檢查別人寫的 commit 訊息合不合規格時也用。
 ---
 
 # 入口
