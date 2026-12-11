@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替建立或優化 skill 時寫好改動方案的下一步，把方案「改好之後的 SOP」裡的每份 SOP，或直接傳入的 SKILL.md、sops/ 底下的 SOP 檔，畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
+"""替建立或優化 skill 時，把寫好的 SKILL.md、sops/ 底下的 SOP 檔畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去；加上 --base 時，和 SOP 檔在那個 commit 的版本比，新增、改寫的步驟和子情境上色。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
 import argparse
 import difflib
 import enum
@@ -12,12 +12,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-PLAN_SECTION = "## 改好之後的 SOP"
 FENCE_OPEN = re.compile(r"^(`{3,})(.*)$")
 PHASE = re.compile(r"^## Phase (\d+) -- (.+)$")
 STEP = re.compile(r"^(\d+)\. (.+)$")
-CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。(?P<mark>（(?:新增|改寫)，問題[^）]*）)?$")
-MARK = re.compile(r"（(新增|改寫)，問題[^）]*）")
+CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。$")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE|ASK) ")
@@ -40,7 +38,6 @@ class Case:
     line_no: int
     condition: str
     result: str
-    mark: str
     kind: str  # back | named | end | action
     target: tuple[int, int] | None = None
     extra: bool = False
@@ -89,69 +86,11 @@ def fence_closer(marker: str) -> re.Pattern[str]:
     return re.compile(r"^`{%d,}\s*$" % len(marker))
 
 
-def is_sop_file(path: Path) -> bool:
-    return path.name == "SKILL.md" or path.parent.name == "sops"
-
-
 def sop_file_name(path: Path) -> str:
     resolved = path.resolve()
     if resolved.name == "SKILL.md":
         return f"{resolved.parent.name}/SKILL.md"
-    return f"{resolved.parent.parent.name}/sops/{resolved.name}"
-
-
-def blocks_from_plan(path: Path, lines: list[str], source: int, problems: Problems) -> list[tuple[str, list[tuple[int, str]]]]:
-    """Each fenced block under the plan's 「改好之後的 SOP」 section, named by the ### heading before it."""
-    start, closer = None, None
-    for index, line in enumerate(lines):
-        if closer:
-            if closer.match(line):
-                closer = None
-            continue
-        opened = FENCE_OPEN.match(line)
-        if opened:
-            closer = fence_closer(opened.group(1))
-        elif line.startswith(PLAN_SECTION):
-            start = index
-            break
-    if start is None:
-        problems.add(source, 0, f"{path.name}：找不到「{PLAN_SECTION}」段落")
-        return []
-
-    blocks: list[tuple[str, list[tuple[int, str]]]] = []
-    title, title_line, unclosed = None, 0, False
-    index = start + 1
-    while index < len(lines):
-        line = lines[index]
-        opened = FENCE_OPEN.match(line)
-        if opened:
-            closing = fence_closer(opened.group(1))
-            end = index + 1
-            while end < len(lines) and not closing.match(lines[end]):
-                end += 1
-            if end >= len(lines):
-                problems.at(source, path.name, index + 1, "SOP 區塊沒有收尾的圍欄", line)
-                unclosed = True
-                break
-            name = title or f"改好之後的 SOP 第 {len(blocks) + 1} 個區塊"
-            blocks.append((name, [(number + 1, lines[number]) for number in range(index + 1, end)]))
-            title = None
-            index = end + 1
-            continue
-        if line.startswith("## ") or line.startswith("# "):
-            break
-        if line.startswith("### "):
-            if title is not None:
-                problems.at(source, path.name, title_line, "標題底下沒有 SOP 區塊", lines[title_line - 1])
-            title, title_line = line[4:].replace("`", "").strip(), index + 1
-        elif line.strip():
-            problems.at(source, path.name, index + 1, "SOP 區塊以外的文字", line)
-        index += 1
-    if title is not None:
-        problems.at(source, path.name, title_line, "標題底下沒有 SOP 區塊", lines[title_line - 1])
-    if not blocks and not unclosed:
-        problems.add(source, start + 1, f"{path.name} 第 {start + 1} 行：段落裡沒有 SOP 區塊")
-    return blocks
+    return f"{resolved.parent.parent.name}/{resolved.parent.name}/{resolved.name}"
 
 
 def sop_region(numbered: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], bool]:
@@ -231,20 +170,20 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
 
 
 def classify_case(matched: re.Match[str], line_no: int) -> Case | str | None:
-    condition, result, mark = matched.group("cond").strip(), matched.group("result").strip(), matched.group("mark") or ""
+    condition, result = matched.group("cond").strip(), matched.group("result").strip()
     backs = BACK.findall(result)
     if len(backs) > 1:
         return "many"
     if backs:
         target = (int(backs[0][0]), int(backs[0][1]))
         bare = f"回到 Phase {target[0]} Step {target[1]}"
-        return Case(line_no, condition, result, mark, "back", target, result != bare)
+        return Case(line_no, condition, result, "back", target, result != bare)
     if named := NAMED_BACK.search(result):
-        return Case(line_no, condition, result, mark, "named", extra=result != named.group(0))
+        return Case(line_no, condition, result, "named", extra=result != named.group(0))
     if "回到" in result:
         return None
     kind = "end" if any(phrase in result for phrase in END_PHRASES) else "action"
-    return Case(line_no, condition, result, mark, kind)
+    return Case(line_no, condition, result, kind)
 
 
 def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
@@ -309,11 +248,6 @@ def mark_changes(old: Sop, new: Sop) -> None:
                 for old_kind, old_text in before[i1:i2]
             )
             item.change = "改寫" if similar else "新增"
-
-
-def mark_class(text: str) -> str | None:
-    matched = MARK.search(text)
-    return MARK_CLASS[matched.group(1)] if matched else None
 
 
 def classes(*names: str | None) -> str:
@@ -412,7 +346,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
         for step in phase.steps:
             sid = f"{prefix}P{phase.number}S{step.number}"
             ids.add(sid)
-            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, MARK_CLASS.get(step.change) or mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
+            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, MARK_CLASS.get(step.change))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
             if step.cases:
                 out.append('<div class="tree">')
                 for case in step.cases:
@@ -428,8 +362,8 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
                     elif case.kind == "end":
                         tag = '<span class="tag end">■ 結束</span>'
                     out.append(
-                        f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change) or mark_class(case.mark))}"{attrs}>'
-                        f'<div class="cond">如果{fmt(case.condition)}，</div><div class="res">就{fmt(case.result)}。{fmt(case.mark)}{tag}</div></div>'
+                        f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change))}"{attrs}>'
+                        f'<div class="cond">如果{fmt(case.condition)}，</div><div class="res">就{fmt(case.result)}。{tag}</div></div>'
                     )
                 out.append("</div>")
             out.append("</div>")
@@ -590,7 +524,6 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
 </body>
 </html>
 """
-COLORS = '<span><i class="lg-box lg-added"></i>方案新增的，標了（新增，問題 N）</span>\n<span><i class="lg-box lg-rewritten"></i>方案改寫的，標了（改寫，問題 N）</span>\n'
 BASE_COLORS = '<span><i class="lg-box lg-added"></i>和 @BASE@ 比，新增的</span>\n<span><i class="lg-box lg-rewritten"></i>和 @BASE@ 比，改寫的</span>\n'
 BACK_MARKERS = "".join(
     f'<marker id="arrow-back-{index}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="{color}"/></marker>\n'
@@ -605,18 +538,11 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("sources", nargs="+", type=Path, help="改動方案，或 SKILL.md、sops/ 底下的 SOP 檔")
-    parser.add_argument("--output", type=Path, help="圖檔路徑；只傳入改動方案時，預設是第一份方案同資料夾的 流程圖.html")
+    parser.add_argument("sources", nargs="+", type=Path, help="SKILL.md 或 sops/ 底下的 SOP 檔")
+    parser.add_argument("--output", type=Path, required=True, help="圖檔路徑，放在 skill 的資料夾以外")
     parser.add_argument("--base", help="commit；和 SOP 檔在這個 commit 的版本比，新增、改寫的步驟和子情境上色")
     parser.add_argument("--max-problems", type=int, default=30, help="stderr 最多列出幾個畫不出來的問題")
     args = parser.parse_args()
-
-    if args.output is None:
-        if any(is_sop_file(path) for path in args.sources):
-            parser.error("傳入 SKILL.md 或 sops/ 底下的 SOP 檔時，要用 --output 指定圖檔，免得圖寫進 skill 的資料夾")
-        args.output = args.sources[0].parent / "流程圖.html"
-    if args.base and not all(is_sop_file(path) for path in args.sources):
-        parser.error("--base 只用在 SKILL.md 或 sops/ 底下的 SOP 檔")
 
     texts: list[list[str]] = []
     for path in args.sources:
@@ -630,19 +556,15 @@ def main() -> ExitCode:
     problems = Problems()
     sops: list[Sop] = []
     for source, (path, lines) in enumerate(zip(args.sources, texts)):
-        if is_sop_file(path):
-            blocks = [(sop_file_name(path), [(number + 1, text) for number, text in enumerate(lines)])]
-        else:
-            blocks = blocks_from_plan(path, lines, source, problems)
-        parsed = [parse_sop(name, numbered, source, problems) for name, numbered in blocks]
+        name = sop_file_name(path)
+        sop = parse_sop(name, [(number + 1, text) for number, text in enumerate(lines)], source, problems)
         if args.base:
             old_lines = lines_at(path, args.base)
             if old_lines is None:
                 print(f"{path}: 讀不到 {args.base} 的版本（不是 git 的 repo、沒有 git，或沒有這個 commit）", file=sys.stderr)
                 return ExitCode.BASE_UNREADABLE
-            old = parse_sop(blocks[0][0], [(number + 1, text) for number, text in enumerate(old_lines)], source, Problems())
-            mark_changes(old, parsed[0])
-        sops += parsed
+            mark_changes(parse_sop(name, [(number + 1, text) for number, text in enumerate(old_lines)], source, Problems()), sop)
+        sops.append(sop)
 
     if problems.items:
         ordered = [message for _, _, message in sorted(problems.items, key=lambda item: (item[0], item[1]))]
@@ -670,7 +592,7 @@ def main() -> ExitCode:
         PAGE.replace("@SOURCES@", "、".join(html.escape(str(path.resolve())) for path in args.sources))
         .replace("@BACKMARKERS@", BACK_MARKERS)
         .replace("@BACKSTRIPES@", BACK_STRIPES)
-        .replace("@COLORS@", (BASE_COLORS.replace("@BASE@", html.escape(args.base)) if args.base else COLORS) if colored else "")
+        .replace("@COLORS@", BASE_COLORS.replace("@BASE@", html.escape(args.base)) if colored else "")
         .replace("@SECTIONS@", "\n".join(sections))
     )
     if output.is_dir() or not output.parent.is_dir() or any(output == path.resolve() for path in args.sources):
