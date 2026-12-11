@@ -5,15 +5,22 @@
 
 紀錄以「## 」開頭的標題分段；從目前分支的歷史找出最早新增這個標題的 commit，換成它的 SHA。
 所以要先壓縮好、提交好紀錄再回寫。印出每條填好的紀錄和找不到 commit 的紀錄。
-結束碼 0 是都填好了或沒有要填的、1 是有紀錄找不到 commit（多半是還沒提交）、2 是不在 git repo。
 """
 import argparse
+import enum
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 PENDING = re.compile(r"^- commit：待回寫\s*$")
+
+
+class ExitCode(enum.IntEnum):
+    OK = 0
+    FOLDER_NOT_FOUND = 3
+    HISTORY_UNREADABLE = 4
+    RECORD_COMMIT_NOT_FOUND = 5
 
 
 def git(*args: str) -> str:
@@ -51,12 +58,22 @@ def fill(files: list[Path], lines_out: list[str]) -> int:
     return missing
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main() -> ExitCode:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("roots", nargs="*", type=Path, default=[Path(".")], help="要找記錄檔的資料夾，預設是目前的資料夾")
     parser.add_argument("--name", default="優化紀錄.md", help="記錄檔的檔名，只找 memo/ 底下的")
     parser.add_argument("--max-lines", type=int, default=30, help="最多列出幾條紀錄")
     args = parser.parse_args()
+
+    lost = [root for root in args.roots if not root.is_dir()]
+    for root in lost:
+        print(f"{root}: 找不到這個資料夾", file=sys.stderr)
+    if lost:
+        return ExitCode.FOLDER_NOT_FOUND
 
     lines_out: list[str] = []
     files = sorted({path.resolve() for root in args.roots for path in root.rglob(args.name) if path.parent.name == "memo"})
@@ -64,7 +81,7 @@ def main() -> int:
         missing = fill(files, lines_out)
     except RuntimeError as error:
         print(error, file=sys.stderr)
-        return 2
+        return ExitCode.HISTORY_UNREADABLE
 
     if not lines_out:
         print("沒有待回寫的紀錄")
@@ -72,8 +89,11 @@ def main() -> int:
         print(line)
     if len(lines_out) > args.max_lines:
         print(f"另有 {len(lines_out) - args.max_lines} 條未列出；需要時用 --max-lines 調高")
-    return 1 if missing else 0
+    return ExitCode.RECORD_COMMIT_NOT_FOUND if missing else ExitCode.OK
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code != ExitCode.OK:
+        print(f"結束碼 {code.value} {code.name}", file=sys.stderr)
+    sys.exit(code)

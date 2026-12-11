@@ -1,11 +1,17 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替找根因時決定重演的範圍，列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。結束碼 0 是列好了、2 是讀不到 SKILL.md。"""
+"""替找根因時決定重演的範圍，列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。"""
 import argparse
+import enum
 import re
 import sys
 from pathlib import Path
+
+
+class ExitCode(enum.IntEnum):
+    OK = 0
+    SKILL_UNREADABLE = 3
 
 
 def skill_text(skill_dir: Path) -> str:
@@ -35,8 +41,12 @@ def capped(names: list[str], limit: int) -> str:
     return shown
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main() -> ExitCode:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("skill_dirs", nargs="+", type=Path, help="要列出點名關係的 skill 資料夾，資料夾裡要有 SKILL.md")
     parser.add_argument("--max-names", type=int, default=20, help="每一行最多列出幾個 skill")
     args = parser.parse_args()
@@ -47,7 +57,7 @@ def main() -> int:
             texts[skill_dir] = skill_text(skill_dir)
         except OSError as error:
             print(f"{skill_dir}: 讀不到 SKILL.md（{error.strerror}）", file=sys.stderr)
-            return 2
+            return ExitCode.SKILL_UNREADABLE
 
     for skill_dir, text in texts.items():
         name = skill_dir.resolve().name
@@ -64,8 +74,11 @@ def main() -> int:
         callers = [other for other, other_text in siblings.items() if mentions(other_text, name)]
         print(f"{name}: 點名的 skill：{capped(calls, args.max_names)}")
         print(f"{name}: 被點名：{capped(callers, args.max_names)}")
-    return 0
+    return ExitCode.OK
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code != ExitCode.OK:
+        print(f"結束碼 {code.value} {code.name}", file=sys.stderr)
+    sys.exit(code)

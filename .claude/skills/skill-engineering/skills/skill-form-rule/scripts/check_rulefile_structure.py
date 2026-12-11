@@ -1,8 +1,9 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替寫 RuleFile 的最後一步，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」，結束碼 0 是沒有問題、1 是有問題、2 是讀不到檔案。"""
+"""替寫 RuleFile 的最後一步，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」。"""
 import argparse
+import enum
 import re
 import sys
 from pathlib import Path
@@ -10,6 +11,12 @@ from pathlib import Path
 RULE_HEADING = re.compile(r"^# Rule (\d+) - \S")
 LEVEL_LINE = re.compile(r"^- Level：(MUST|SHOULD|MAY)$")
 FENCE = re.compile(r"^(`{3,})(.*)$")
+
+
+class ExitCode(enum.IntEnum):
+    OK = 0
+    RULEFILE_UNREADABLE = 3
+    BAD_STRUCTURE = 4
 
 
 def top_level_lines(text: str) -> tuple[list[tuple[int, str]], bool]:
@@ -59,8 +66,12 @@ def check(path: Path, text: str) -> list[str]:
     return problems
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main() -> ExitCode:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("rulefiles", type=Path, nargs="+", help="要檢查的 RuleFile")
     parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個問題")
     args = parser.parse_args()
@@ -71,14 +82,17 @@ def main() -> int:
             text = path.read_text(encoding="utf-8")
         except OSError as error:
             print(f"{path}: 讀不到檔案（{error.strerror}）", file=sys.stderr)
-            return 2
+            return ExitCode.RULEFILE_UNREADABLE
         problems.extend(check(path, text))
     for problem in problems[: args.max_problems]:
         print(problem)
     if len(problems) > args.max_problems:
         print(f"另有 {len(problems) - args.max_problems} 個問題未列出；需要時用 --max-problems 調高")
-    return 1 if problems else 0
+    return ExitCode.BAD_STRUCTURE if problems else ExitCode.OK
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code != ExitCode.OK:
+        print(f"結束碼 {code.value} {code.name}", file=sys.stderr)
+    sys.exit(code)

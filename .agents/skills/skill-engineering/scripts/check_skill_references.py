@@ -1,14 +1,21 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替建立或優化 skill 的最後檢查，列出 skill 點名了卻不存在的檔案，和沒有步驟點名的檔案；SKILL.md 和 sops/ 底下的 SOP 都算點名，skills/ 底下的子 skill 只看它的 SKILL.md。結束碼 0 是沒有問題、1 是有問題、2 是讀不到 SKILL.md。"""
+"""替建立或優化 skill 的最後檢查，列出 skill 點名了卻不存在的檔案，和沒有步驟點名的檔案；SKILL.md 和 sops/ 底下的 SOP 都算點名，skills/ 底下的子 skill 只看它的 SKILL.md。"""
 import argparse
+import enum
 import re
 import sys
 from pathlib import Path
 
 PART_DIRS = ("rules", "templates", "scripts", "sops")
 NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|sops|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+)`")
+
+
+class ExitCode(enum.IntEnum):
+    OK = 0
+    SKILL_UNREADABLE = 3
+    BAD_REFERENCES = 4
 
 
 def step_sources(skill_dir: Path) -> dict[str, str]:
@@ -31,8 +38,12 @@ def part_files(skill_dir: Path) -> list[str]:
     return found
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main() -> ExitCode:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument("skill_dirs", nargs="+", type=Path, help="要檢查的 skill 資料夾，資料夾裡要有 SKILL.md")
     parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個不存在或沒有步驟點名的檔案")
     args = parser.parse_args()
@@ -43,7 +54,7 @@ def main() -> int:
             sources = step_sources(skill_dir)
         except OSError as error:
             print(f"{skill_dir}: 讀不到 SKILL.md 或 sops/ 底下的 SOP（{error.strerror}）", file=sys.stderr)
-            return 2
+            return ExitCode.SKILL_UNREADABLE
         name = skill_dir.resolve().name
         named = set()
         found = []
@@ -61,8 +72,11 @@ def main() -> int:
         print(problem)
     if len(problems) > args.max_problems:
         print(f"另有 {len(problems) - args.max_problems} 個問題未列出；需要時用 --max-problems 調高")
-    return 1 if problems else 0
+    return ExitCode.BAD_REFERENCES if problems else ExitCode.OK
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    code = main()
+    if code != ExitCode.OK:
+        print(f"結束碼 {code.value} {code.name}", file=sys.stderr)
+    sys.exit(code)
