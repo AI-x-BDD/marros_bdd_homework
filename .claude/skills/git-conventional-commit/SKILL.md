@@ -11,6 +11,7 @@ description: 照 Conventional Commits 1.0.0 寫好 git commit 訊息再提交，
 | 把改動提交成 commit，包括 squash 成一則、別的流程走到提交的那一步 | `sops/提交.md` |
 | 改掉已經提交、型別或訊息寫錯的 commit | `sops/修正.md` |
 | 撤回之前的 commit | `sops/撤回.md` |
+| 檢查已經提交的 commit 訊息合不合規格 | `sops/檢查.md` |
 
 # 依據
 
