@@ -19,6 +19,7 @@ description: 把使用者要的流程寫成 skill 的 SOP。當需要撰寫SKILL
    - 如果只有一個入口，就參照本 skill 的 `templates/SKILL-SOP.example.md`，照 `templates/SKILL-SOP.md` 寫 SOP。
    - 如果有多個入口，就參照 `templates/SKILL-入口.example.md`，照 `templates/SKILL-入口.md` 寫入口表。
    - 如果目標 SKILL.md 已經存在，就照樣板的結構改寫，併進設計的舊流程段落一併刪掉。
+   - 如果目標 skill 的內容改寫自外部來源，就把出處和授權寫進它的 `memo/授權宣告.md`，讓 SKILL.md 和 SOP 只留執行時要讀的內容。
 2. WRITE 參照本 skill 的 `templates/SKILL-SOP.example.md`，照 `templates/SKILL-SOP.md` 的 `# SOP` 段，把入口表上每個入口的 SOP 寫成目標 skill 的 `sops/<入口>.md`，讓 agent 只讀選定的那一份。
    - 如果有入口已經不在入口表上，就刪掉它的 SOP 檔。
 3. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查目標 SKILL.md 和 `sops/` 底下的 SOP。
