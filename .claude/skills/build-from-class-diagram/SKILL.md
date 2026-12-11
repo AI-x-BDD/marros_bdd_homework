@@ -7,5 +7,6 @@ description: 把確認過的 Mermaid 類別圖寫成和它一致的程式碼。�
 
 ## Phase 1 -- 和類別圖一致的程式碼
 
-1. WRITE 依照本 skill 的 `rules/按圖施工.md`，逐一實作類別圖上的類別。
-2. THINK 對照類別圖，以及本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查全部類別；有不符合的，回到 Phase 1 Step 1。
+1. WRITE 依照本 skill 的 `rules/按圖施工.md`，照類別圖，在程式裡新增、修改、刪除類別，讓類別圖的設計落到程式裡。
+2. THINK 對照類別圖，以及本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查程式裡和圖上每個類別對應的地方，讓交出的程式和類別圖對得上。
+   - 如果有不符合的，就回到 Phase 1 Step 1。
