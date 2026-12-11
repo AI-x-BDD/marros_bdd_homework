@@ -160,10 +160,10 @@
 - 一個出版書稿的 skill，底下有校對和排版兩個子 skill：外層先交給校對，檢查過再交給排版。
 
 ```markdown
-1. DELEGATE 開子代理執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
+1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
 2. THINK 對照原稿，檢查校對只改了錯字、沒有改動內容。
    - 如果有改動內容，就回到 Phase 1 Step 1。
-3. DELEGATE 開子代理執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
+3. DELEGATE 執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
 ```
 
 ## Bad Example
@@ -174,53 +174,49 @@
 1. DELEGATE 把書稿交給本 skill 的 `skills/proofread/SKILL.md`，並指定它校對完交給 `skills/typeset/SKILL.md` 排版，交回排好版的 PDF。
 ```
 
-# Rule 8 - 交給子 skill 時開子代理
+# Rule 8 - 交給子 skill 時，由同一個代理照它的 SOP 做
 
 - Level：MUST
-- 外層 skill 把工作交給自己 `skills/` 底下的子 skill 時，寫明開一個子代理執行它。
-- 理由：子 skill 在外層的 context 裡執行，它寫的「本 skill 的 `rules/`」會和外層的 `rules/` 混在一起，檢查時對照錯檔案。
+- 外層把工作交給自己 `skills/` 底下的子 skill 時，DELEGATE 寫「執行本 skill 的 `skills/<子 skill>/SKILL.md`」，不寫「開子代理」。
+- 理由：同一個代理讀那份 SKILL.md，照它的 SOP 做完，再回到外層的下一步；前面定好的決定接得上，讀過的檔案也不必重讀。子 skill 寫的「本 skill」，指那份 SKILL.md 所在的資料夾，它最後的檢查對照的是自己的 `rules/` 和 `templates/`，不會混到外層的規則。
 
 ## Good Example
 
-- 一個準備報稅的 skill，把收據分類交給子 skill：開子代理執行，子 skill 最後對照的是它自己的 `rules/`。
+- 一個準備報稅的 skill，把收據分類交給子 skill：同一個代理讀分類的 SKILL.md 照做，Phase 1 Step 1 和使用者定好的扣除項目接得上，分類最後對照的是 `skills/sort-receipts/rules/`。
 
 ```markdown
-1. DELEGATE 開子代理執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
+2. DELEGATE 執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
 ```
 
 ## Bad Example
 
-- 同一步直接在報稅 skill 的 context 裡讀子 skill 來做；子 skill 最後一步「對照本 skill `rules/` 底下的全部檔案」，拿到的是報稅 skill 的申報規則，分類有沒有照分類規則，沒人檢查。
+- 同一步寫明開子代理；子代理重讀一遍收據，Phase 1 Step 1 定好的扣除項目，交辦這句話沒寫到，分類時就沒照著分。
 
 ```markdown
-1. DELEGATE 把今年的收據交給本 skill 的 `skills/sort-receipts/SKILL.md`，交回分好類的收據清單。
+2. DELEGATE 開子代理執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
 ```
 
-# Rule 9 - 同一時間只有一個子代理在執行
+# Rule 9 - 非開子代理不可時寫明理由，一次只開一個
 
 - Level：MUST
-- 子代理執行時，外層不開下一個子代理，自己也不往下做，等它交回再往下。
-- 一步要交給好幾個子 skill 時，寫明等前一個交回再開下一個，不只寫「依序」。
-- 理由：子代理各自讀檔、改完再寫回；兩個同時改同一份檔案，後寫回的可能蓋掉先寫回的改動，而且不會報錯。只寫「依序」，子代理在背景執行時，可能照順序一個接一個開出去，卻沒等前一個做完。
+- 只有同一個代理做不到的事才開子代理，例如要確認產出不靠這次對話的 context 也做得出來；開子代理的步驟寫明為什麼非開不可。
+- 一步要開好幾個子代理時，寫明等前一個交回再開下一個；子代理執行時，外層自己也不往下做。
+- 理由：沒寫理由，開不開就看執行時的感覺，每開一個都要重讀一遍檔案。子代理各自讀檔、改完再寫回；兩個同時改同一份檔案，後寫回的可能蓋掉先寫回的改動，而且不會報錯。
 
 ## Good Example
 
-- 一個寫產品型錄的 skill，規格和價格交給兩個子 skill，兩個都改 `catalog.md`：等填規格的交回，才開填價格的。
+- 一個出考卷的 skill，要確認題目不靠出題的過程也答得出來：開一個子代理作答，寫明出題的代理讀過答案、自己作答證明不了什麼。
 
 ```markdown
-3. DELEGATE 把型錄交給兩個子 skill，一個開一個子代理，等前一個交回再開下一個，交回填好規格和價格的 `catalog.md`。
-   - 如果是規格，就交給本 skill 的 `skills/fill-specs/SKILL.md`。
-   - 如果是價格，就交給 `skills/fill-prices/SKILL.md`。
+4. DELEGATE 開一個子代理作答 Phase 1 Step 3 寫好的 A 卷和 B 卷，只給它考卷，不給答案和出題的過程，交回寫進 `作答紀錄.md` 的作答：出題的代理讀過答案，自己作答證明不了考生答得出來。
 ```
 
 ## Bad Example
 
-- 同一步同時開兩個子代理；兩個都讀到還沒填的 `catalog.md`，填價格的後寫回，蓋掉了剛填好的規格。
+- 同一步同時開兩個子代理，也沒寫為什麼非開不可；兩個都讀到空的 `作答紀錄.md`，B 卷的後寫回，蓋掉了 A 卷的作答。
 
 ```markdown
-3. DELEGATE 把型錄交給兩個子 skill，同時開兩個子代理，交回填好規格和價格的 `catalog.md`。
-   - 如果是規格，就交給本 skill 的 `skills/fill-specs/SKILL.md`。
-   - 如果是價格，就交給 `skills/fill-prices/SKILL.md`。
+4. DELEGATE 同時開兩個子代理，只給考卷，不給答案和出題的過程，各作答 Phase 1 Step 3 寫好的 A 卷和 B 卷，交回寫進 `作答紀錄.md` 的作答。
 ```
 
 # Rule 10 - ASK 不因為叫不到使用者而略過，在子代理裡就交回給叫它的一方
