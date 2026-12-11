@@ -365,61 +365,62 @@ PAGE = """<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="dark">
 <title>流程圖</title>
 <style>
 *{box-sizing:border-box}
-body{margin:24px;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1e293b;background:#fff}
+body{margin:24px;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#e2e8f0;background:#0f172a}
 h1{font-size:20px;margin:0 0 4px}
-.src{color:#64748b;font-size:12px;margin:0 0 10px;word-break:break-all}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#475569;margin:0 0 24px}
+.src{color:#94a3b8;font-size:12px;margin:0 0 10px;word-break:break-all}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#cbd5e1;margin:0 0 24px}
 .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
-.lg-trunk{width:24px;height:3px;background:#1e293b}
-.lg-step{width:24px;height:2px;background:#64748b}
-.lg-branch{width:24px;height:2px;background:#94a3b8}
-.lg-back{width:24px;height:2px;background:#ea580c}
+.lg-trunk{width:24px;height:3px;background:#e2e8f0}
+.lg-step{width:24px;height:2px;background:#94a3b8}
+.lg-branch{width:24px;height:2px;background:#64748b}
+.lg-back{width:24px;height:2px;background:#fb923c}
 .lg-added,.lg-rewritten{width:14px;height:12px;border-radius:3px;border:1.5px solid}
-.lg-added{background:#e6f4ea;border-color:#1e8e3e}
-.lg-rewritten{background:#fef7e0;border-color:#f29900}
+.lg-added{background:#14532d;border-color:#4ade80}
+.lg-rewritten{background:#422006;border-color:#f59e0b}
 section{margin:0 0 48px}
 h2{font-size:16px;margin:0 0 14px}
-h2 small{font-weight:400;color:#64748b;margin-left:10px;font-size:13px}
-.entry{color:#64748b}
+h2 small{font-weight:400;color:#94a3b8;margin-left:10px;font-size:13px}
+.entry{color:#94a3b8}
 .canvas{position:relative;width:max-content}
 .wires{position:absolute;left:0;top:0;overflow:visible}
 .wires path{fill:none}
-.w-trunk{stroke:#1e293b;stroke-width:3}
-.w-step{stroke:#64748b;stroke-width:2}
-.w-branch{stroke:#94a3b8;stroke-width:1.5}
-.w-back{stroke:#ea580c;stroke-width:1.6}
-.dot{fill:#1e293b}
+.w-trunk{stroke:#e2e8f0;stroke-width:3}
+.w-step{stroke:#94a3b8;stroke-width:2}
+.w-branch{stroke:#64748b;stroke-width:1.5}
+.w-back{stroke:#fb923c;stroke-width:1.6}
+.dot{fill:#e2e8f0}
 .flow{position:relative}
 .phase{padding:0 0 28px 28px}
-.phase-head{width:496px;background:#f1f5f9;border:1.5px solid #1e293b;border-radius:10px;padding:8px 12px;font-weight:600}
-.narr{font-weight:400;color:#475569;margin-top:2px}
+.phase-head{width:496px;background:#1e293b;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 12px;font-weight:600}
+.narr{font-weight:400;color:#94a3b8;margin-top:2px}
 .steps{margin:24px 0 0 36px}
 .block{margin:0 0 24px}
 .block:last-child{margin-bottom:0}
-.step{width:460px;background:#fff;border:1.5px solid #64748b;border-radius:8px;padding:8px 12px}
+.step{width:460px;background:#1e293b;border:1.5px solid #94a3b8;border-radius:8px;padding:8px 12px}
 .no{font-weight:700;margin-right:6px}
-.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#475569;border-radius:4px;padding:0 5px;margin-right:6px}
+.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#0f172a;background:#cbd5e1;border-radius:4px;padding:0 5px;margin-right:6px}
 .tree{margin:12px 0 0 70px}
-.case{width:390px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.case{width:390px;background:#172033;border:1px solid #475569;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
 .case:last-child{margin-bottom:0}
 .cond{font-weight:600}
 .tag{display:inline-block;font-size:11.5px;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
-.tag.back{color:#c2410c;border-color:#fdba74}
-.tag.named{color:#6d28d9;border-color:#c4b5fd}
-.tag.end{color:#b91c1c;border-color:#fca5a5}
-.step.added,.case.added{background:#e6f4ea;border-color:#1e8e3e}
-.step.rewritten,.case.rewritten{background:#fef7e0;border-color:#f29900}
-.done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid #1e293b;border-radius:999px;font-weight:600;background:#fff}
-code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(15,23,42,.06);border-radius:3px;padding:0 3px;word-break:break-all}
+.tag.back{color:#fdba74;border-color:#c2410c}
+.tag.named{color:#c4b5fd;border-color:#7c3aed}
+.tag.end{color:#fca5a5;border-color:#dc2626}
+.step.added,.case.added{background:#14532d;border-color:#4ade80}
+.step.rewritten,.case.rewritten{background:#422006;border-color:#f59e0b}
+.done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid #e2e8f0;border-radius:999px;font-weight:600;background:#1e293b}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(226,232,240,.1);border-radius:3px;padding:0 3px;word-break:break-all}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker>
-<marker id="arrow-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ea580c"/></marker>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#94a3b8"/></marker>
+<marker id="arrow-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fb923c"/></marker>
 </defs></svg>
 <h1>流程圖</h1>
 <p class="src">來源：@SOURCES@</p>
