@@ -12,6 +12,7 @@ description: 找出使用者不滿意的 skill 產出，或優化時找出的問
    - 如果那個部位在 `memo/優化紀錄.md` 有紀錄，就照紀錄開頭的說法翻出當時的 commit，看它當初為什麼這樣寫。
    - 如果交回的關係漏了重演時用到的 skill，就帶著漏掉的 skill 回到 Phase 1 Step 1。
 3. THINK 依照本 skill 的 `rules/對策.md`，替 Phase 1 Step 2 找到的根因和攔不住的檢查分層擬對策，說先做哪幾層。
-4. THINK 參照本 skill 的 `templates/根因分析.example.md`，照 `templates/根因分析.md` 把 Phase 1 Step 2、3 整理成根因分析，交給使用者或委派的 skill。
+4. WRITE 參照本 skill 的 `templates/根因分析.example.md`，照 `templates/根因分析.md` 把 Phase 1 Step 2、3 寫成根因分析，存進 repo 以外的暫存資料夾，讓委派的 skill 和使用者照路徑讀到它，不必重述。
+   - 如果委派的 skill 指定了資料夾，就存進那個資料夾。
 5. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查根因分析。
    - 如果有不符合的，就回到點名那份檔案的步驟。
