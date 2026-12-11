@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>15 項 — ✅ 11 · 📋 2 · ⏳ 1 · ⏸️ 1</summary>
+<summary>16 項 — ✅ 10 · 🚧 1 · 📋 2 · ⏳ 2 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、依預估優化兩個入口各走一次
@@ -19,6 +19,7 @@
 - ✅ **SKILL-12** 補 git-squash-before-push：推送前依主題壓縮還沒推的 commit，再把壓縮後的 SHA 回寫進優化紀錄；優化紀錄改以 SHA 為準、標題為輔。步驟引用改成 Phase 底下縮排 Step，跨 Phase 寫「Phase 1 Step 2」（未驗證；兩支腳本在臨時的 repo 跑過，回寫腳本對本 repo 試跑過，10 條紀錄都對到正確的 commit）
 - ✅ **SKILL-13** 外觀依序串接子 skill：derive 系列拆成整理、改寫兩個入口，skill-engineering 依序交給 derive 整理、form 寫檔、derive 改寫，每個子 skill 各開一個子代理、一次一個；skill-derive-optimization 只交使用者確認的優化方案，依預估優化也走改動方案和部位分派。步驟引用一律寫「Phase M Step N」（未驗證；引用檢查和 RuleFile 檢查跑過，整條串接還沒實際走過）
 - ✅ **SKILL-14** git-squash-before-push 第一次走完全程後，用 skill-engineering 的優化入口改它，整條子代理串接也是第一次實際走：推送的選擇只問一次，description 改成要問推不推之前就觸發；分組先用 `--dry-run` 試跑，衝突時卡住的 commit 排在原因第一行。所有 skill 拿掉驗證狀態行
-- ✅ **SKILL-15** 照使用者審查的三點再走一次優化入口：主幹開發的短命分支等審查通過才合回主幹，審查要改的改在同一條分支上；git-squash-before-push 只併相鄰的 commit、不搬動順序，`--dry-run` 換成只檢查分組的 `--check`；skill-form-script 規定結束碼用 `ExitCode(enum.IntEnum)`、自訂的失敗從 3 起、失敗時 stderr 最後一行印出名稱，既有的 5 支腳本跟著改。README 拿掉驗證狀態
+- 🚧 **SKILL-15** 照使用者審查的三點再走一次優化入口：主幹開發的短命分支等需求方判定階段做完、審查通過才合回主幹，審查要改的改在同一條分支上，一兩天指的是任務的大小；git-squash-before-push 只併相鄰的 commit、不搬動順序，`--dry-run` 換成只檢查分組的 `--check`；skill-form-script 規定結束碼用 `ExitCode(enum.IntEnum)`、自訂的失敗從 3 起、失敗時 stderr 最後一行印出名稱，既有的 5 支腳本跟著改。README 拿掉驗證狀態
+- ⏳ **SKILL-16** git-squash-before-push 交給 Dotfiles 用，取代已刪掉的全域「相機壓縮」 · 等 git-squash-before-push 開發完
 
 </details>
