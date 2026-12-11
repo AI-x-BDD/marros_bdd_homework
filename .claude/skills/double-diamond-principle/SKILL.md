@@ -1,6 +1,6 @@
 ---
 name: double-diamond-principle
-description: 用雙鑽石（Double Diamond：Discover、Define、Develop、Deliver）當流程閘門，管 agent 自己在一個需求或 feature 上的工作節奏：現在在哪個階段、該發散還是收斂、能不能往下走、要不要回頭。每個新需求、新 feature 在寫 scenario 或程式之前都先用；做到一半發現問題和當初想的不一樣、卡住、或收到回饋時也用。需求寫的是解法（「加一個按鈕」「改用 X」）而不是問題時，尤其要用。確認過的問題定義寫進 Gherkin feature 檔的描述段，驗收的例子寫成 scenario，換 session 也接得上。它不教設計方法，也不處理組織文化。
+description: 用雙鑽石（Double Diamond：Discover、Define、Develop、Deliver）當流程閘門，把一個需求或 feature 帶到需求方確認過問題和方案、scenario 都通過，問題定義和進度記在 Gherkin feature 檔，換 session 也接得上。每個新需求、新 feature 在寫 scenario 或程式之前都先用；做到一半發現問題和當初想的不一樣、卡住、收到回饋，或要知道做到哪個階段時也用。需求寫的是解法（「加一個按鈕」「改用 X」）而不是問題時，尤其要用。行為不變的修改，例如錯字、文案、改一個設定值，不用；修 bug 會改變行為，要用。它不教設計方法，也不處理組織文化。
 ---
 
 # 雙鑽石原則
