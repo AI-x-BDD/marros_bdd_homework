@@ -1,12 +1,12 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替建立或優化 skill 時寫好改動方案的下一步，把方案「改好之後的 SOP」裡的每份 SOP，或直接傳入的 SKILL.md、sops/ 底下的 SOP 檔，畫成 Mermaid 流程圖寫進圖檔；stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
+"""替建立或優化 skill 時寫好改動方案的下一步，把方案「改好之後的 SOP」裡的每份 SOP，或直接傳入的 SKILL.md、sops/ 底下的 SOP 檔，畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
 import argparse
 import enum
+import html
 import re
 import sys
-import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -18,10 +18,8 @@ CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。(?P<mark>
 MARK = re.compile(r"（(新增|改寫)，問題[^）]*）")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
+VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE|ASK) ")
 END_PHRASES = ("到此結束", "不往下做")
-MAX_WIDTH = 40
-TRAILING = set("，。、；：）」』？！")
-ESCAPES = str.maketrans({"#": "#35;", '"': "#34;", "`": "#96;", "<": "#60;", ">": "#62;", "&": "#38;", "|": "#124;"})
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
 
 
@@ -268,119 +266,218 @@ def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
                     )
 
 
-def width(token: str) -> int:
-    return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in token)
-
-
-def tokens(text: str) -> list[str]:
-    found: list[str] = []
-    for piece in re.findall(r"`[^`]*`|[A-Za-z0-9]+|.", text):
-        if found and piece in TRAILING:
-            found[-1] += piece
-        else:
-            found.append(piece)
-    return found
-
-
-def wrap(text: str) -> list[str]:
-    lines: list[str] = []
-    current = ""
-    for token in tokens(text):
-        if current and width(current) + width(token) > MAX_WIDTH:
-            lines.append(current.rstrip())
-            current = ""
-        if not current and not token.strip():
-            continue
-        current += token
-    if current.strip():
-        lines.append(current.rstrip())
-    return lines or [""]
-
-
-def label(*parts: str) -> str:
-    """Wrap each part, escape each line, then join with <br/> so the breaks themselves stay unescaped."""
-    return "<br/>".join(line.translate(ESCAPES) for part in parts if part for line in wrap(part))
-
-
 def mark_class(text: str) -> str | None:
     matched = MARK.search(text)
     return MARK_CLASS[matched.group(1)] if matched else None
 
 
-def draw(sop: Sop) -> tuple[str, int, int]:
-    """Mermaid flowchart text, plus the step nodes and sub-case edges counted from what was drawn."""
-    order = [(phase, step) for phase in sop.phases for step in phase.steps]
-    node_id = {(phase.number, step.number): f"P{phase.number}S{step.number}" for phase, step in order}
-    ids = [node_id[(phase.number, step.number)] for phase, step in order]
-    following = dict(zip(ids, ids[1:] + ["DONE"]))
+def classes(*names: str | None) -> str:
+    return " ".join(name for name in names if name)
 
-    declared: set[str] = {"DONE"}
-    classes: dict[str, list[str]] = {"added": [], "rewritten": []}
-    body = ['%%{init: {"flowchart": {"wrappingWidth": 400}}}%%', "flowchart TD"]
-    uses_named = False
+
+def fmt(text: str) -> str:
+    """HTML-escape text and turn backtick spans into <code>."""
+    return "".join(
+        f"<code>{html.escape(part[1:-1])}</code>" if len(part) > 1 and part[0] == part[-1] == "`" else html.escape(part)
+        for part in re.split(r"(`[^`]*`)", text)
+    )
+
+
+def step_html(text: str) -> str:
+    matched = VERB.match(text)
+    if not matched:
+        return fmt(text)
+    return f'<span class="verb">{matched.group(1)}</span>{fmt(text[matched.end():])}'
+
+
+def assign_lanes(sop: Sop) -> tuple[dict[int, int], int]:
+    """Give each back-jump a lane right of the flow; jumps whose step ranges overlap get different lanes, shorter ones inside."""
+    order = {(phase.number, step.number): index for index, (phase, step) in enumerate((p, s) for p in sop.phases for s in p.steps)}
+    spans = []
     for phase in sop.phases:
-        body.append(f'  subgraph P{phase.number}["{label(f"Phase {phase.number} -- {phase.title}", phase.narrative or "")}"]')
         for step in phase.steps:
-            sid = node_id[(phase.number, step.number)]
-            body.append(f'    {sid}["{label(f"Step {step.number}：{step.text}")}"]')
-            declared.add(sid)
-            if kind := mark_class(step.text):
-                classes[kind].append(sid)
-            for k, case in enumerate(step.cases, start=1):
-                if case.kind in ("action", "end"):
-                    cid = f"{sid}C{k}"
-                    body.append(f'    {cid}("{label(case.result + "。" + case.mark)}")')
-                    declared.add(cid)
-                    if kind := mark_class(case.mark):
-                        classes[kind].append(cid)
-                uses_named = uses_named or case.kind == "named"
-        body.append("  end")
-    if uses_named:
-        body.append('  NAMED(["回到點名那份檔案的步驟（去向執行時才知道）"])')
-        declared.add("NAMED")
-    body.append('  DONE(["結束"])')
+            for case in step.cases:
+                if case.kind == "back":
+                    low, high = sorted((order[(phase.number, step.number)], order[case.target]))
+                    spans.append((high - low, low, high, id(case)))
+    lanes: list[list[tuple[int, int]]] = []
+    chosen: dict[int, int] = {}
+    for _, low, high, key in sorted(spans):
+        for number, taken in enumerate(lanes):
+            if all(high < start or end < low for start, end in taken):
+                taken.append((low, high))
+                chosen[key] = number
+                break
+        else:
+            lanes.append([(low, high)])
+            chosen[key] = len(lanes) - 1
+    return chosen, len(lanes)
 
-    edges: list[tuple[str, str]] = []
-    case_edges = 0
-    for phase, step in order:
-        sid = node_id[(phase.number, step.number)]
-        nxt = following[sid]
-        if not step.cases:
-            body.append(f"  {sid} --> {nxt}")
-            edges.append((sid, nxt))
-        elif any(case.kind != "action" for case in step.cases):
-            body.append(f'  {sid} -->|"其他情況"| {nxt}')
-            edges.append((sid, nxt))
-        for k, case in enumerate(step.cases, start=1):
-            if case.kind == "back":
-                target = node_id[case.target]
-                text = label(case.condition, case.result if case.extra else "", case.mark)
-            elif case.kind == "named":
-                target = "NAMED"
-                text = label(case.condition, case.result if case.extra else "", case.mark)
-            else:
-                target = f"{sid}C{k}"
-                text = label(case.condition, case.mark)
-            body.append(f'  {sid} -->|"{text}"| {target}')
-            edges.append((sid, target))
-            case_edges += 1
-            if case.kind in ("action", "end"):
-                after = "DONE" if case.kind == "end" else nxt
-                body.append(f"  {target} --> {after}")
-                edges.append((target, after))
-    if classes["added"] or classes["rewritten"]:
-        body.append("  classDef added fill:#e6f4ea,stroke:#1e8e3e,color:#000")
-        body.append("  classDef rewritten fill:#fef7e0,stroke:#f29900,color:#000")
-        for kind, members in classes.items():
-            if members:
-                body.append(f"  class {','.join(members)} {kind}")
 
-    step_nodes = sum(1 for line in body if re.match(r"^    P\d+S\d+\[", line))
-    assert step_nodes == len(order), f"{sop.name}: drew {step_nodes} step nodes for {len(order)} steps"
-    assert case_edges == sum(len(step.cases) for _, step in order), f"{sop.name}: sub-case edges do not match"
-    undeclared = {end for edge in edges for end in edge} - declared
-    assert not undeclared, f"{sop.name}: edges reach undeclared nodes {sorted(undeclared)}"
-    return "\n".join(body), step_nodes, case_edges
+def render(index: int, sop: Sop) -> tuple[str, int, int]:
+    """One SOP as boxes laid out by CSS; the page's script draws the wires from their real positions."""
+    prefix = f"s{index}-"
+    lanes, lane_count = assign_lanes(sop)
+    ids: set[str] = set()
+    targets: list[str] = []
+    out: list[str] = []
+    for phase in sop.phases:
+        narrative = f'<div class="narr">{fmt(phase.narrative)}</div>' if phase.narrative else ""
+        out.append(f'<div class="phase"><div class="phase-head">Phase {phase.number} -- {fmt(phase.title)}{narrative}</div><div class="steps">')
+        for step in phase.steps:
+            sid = f"{prefix}P{phase.number}S{step.number}"
+            ids.add(sid)
+            out.append(f'<div class="block"><div class="{classes("step", mark_class(step.text))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
+            if step.cases:
+                out.append('<div class="tree">')
+                for case in step.cases:
+                    attrs, tag = "", ""
+                    if case.kind == "back":
+                        target = f"{prefix}P{case.target[0]}S{case.target[1]}"
+                        targets.append(target)
+                        attrs = f' data-target="{target}" data-lane="{lanes[id(case)]}"'
+                        tag = '<span class="tag back">↩ 回頭</span>'
+                    elif case.kind == "named":
+                        tag = '<span class="tag named">去向執行時才知道</span>'
+                    elif case.kind == "end":
+                        tag = '<span class="tag end">■ 結束</span>'
+                    out.append(
+                        f'<div class="{classes("case", case.kind, mark_class(case.mark))}"{attrs}>'
+                        f'<div class="cond">如果{fmt(case.condition)}，</div><div class="res">就{fmt(case.result)}。{fmt(case.mark)}{tag}</div></div>'
+                    )
+                out.append("</div>")
+            out.append("</div>")
+        out.append("</div></div>")
+    out.append(f'<div class="done" id="{prefix}DONE">結束</div>')
+    body = "".join(out)
+
+    steps = len(re.findall(r'<div class="step(?: [a-z]+)?" id=', body))
+    cases = len(re.findall(r'<div class="case [a-z]+', body))
+    assert steps == sum(len(phase.steps) for phase in sop.phases), f"{sop.name}: drew {steps} steps"
+    assert cases == sum(len(step.cases) for phase in sop.phases for step in phase.steps), f"{sop.name}: drew {cases} sub-cases"
+    missing = set(targets) - ids
+    assert not missing, f"{sop.name}: back-jumps reach missing steps {sorted(missing)}"
+    canvas = f'<div class="canvas"><svg class="wires"></svg><div class="flow" style="padding-right:{lane_count * 16 + 48}px">{body}</div></div>'
+    return canvas, steps, cases
+
+
+PAGE = """<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>流程圖</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1e293b;background:#fff}
+h1{font-size:20px;margin:0 0 4px}
+.src{color:#64748b;font-size:12px;margin:0 0 10px;word-break:break-all}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#475569;margin:0 0 24px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.lg-trunk{width:24px;height:3px;background:#1e293b}
+.lg-step{width:24px;height:2px;background:#64748b}
+.lg-branch{width:24px;height:2px;background:#94a3b8}
+.lg-back{width:24px;height:2px;background:#ea580c}
+.lg-added,.lg-rewritten{width:14px;height:12px;border-radius:3px;border:1.5px solid}
+.lg-added{background:#e6f4ea;border-color:#1e8e3e}
+.lg-rewritten{background:#fef7e0;border-color:#f29900}
+section{margin:0 0 48px}
+h2{font-size:16px;margin:0 0 14px}
+h2 small{font-weight:400;color:#64748b;margin-left:10px;font-size:13px}
+.entry{color:#64748b}
+.canvas{position:relative;width:max-content}
+.wires{position:absolute;left:0;top:0;overflow:visible}
+.wires path{fill:none}
+.w-trunk{stroke:#1e293b;stroke-width:3}
+.w-step{stroke:#64748b;stroke-width:2}
+.w-branch{stroke:#94a3b8;stroke-width:1.5}
+.w-back{stroke:#ea580c;stroke-width:1.6}
+.dot{fill:#1e293b}
+.flow{position:relative}
+.phase{padding:0 0 28px 28px}
+.phase-head{width:496px;background:#f1f5f9;border:1.5px solid #1e293b;border-radius:10px;padding:8px 12px;font-weight:600}
+.narr{font-weight:400;color:#475569;margin-top:2px}
+.steps{margin:24px 0 0 36px}
+.block{margin:0 0 24px}
+.block:last-child{margin-bottom:0}
+.step{width:460px;background:#fff;border:1.5px solid #64748b;border-radius:8px;padding:8px 12px}
+.no{font-weight:700;margin-right:6px}
+.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#475569;border-radius:4px;padding:0 5px;margin-right:6px}
+.tree{margin:12px 0 0 70px}
+.case{width:390px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.case:last-child{margin-bottom:0}
+.cond{font-weight:600}
+.tag{display:inline-block;font-size:11.5px;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
+.tag.back{color:#c2410c;border-color:#fdba74}
+.tag.named{color:#6d28d9;border-color:#c4b5fd}
+.tag.end{color:#b91c1c;border-color:#fca5a5}
+.step.added,.case.added{background:#e6f4ea;border-color:#1e8e3e}
+.step.rewritten,.case.rewritten{background:#fef7e0;border-color:#f29900}
+.done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid #1e293b;border-radius:999px;font-weight:600;background:#fff}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(15,23,42,.06);border-radius:3px;padding:0 3px;word-break:break-all}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#64748b"/></marker>
+<marker id="arrow-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ea580c"/></marker>
+</defs></svg>
+<h1>流程圖</h1>
+<p class="src">來源：@SOURCES@</p>
+<div class="legend">
+<span><i class="lg-trunk"></i>Phase 的主幹</span>
+<span><i class="lg-step"></i>步驟的主幹，往下就是其他情況</span>
+<span><i class="lg-branch"></i>這一步的 if-then</span>
+<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟</span>
+@COLORS@</div>
+@SECTIONS@
+<script>
+(function(){
+function box(el,base){var r=el.getBoundingClientRect(),b=base.getBoundingClientRect();return{l:r.left-b.left,t:r.top-b.top,r:r.right-b.left,b:r.bottom-b.top,cy:(r.top+r.bottom)/2-b.top};}
+function rounded(pts,rad){
+  var p=pts.filter(function(q,i){return i===0||q[0]!==pts[i-1][0]||q[1]!==pts[i-1][1];});
+  var d='M'+p[0][0]+','+p[0][1];
+  for(var i=1;i<p.length-1;i++){
+    var a=p[i-1],c=p[i],n=p[i+1],d1=Math.hypot(c[0]-a[0],c[1]-a[1]),d2=Math.hypot(n[0]-c[0],n[1]-c[1]),r=Math.min(rad,d1/2,d2/2);
+    d+=' L'+(c[0]-(c[0]-a[0])/d1*r)+','+(c[1]-(c[1]-a[1])/d1*r)+' Q'+c[0]+','+c[1]+' '+(c[0]+(n[0]-c[0])/d2*r)+','+(c[1]+(n[1]-c[1])/d2*r);
+  }
+  var z=p[p.length-1];return d+' L'+z[0]+','+z[1];
+}
+function wire(pts,cls,arrow){return '<path class="'+cls+'" d="'+rounded(pts,8)+'"'+(arrow?' marker-end="url(#'+arrow+')"':'')+'/>';}
+function draw(canvas){
+  var svg=canvas.querySelector('.wires'),B=function(el){return box(el,canvas);},out=[],TX=12;
+  svg.setAttribute('width',canvas.scrollWidth);svg.setAttribute('height',canvas.scrollHeight);
+  var heads=[].map.call(canvas.querySelectorAll('.phase-head'),B),done=B(canvas.querySelector('.done'));
+  out.push(wire([[TX,heads[0].cy],[TX,done.cy]],'w-trunk'));
+  heads.concat([done]).forEach(function(h){out.push(wire([[TX,h.cy],[h.l,h.cy]],'w-trunk'));out.push('<circle class="dot" cx="'+TX+'" cy="'+h.cy+'" r="5"/>');});
+  canvas.querySelectorAll('.phase').forEach(function(ph){
+    var head=B(ph.querySelector('.phase-head')),steps=[].map.call(ph.querySelectorAll('.step'),B),SX=steps[0].l+24,prev=head.b;
+    steps.forEach(function(s){out.push(wire([[SX,prev],[SX,s.t]],'w-step','arrow'));prev=s.b;});
+    var pb=B(ph).b-12;out.push(wire([[SX,prev],[SX,pb],[TX,pb]],'w-step'));
+  });
+  canvas.querySelectorAll('.block').forEach(function(blk){
+    var cases=[].map.call(blk.querySelectorAll('.case'),B);if(!cases.length)return;
+    var s=B(blk.querySelector('.step')),BX=s.l+48,last=cases[cases.length-1];
+    out.push(wire([[BX,s.b],[BX,last.cy],[last.l,last.cy]],'w-branch'));
+    cases.slice(0,-1).forEach(function(c){out.push(wire([[BX,c.cy],[c.l,c.cy]],'w-branch'));});
+  });
+  var right=0;canvas.querySelectorAll('.step,.case').forEach(function(el){right=Math.max(right,B(el).r);});
+  var seen={};
+  canvas.querySelectorAll('.case.back').forEach(function(el){
+    var c=B(el),id=el.dataset.target,t=B(document.getElementById(id)),k=seen[id]=(seen[id]||0)+1;
+    var ty=Math.min(t.t+12+(k-1)*9,t.b-6),lx=right+24+Number(el.dataset.lane)*16;
+    out.push(wire([[c.r,c.cy],[lx,c.cy],[lx,ty],[t.r,ty]],'w-back','arrow-back'));
+  });
+  svg.innerHTML=out.join('');
+}
+function all(){document.querySelectorAll('.canvas').forEach(draw);}
+window.addEventListener('load',all);window.addEventListener('resize',all);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
+})();
+</script>
+</body>
+</html>
+"""
+COLORS = '<span><i class="lg-added"></i>標了（新增，問題 N）</span>\n<span><i class="lg-rewritten"></i>標了（改寫，問題 N）</span>\n'
 
 
 def main() -> ExitCode:
@@ -390,14 +487,14 @@ def main() -> ExitCode:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("sources", nargs="+", type=Path, help="改動方案，或 SKILL.md、sops/ 底下的 SOP 檔")
-    parser.add_argument("--output", type=Path, help="圖檔路徑；只傳入改動方案時，預設是第一份方案同資料夾的 流程圖.md")
+    parser.add_argument("--output", type=Path, help="圖檔路徑；只傳入改動方案時，預設是第一份方案同資料夾的 流程圖.html")
     parser.add_argument("--max-problems", type=int, default=30, help="stderr 最多列出幾個畫不出來的問題")
     args = parser.parse_args()
 
     if args.output is None:
         if any(is_sop_file(path) for path in args.sources):
             parser.error("傳入 SKILL.md 或 sops/ 底下的 SOP 檔時，要用 --output 指定圖檔，免得圖寫進 skill 的資料夾")
-        args.output = args.sources[0].parent / "流程圖.md"
+        args.output = args.sources[0].parent / "流程圖.html"
 
     texts: list[list[str]] = []
     for path in args.sources:
@@ -426,25 +523,29 @@ def main() -> ExitCode:
         return ExitCode.UNDRAWABLE
 
     sections, summary, colored = [], [], False
-    for sop in sops:
+    for index, sop in enumerate(sops):
+        name = html.escape(sop.name)
         if sop.entry_table:
-            sections.append(f"## `{sop.name}`\n\n入口表，不畫。\n")
+            sections.append(f'<section><h2><code>{name}</code></h2><p class="entry">入口表，不畫。</p></section>')
             summary.append(f"{sop.name}：入口表，不畫")
             continue
-        chart, steps, branches = draw(sop)
-        colored = colored or "classDef" in chart
-        sections.append(f"## `{sop.name}`\n\n```mermaid\n{chart}\n```\n")
-        summary.append(f"{sop.name}：{len(sop.phases)} 個 Phase、{steps} 步、{branches} 條分支")
+        canvas, steps, branches = render(index, sop)
+        colored = colored or ' added"' in canvas or ' rewritten"' in canvas
+        counts = f"{len(sop.phases)} 個 Phase、{steps} 步、{branches} 條分支"
+        sections.append(f"<section><h2><code>{name}</code><small>{counts}</small></h2>{canvas}</section>")
+        summary.append(f"{sop.name}：{counts}")
 
     output = args.output.resolve()
-    header = ["# 流程圖", "", "來源：" + "、".join(str(path.resolve()) for path in args.sources)]
-    if colored:
-        header.append("圖例：綠底是標了（新增，問題 N）的步驟或子情境，黃底是標了（改寫，問題 N）的。")
+    page = (
+        PAGE.replace("@SOURCES@", "、".join(html.escape(str(path.resolve())) for path in args.sources))
+        .replace("@COLORS@", COLORS if colored else "")
+        .replace("@SECTIONS@", "\n".join(sections))
+    )
     if output.is_dir() or not output.parent.is_dir() or any(output == path.resolve() for path in args.sources):
         print(f"{output}: 不能寫圖檔（是資料夾、資料夾不存在，或和輸入檔是同一個檔案）", file=sys.stderr)
         return ExitCode.OUTPUT_UNWRITABLE
     try:
-        output.write_text("\n".join(header) + "\n\n" + "\n".join(sections), encoding="utf-8")
+        output.write_text(page, encoding="utf-8")
     except OSError as error:
         print(f"{output}: 寫不進圖檔（{error.strerror}）", file=sys.stderr)
         return ExitCode.OUTPUT_UNWRITABLE
