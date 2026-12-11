@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>19 項 — ✅ 13 · 📋 3 · ⏳ 2 · ⏸️ 1</summary>
+<summary>20 項 — ✅ 13 · 📋 4 · ⏳ 2 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次
@@ -24,5 +24,6 @@
 - ✅ **SKILL-17** 用 skill-engineering 優化它自己，照使用者審查的幾輪回饋修正：改動方案存成暫存檔，問題和改法寫在同一份方案只問一次；步驟的子情境寫成 if-then 行；優化紀錄改成巢狀摘要；子 skill 由同一個代理照做，只有同時處理好幾個 skill 時才一個 skill 開一個子代理（新增 `sops/多個skill.md`）；依預估優化併進優化入口，自主優化也走優化流程，優化前先研究外部資源；方案附上腳本畫的 HTML 流程圖
 - 📋 **SKILL-18** 平行開子代理，各在自己的分支用 skill-engineering 優化類別圖的三支 skill，和第一堂課要做的三支 skill（雙鑽石、主幹開發、常規提交），完成後逐條分支審查
 - ✅ **SKILL-19** 減輕 skill-engineering 的優化流程：只改呈現風格的異動不找根因，使用者提的做法對照根因評估、不直接照做；方案改了 SOP 才畫流程圖，另開只畫流程圖的入口（`sops/畫流程圖.md`）；skill-analyze-root-cause 補上沒有那次產出可以重演時的做法：寫法的問題對照檔案找部位，產出的問題編一個最小的輸入重演並寫明是編的
+- 📋 **SKILL-20** 另外做一支研究外部做法的 skill：skill-engineering 的優化流程拿掉了每輪都跑的外部研究（等太久），需要對照官方文件、規格或同類 skill 時，改叫用這支
 
 </details>
