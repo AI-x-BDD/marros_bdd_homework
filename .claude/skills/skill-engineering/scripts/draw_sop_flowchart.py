@@ -290,8 +290,11 @@ def step_html(text: str) -> str:
     return f'<span class="verb">{matched.group(1)}</span>{fmt(text[matched.end():])}'
 
 
-def assign_lanes(sop: Sop) -> tuple[dict[int, int], int]:
-    """Give each back-jump a lane right of the flow; jumps whose step ranges overlap get different lanes, shorter ones inside."""
+BACK_COLORS = ("#e0823d", "#539bf5", "#e275ad", "#57ab5a", "#b083f0", "#c69026", "#39c5cf")
+
+
+def back_spans(sop: Sop) -> list[tuple[int, int, int]]:
+    """Each back-jump as (low, high, case id): the step-order range it covers, in document order."""
     order = {(phase.number, step.number): index for index, (phase, step) in enumerate((p, s) for p in sop.phases for s in p.steps)}
     spans = []
     for phase in sop.phases:
@@ -299,25 +302,51 @@ def assign_lanes(sop: Sop) -> tuple[dict[int, int], int]:
             for case in step.cases:
                 if case.kind == "back":
                     low, high = sorted((order[(phase.number, step.number)], order[case.target]))
-                    spans.append((high - low, low, high, id(case)))
-    lanes: list[list[tuple[int, int]]] = []
+                    spans.append((low, high, id(case)))
+    return spans
+
+
+def overlaps(a: tuple[int, int, int], b: tuple[int, int, int]) -> bool:
+    """Ranges that touch count as overlapping: their lines would meet at the shared step."""
+    return not (a[1] < b[0] or b[1] < a[0])
+
+
+def assign_lanes(spans: list[tuple[int, int, int]]) -> tuple[dict[int, int], int]:
+    """Give each back-jump a lane right of the flow; jumps whose step ranges overlap get different lanes, shorter ones inside."""
+    lanes: list[list[tuple[int, int, int]]] = []
     chosen: dict[int, int] = {}
-    for _, low, high, key in sorted(spans):
+    for span in sorted(spans, key=lambda span: (span[1] - span[0], span[0], span[1])):
         for number, taken in enumerate(lanes):
-            if all(high < start or end < low for start, end in taken):
-                taken.append((low, high))
-                chosen[key] = number
+            if not any(overlaps(span, other) for other in taken):
+                taken.append(span)
+                chosen[span[2]] = number
                 break
         else:
-            lanes.append([(low, high)])
-            chosen[key] = len(lanes) - 1
+            lanes.append([span])
+            chosen[span[2]] = len(lanes) - 1
     return chosen, len(lanes)
+
+
+def assign_colors(spans: list[tuple[int, int, int]]) -> dict[int, int]:
+    """Give each back-jump the next palette colour that no overlapping jump has, so lines that can cross never share a colour."""
+    chosen: dict[int, int] = {}
+    done: list[tuple[int, int, int]] = []
+    start = 0
+    for span in spans:
+        taken = {chosen[other[2]] for other in done if overlaps(span, other)}
+        color = next((c % len(BACK_COLORS) for c in range(start, start + len(BACK_COLORS)) if c % len(BACK_COLORS) not in taken), start % len(BACK_COLORS))
+        chosen[span[2]] = color
+        done.append(span)
+        start = color + 1
+    return chosen
 
 
 def render(index: int, sop: Sop) -> tuple[str, int, int]:
     """One SOP as boxes laid out by CSS; the page's script draws the wires from their real positions."""
     prefix = f"s{index}-"
-    lanes, lane_count = assign_lanes(sop)
+    spans = back_spans(sop)
+    lanes, lane_count = assign_lanes(spans)
+    colors = assign_colors(spans)
     ids: set[str] = set()
     targets: list[str] = []
     out: list[str] = []
@@ -335,7 +364,8 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
                     if case.kind == "back":
                         target = f"{prefix}P{case.target[0]}S{case.target[1]}"
                         targets.append(target)
-                        attrs = f' data-target="{target}" data-lane="{lanes[id(case)]}"'
+                        color = colors[id(case)]
+                        attrs = f' data-target="{target}" data-lane="{lanes[id(case)]}" data-color="{color}" style="--c:{BACK_COLORS[color]}"'
                         tag = '<span class="tag back">↩ 回頭</span>'
                     elif case.kind == "named":
                         tag = '<span class="tag named">去向執行時才知道</span>'
@@ -368,67 +398,69 @@ PAGE = """<!DOCTYPE html>
 <meta name="color-scheme" content="dark">
 <title>流程圖</title>
 <style>
+:root{--bg:#22272e;--surface:#2d333b;--case:#262c33;--text:#adbac7;--muted:#909dab;--line:#768390;--branch:#6b7684;--edge:#545d68;--chip:#373e47}
 *{box-sizing:border-box}
-body{margin:24px;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#e2e8f0;background:#0f172a}
+body{margin:24px;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--text);background:var(--bg)}
 h1{font-size:20px;margin:0 0 4px}
-.src{color:#94a3b8;font-size:12px;margin:0 0 10px;word-break:break-all}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:#cbd5e1;margin:0 0 24px}
+.src{color:var(--muted);font-size:12px;margin:0 0 10px;word-break:break-all}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin:0 0 24px}
 .legend i{display:inline-block;vertical-align:middle;margin-right:6px}
-.lg-trunk{width:24px;height:3px;background:#e2e8f0}
-.lg-step{width:24px;height:2px;background:#94a3b8}
-.lg-branch{width:24px;height:2px;background:#64748b}
-.lg-back{width:24px;height:2px;background:#fb923c}
+.lg-trunk{width:24px;height:3px;background:var(--muted)}
+.lg-step{width:24px;height:2px;background:var(--line)}
+.lg-branch{width:24px;height:2px;background:var(--branch)}
+.lg-back{width:42px;height:3px;background:linear-gradient(90deg,@BACKSTRIPES@)}
 .lg-added,.lg-rewritten{width:14px;height:12px;border-radius:3px;border:1.5px solid}
-.lg-added{background:#14532d;border-color:#4ade80}
-.lg-rewritten{background:#422006;border-color:#f59e0b}
+.lg-added{background:#273b2f;border-color:#57ab5a}
+.lg-rewritten{background:#3a3222;border-color:#c69026}
 section{margin:0 0 48px}
 h2{font-size:16px;margin:0 0 14px}
-h2 small{font-weight:400;color:#94a3b8;margin-left:10px;font-size:13px}
-.entry{color:#94a3b8}
+h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:13px}
+.entry{color:var(--muted)}
 .canvas{position:relative;width:max-content}
 .wires{position:absolute;left:0;top:0;overflow:visible}
 .wires path{fill:none}
-.w-trunk{stroke:#e2e8f0;stroke-width:3}
-.w-step{stroke:#94a3b8;stroke-width:2}
-.w-branch{stroke:#64748b;stroke-width:1.5}
-.w-back{stroke:#fb923c;stroke-width:1.6}
-.dot{fill:#e2e8f0}
+.w-trunk{stroke:var(--muted);stroke-width:3}
+.w-step{stroke:var(--line);stroke-width:2}
+.w-branch{stroke:var(--branch);stroke-width:1.5}
+.w-back{stroke-width:1.8}
+.dot{fill:var(--muted)}
 .flow{position:relative}
 .phase{padding:0 0 28px 28px}
-.phase-head{width:496px;background:#1e293b;border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 12px;font-weight:600}
-.narr{font-weight:400;color:#94a3b8;margin-top:2px}
+.phase-head{width:496px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600}
+.narr{font-weight:400;color:var(--muted);margin-top:2px}
 .steps{margin:24px 0 0 36px}
 .block{margin:0 0 24px}
 .block:last-child{margin-bottom:0}
-.step{width:460px;background:#1e293b;border:1.5px solid #94a3b8;border-radius:8px;padding:8px 12px}
+.step{width:460px;background:var(--surface);border:1.5px solid var(--edge);border-radius:8px;padding:8px 12px}
 .no{font-weight:700;margin-right:6px}
-.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:#0f172a;background:#cbd5e1;border-radius:4px;padding:0 5px;margin-right:6px}
+.verb{display:inline-block;font:600 11px/1.7 ui-monospace,Menlo,Consolas,monospace;color:var(--text);background:var(--chip);border-radius:4px;padding:0 5px;margin-right:6px}
 .tree{margin:12px 0 0 70px}
-.case{width:390px;background:#172033;border:1px solid #475569;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.case{width:390px;background:var(--case);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.case.back{border-right:3px solid var(--c)}
 .case:last-child{margin-bottom:0}
 .cond{font-weight:600}
 .tag{display:inline-block;font-size:11.5px;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
-.tag.back{color:#fdba74;border-color:#c2410c}
-.tag.named{color:#c4b5fd;border-color:#7c3aed}
-.tag.end{color:#fca5a5;border-color:#dc2626}
-.step.added,.case.added{background:#14532d;border-color:#4ade80}
-.step.rewritten,.case.rewritten{background:#422006;border-color:#f59e0b}
-.done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid #e2e8f0;border-radius:999px;font-weight:600;background:#1e293b}
-code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(226,232,240,.1);border-radius:3px;padding:0 3px;word-break:break-all}
+.tag.back{color:var(--c);border-color:var(--c)}
+.tag.named{color:#b083f0;border-color:#6e40c9}
+.tag.end{color:#e5534b;border-color:#ad2e2c}
+.step.added,.case.added{background:#273b2f;border-color:#57ab5a}
+.step.rewritten,.case.rewritten{background:#3a3222;border-color:#c69026}
+.case.back.added,.case.back.rewritten{border-right-color:var(--c)}
+.done{display:inline-block;margin-left:28px;padding:4px 20px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;background:var(--surface)}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,.3);border-radius:3px;padding:0 3px;word-break:break-all}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#94a3b8"/></marker>
-<marker id="arrow-back" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fb923c"/></marker>
-</defs></svg>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="#768390"/></marker>
+@BACKMARKERS@</defs></svg>
 <h1>流程圖</h1>
 <p class="src">來源：@SOURCES@</p>
 <div class="legend">
 <span><i class="lg-trunk"></i>Phase 的主幹</span>
 <span><i class="lg-step"></i>步驟的主幹，往下就是其他情況</span>
 <span><i class="lg-branch"></i>這一步的 if-then</span>
-<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟</span>
+<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣和標籤同色</span>
 @COLORS@</div>
 @SECTIONS@
 <script>
@@ -443,7 +475,7 @@ function rounded(pts,rad){
   }
   var z=p[p.length-1];return d+' L'+z[0]+','+z[1];
 }
-function wire(pts,cls,arrow){return '<path class="'+cls+'" d="'+rounded(pts,8)+'"'+(arrow?' marker-end="url(#'+arrow+')"':'')+'/>';}
+function wire(pts,cls,arrow,color){return '<path class="'+cls+'"'+(color?' style="stroke:'+color+'"':'')+' d="'+rounded(pts,8)+'"'+(arrow?' marker-end="url(#'+arrow+')"':'')+'/>';}
 function draw(canvas){
   var svg=canvas.querySelector('.wires'),B=function(el){return box(el,canvas);},out=[],TX=12;
   svg.setAttribute('width',canvas.scrollWidth);svg.setAttribute('height',canvas.scrollHeight);
@@ -466,7 +498,7 @@ function draw(canvas){
   canvas.querySelectorAll('.case.back').forEach(function(el){
     var c=B(el),id=el.dataset.target,t=B(document.getElementById(id)),k=seen[id]=(seen[id]||0)+1;
     var ty=Math.min(t.t+12+(k-1)*9,t.b-6),lx=right+24+Number(el.dataset.lane)*16;
-    out.push(wire([[c.r,c.cy],[lx,c.cy],[lx,ty],[t.r,ty]],'w-back','arrow-back'));
+    out.push(wire([[c.r,c.cy],[lx,c.cy],[lx,ty],[t.r,ty]],'w-back','arrow-back-'+el.dataset.color,el.style.getPropertyValue('--c')));
   });
   svg.innerHTML=out.join('');
 }
@@ -479,6 +511,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
 </html>
 """
 COLORS = '<span><i class="lg-added"></i>標了（新增，問題 N）</span>\n<span><i class="lg-rewritten"></i>標了（改寫，問題 N）</span>\n'
+BACK_MARKERS = "".join(
+    f'<marker id="arrow-back-{index}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0L10,5L0,10z" fill="{color}"/></marker>\n'
+    for index, color in enumerate(BACK_COLORS)
+)
+BACK_STRIPES = ",".join(f"{color} {index * 100 // len(BACK_COLORS)}% {(index + 1) * 100 // len(BACK_COLORS)}%" for index, color in enumerate(BACK_COLORS))
 
 
 def main() -> ExitCode:
@@ -539,6 +576,8 @@ def main() -> ExitCode:
     output = args.output.resolve()
     page = (
         PAGE.replace("@SOURCES@", "、".join(html.escape(str(path.resolve())) for path in args.sources))
+        .replace("@BACKMARKERS@", BACK_MARKERS)
+        .replace("@BACKSTRIPES@", BACK_STRIPES)
         .replace("@COLORS@", COLORS if colored else "")
         .replace("@SECTIONS@", "\n".join(sections))
     )
