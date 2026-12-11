@@ -1,6 +1,6 @@
 ---
 name: skill-run-script
-description: 執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼。任何 skill 的步驟要執行它 scripts/ 底下的 Python 腳本時，必須使用此 skill。
+description: 執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼。任何 skill 的步驟用 `uv run` 執行它 scripts/ 底下的腳本卻跑不起來，或這台電腦沒有 uv 時，使用此 skill。
 ---
 
 # SOP
