@@ -30,7 +30,7 @@
 - Level：MUST
 - Level 之後的每一點寫一個要求，看著產出就能判斷有沒有做到；不寫「適當」「清楚」「盡量」這類無法判斷的字。
 - Level 的值照 RFC 2119 與 RFC 8174 的意思使用，不在 RuleFile 裡重新定義。
-- 條列裡可以放表格或 code block，列出格式或資料。
+- 條列裡可以放表格或 code block，列出判斷要對照的資料。
 
 ## Good Example
 
