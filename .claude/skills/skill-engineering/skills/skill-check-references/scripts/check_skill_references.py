@@ -56,7 +56,7 @@ def named_by_siblings(skill_dir: Path) -> set[str]:
     for path in sorted((skill_dir / "skills").glob("*/SKILL.md")):
         try:
             _, body = skill_body(path.parent)
-        except OSError:
+        except (OSError, UnicodeDecodeError):
             continue
         named |= {"skills/" + found[3:] for found in NAMED_FILE.findall(body) if found.startswith("../")}
     return named
@@ -76,8 +76,9 @@ def main() -> ExitCode:
     for skill_dir in args.skill_dirs:
         try:
             _, body = skill_body(skill_dir)
-        except OSError as error:
-            print(f"{skill_dir}: 讀不到 SKILL.md（{error.strerror}）", file=sys.stderr)
+        except (OSError, UnicodeDecodeError) as error:
+            reason = error.strerror if isinstance(error, OSError) else "不是 UTF-8"
+            print(f"{skill_dir}: 讀不到 SKILL.md（{reason}）", file=sys.stderr)
             return ExitCode.SKILL_UNREADABLE
         name = skill_dir.resolve().name
         named = set(NAMED_FILE.findall(body))

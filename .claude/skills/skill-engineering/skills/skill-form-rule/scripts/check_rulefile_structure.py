@@ -87,8 +87,9 @@ def main() -> ExitCode:
     for path in args.rulefiles:
         try:
             text = path.read_text(encoding="utf-8")
-        except OSError as error:
-            print(f"{path}: 讀不到檔案（{error.strerror}）", file=sys.stderr)
+        except (OSError, UnicodeDecodeError) as error:
+            reason = error.strerror if isinstance(error, OSError) else "不是 UTF-8"
+            print(f"{path}: 讀不到檔案（{reason}）", file=sys.stderr)
             return ExitCode.RULEFILE_UNREADABLE
         problems.extend(check(path, text))
     for problem in problems[: args.max_problems]:

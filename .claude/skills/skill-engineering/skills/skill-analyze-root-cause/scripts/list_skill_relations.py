@@ -55,8 +55,9 @@ def main() -> ExitCode:
     for skill_dir in args.skill_dirs:
         try:
             texts[skill_dir] = skill_text(skill_dir)
-        except OSError as error:
-            print(f"{skill_dir}: 讀不到 SKILL.md（{error.strerror}）", file=sys.stderr)
+        except (OSError, UnicodeDecodeError) as error:
+            reason = error.strerror if isinstance(error, OSError) else "不是 UTF-8"
+            print(f"{skill_dir}: 讀不到 SKILL.md（{reason}）", file=sys.stderr)
             return ExitCode.SKILL_UNREADABLE
 
     for skill_dir, text in texts.items():
@@ -68,8 +69,9 @@ def main() -> ExitCode:
                 continue
             try:
                 siblings[sibling.name] = skill_text(sibling)
-            except OSError as error:
-                print(f"{sibling}: 讀不到，略過（{error.strerror}）", file=sys.stderr)
+            except (OSError, UnicodeDecodeError) as error:
+                reason = error.strerror if isinstance(error, OSError) else "不是 UTF-8"
+                print(f"{sibling}: 讀不到，略過（{reason}）", file=sys.stderr)
         calls = [other for other in siblings if mentions(text, other)]
         callers = [other for other, other_text in siblings.items() if mentions(other_text, name)]
         print(f"{name}: 點名的 skill：{capped(calls, args.max_names)}")
