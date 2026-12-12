@@ -15,4 +15,5 @@ description: 把使用者或其他 skill 交來的規則，寫成每條都附好
    - 如果已經有，就照樣板的結構改寫。
 5. DELEGATE 執行本 skill 的 `scripts/check_rulefile_structure.py`，傳入寫好的 RuleFile，交回不符合骨架結構的地方和結束碼。
 6. THINK 連同 Phase 1 Step 5 交回的結構問題，對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查寫好的 RuleFile。
+   - 如果結束碼說讀不到 RuleFile，就回到 Phase 1 Step 4 寫出那份 RuleFile。
    - 如果有不符合的，就回到點名那份檔案的步驟。
