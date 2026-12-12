@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替建立或優化 skill 時，把寫好的 SKILL.md、sops/ 底下的 SOP 檔畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去；加上 --base 時，和 SOP 檔在那個 commit 的版本比，新增、改寫的步驟和子情境上色。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
+"""替畫流程圖的 Phase 1 Step 1，把交來的 SKILL.md 畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去；加上 --base 時，和 SOP 檔在那個 commit 的版本比，新增、改寫的步驟和子情境上色。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
 import argparse
 import difflib
 import enum
@@ -538,7 +538,7 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("sources", nargs="+", type=Path, help="SKILL.md 或 sops/ 底下的 SOP 檔")
+    parser.add_argument("sources", nargs="+", type=Path, help="要畫的 SKILL.md；還沒拆開的舊 skill，也可以傳 sops/ 底下的 SOP 檔")
     parser.add_argument("--output", type=Path, required=True, help="圖檔路徑，放在 skill 的資料夾以外")
     parser.add_argument("--base", help="commit；和 SOP 檔在這個 commit 的版本比，新增、改寫的步驟和子情境上色")
     parser.add_argument("--max-problems", type=int, default=30, help="stderr 最多列出幾個畫不出來的問題")

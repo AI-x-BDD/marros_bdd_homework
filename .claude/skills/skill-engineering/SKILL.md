@@ -1,13 +1,15 @@
 ---
 name: skill-engineering
-description: 建立或優化 skill。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它、交代自主優化它，或想檢查它的優化預估該不該做、想看某個 skill 的 SOP 流程圖時，必須使用此 skill。
+description: 建立或優化 skill。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它、交代自主優化它，或想檢查它的優化預估該不該做時，必須使用此 skill。
 ---
 
-# 入口
+# SOP
 
-| 使用者要 | 照這份 SOP 做 |
-|---|---|
-| 建立新的 skill | `sops/建立.md` |
-| 優化既有的 skill：使用者說了哪裡不滿意，或交代自主優化 | `sops/優化.md` |
-| 同時建立或優化好幾個 skill | `sops/多個skill.md` |
-| 不建立也不優化，只看某個 skill 的 SOP 流程圖 | `sops/畫流程圖.md` |
+## Phase 1 -- 建好或優化好的 skill
+
+1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill，交回它的成果，讓每種情境只讀它自己的那一份 SOP。
+   - 如果要建立一個新的 skill，就執行本 skill 的 `skills/skill-build-orchestrator/SKILL.md`，交回建好的 skill。
+   - 如果要優化一個既有的 skill，使用者說了哪裡不滿意，或交代自主優化，就執行 `skills/skill-optimize-orchestrator/SKILL.md`，交回優化好的 skill。
+   - 如果要同時建立或優化好幾個 skill，就執行 `skills/skill-batch-orchestrator/SKILL.md`，交回各自的分支和結果。
+2. THINK 對照使用者要做的事，檢查 Phase 1 Step 1 交回的成果是使用者要的那一種、也交齊了。
+   - 如果交給了不對的子 skill，或成果缺了使用者要的部分，就帶著缺的地方回到 Phase 1 Step 1。

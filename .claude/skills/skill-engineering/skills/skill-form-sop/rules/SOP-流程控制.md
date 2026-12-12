@@ -148,18 +148,30 @@
    - 如果有不符合的，就回到點名那份 RuleFile 的步驟。
 ```
 
-# Rule 7 - 子 skill 的接力由外層的 SOP 串接
+# Rule 7 - 只有指揮 skill，和建在另一個 skill 之上的 skill 點名其他 skill
 
 - Level：MUST
-- 一件事要好幾個子 skill 接力時，外層 skill 的 SOP 依序交給它們，前一個交回的成果，外層檢查過再交給下一個。
-- 子 skill 的 SOP 不點名外層 skill 和其他子 skill；外層交辦時，也不指定它做完交給誰、照哪個 skill 做。
-- 理由：寫在交辦那句話裡的指定，子 skill 走到要用它的那一步時早已忘了；中間的成果沒經過外層，也沒人檢查。
+- 指揮 skill 是專門組合其他 skill 的 skill：它的 SOP 決定交給哪個 skill、交什麼，檢查前一個交回的成果，再交給下一個。
+- 放在別的 skill 底下的指揮 skill，名稱結尾加 `-orchestrator`，方便在內部認出它；最外層給人呼叫的不加，skill 系統認得的是它原本的名稱。
+- 指揮 skill 只點名兩種 skill，不點名外層：
+  - 自己 `skills/` 底下的，寫「本 skill 的 `skills/<名稱>/SKILL.md`」。
+  - 和自己同一層的，寫「同一層的 `../<名稱>/SKILL.md`」。
+- 指揮 skill 自己的步驟只擬定交辦的內容、檢查交回的成果、和使用者確認；產出交付物的工作，交給它組合的 skill。
+- 建在另一個 skill 之上的 skill，例如 `derive-rule` 建在 `form-rule` 之上，只點名同一層的那一個。
+- 其他 skill 的 SOP 不點名任何 skill，外層、同一層、自己底下的都不點名；要用到別的 skill，就改寫成指揮 skill，或把那段工作交回給組合它的指揮 skill。
+- 交辦時不指定接手的 skill 做完交給誰、照哪個 skill 做。
+- 理由：一般的 skill 認得別的 skill，對方一改名或改結構就跟著壞；寫在交辦裡的「做完交給誰」，接手的 skill 走到那一步時早已忘了，中間的成果也沒人檢查。組合都集中在指揮 skill，改結構時只改它，每個成果也都經過它檢查。點名外層，就會繞回自己。
 
 ## Good Example
 
-- 一個出版書稿的 skill，底下有校對和排版兩個子 skill：外層先交給校對，檢查過再交給排版。
+- 一個出版書稿的 skill，底下有校對和排版兩個子 skill：外層是指揮 skill，先交給校對，檢查過再交給排版；校對和排版的 SOP 都不點名別的 skill。
 
 ```markdown
+---
+name: publish-manuscript
+description: 把定稿的書稿校對、排版成送印的 PDF。書稿定稿、要送印時使用。
+---
+
 1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
 2. THINK 對照原稿，檢查校對只改了錯字、沒有改動內容。
    - 如果有改動內容，就回到 Phase 1 Step 1。
@@ -168,18 +180,19 @@
 
 ## Bad Example
 
-- 同一個 skill 交給校對時，指定它校對完交給排版；排版前沒人檢查校對有沒有改到內容，校對也得知道排版在哪裡。
+- 同一個 skill 的校對子 skill 不是指揮 skill，最後一步卻自己交給排版；排版前沒人檢查校對有沒有改到內容，排版一改名，校對也跟著壞。
 
 ```markdown
-1. DELEGATE 把書稿交給本 skill 的 `skills/proofread/SKILL.md`，並指定它校對完交給 `skills/typeset/SKILL.md` 排版，交回排好版的 PDF。
+skills/proofread/SKILL.md 的最後一步：
+4. DELEGATE 執行同一層的 `../typeset/SKILL.md`，把校對好的書稿交給它排版，交回排好版的 PDF。
 ```
 
-# Rule 8 - 交給子 skill 時由同一個代理照做，只有好幾件獨立的工作才開子代理
+# Rule 8 - 交給其他 skill 時由同一個代理照做，只有好幾件獨立的工作才開子代理
 
 - Level：MUST
-- 外層把工作交給自己 `skills/` 底下的子 skill 時，DELEGATE 寫「執行本 skill 的 `skills/<子 skill>/SKILL.md`」，不寫「開子代理」。
+- 把工作交給其他 skill 時，DELEGATE 寫「執行本 skill 的 `skills/<名稱>/SKILL.md`」或「執行同一層的 `../<名稱>/SKILL.md`」，不寫「開子代理」。
 - 只有同時處理好幾件各自獨立的工作時才開子代理，一件開一個，各在自己的工作副本上做；開子代理的步驟寫明這個理由。
-- 理由：同一個代理讀那份 SKILL.md，照它的 SOP 做完，再回到外層的下一步；前面定好的決定接得上，讀過的檔案也不必重讀。子 skill 寫的「本 skill」，指那份 SKILL.md 所在的資料夾，它最後的檢查對照的是自己的 `rules/` 和 `templates/`，不會混到外層的規則。好幾件獨立的工作各在自己的工作副本上，不會改到同一份檔案。
+- 理由：同一個代理讀那份 SKILL.md，照它的 SOP 做完，再回到交辦它的 skill 的下一步；前面定好的決定接得上，讀過的檔案也不必重讀。子 skill 寫的「本 skill」，指那份 SKILL.md 所在的資料夾，它最後的檢查對照的是自己的 `rules/` 和 `templates/`，不會混到交辦它的 skill 的規則。好幾件獨立的工作各在自己的工作副本上，不會改到同一份檔案。
 
 ## Good Example
 
