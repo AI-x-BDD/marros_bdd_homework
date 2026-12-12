@@ -89,20 +89,22 @@
 
 ## Good Example
 
-- 一個寫發布說明的 skill 的兩個 Phase：先整理改動，再寫成發布說明，後一個用前一個的成果。
+- 一個寫發布說明的 skill 的三個 Phase：先列出 commit，再整理成改動清單，最後寫成發布說明，每個 Phase 用前一個的成果。
 
 ```markdown
-## Phase 1 -- 整理好的改動清單
-## Phase 2 -- 寄給使用者的發布說明
+## Phase 1 -- 上次發布後的 commit 清單
+## Phase 2 -- 整理好的改動清單
+## Phase 3 -- 寄給使用者的發布說明
 ```
 
 ## Bad Example
 
-- 同樣兩個 Phase，發布說明排在前面；Phase 1 要用的改動清單，到 Phase 2 才交出。
+- 同樣三個 Phase，前兩個對調；Phase 1 整理改動要用的 commit 清單，到 Phase 2 才交出。
 
 ```markdown
-## Phase 1 -- 寄給使用者的發布說明
-## Phase 2 -- 整理好的改動清單
+## Phase 1 -- 整理好的改動清單
+## Phase 2 -- 上次發布後的 commit 清單
+## Phase 3 -- 寄給使用者的發布說明
 ```
 
 # Rule 5 - 最後一個 Phase 的標題寫出整個 skill 的交付物
