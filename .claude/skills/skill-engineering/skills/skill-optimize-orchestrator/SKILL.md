@@ -17,6 +17,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 ## Phase 2 -- 使用者確認的改動方案和改寫好的 SOP
 
 1. THINK 依照本 skill 的 `rules/改動的層級.md`，從根因分析的對策和呈現風格的異動，選定這次先做的改動和改動層級，讓改動落在根因所在的層級。
+   - 如果是 Phase 2 Step 11 退回重擬，Phase 2 Step 5 已經改了 `../skill-form-sop/` 的規則或樣板，就把新方案不要的那些改動列進這次的改動，還原成改之前的樣子。
 2. THINK 依照本 skill 的 `rules/被取代的部分.md`，照 Phase 2 Step 1 選定的改動和層級，擬定目標 skill 改好之後的 SOP 和要刪除的檔案，每一步先寫成最小可執行的動作，作為交給 derive skill 的主幹。
 3. THINK 依照同一層的 `../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md`、`../skill-derive-script/SKILL.md` 的 description，替 Phase 2 Step 2 SOP 的每一步，依使用者對那一步的要求，連同那一步點名的 RuleFile，選定交給哪幾個 derive skill，讓哪幾句寫成規則、樣板或腳本，由 derive skill 照它的抽取規則判斷。
    - 如果使用者對這一步的要求只有動作本身，點名的 RuleFile 也沒有別的部位該管的內容，就不交給 derive skill，留在步驟。
