@@ -48,6 +48,6 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
 5. WRITE 參照本 skill 的 `templates/整合紀錄.example.md`，寫好到這一步的整合紀錄，讓需求方和審查的人看得到每一步的結果。
    - 如果這次對話還沒有整合紀錄，就複製 `templates/整合紀錄.md` 新增。
    - 如果已經有，就照 `templates/整合紀錄.md` 的結構改寫。
-6. WRITE 專案規定了送審的方式時，照 Phase 4 Step 4 決定的方式和 Phase 1 Step 1 找到的推送權限，附上 Phase 4 Step 5 的整合紀錄送審，例如發 PR，讓審查的人審的是建置過的改動。
+6. WRITE 要送審、專案規定了送審的方式時，照 Phase 4 Step 4 決定的方式和 Phase 1 Step 1 找到的推送權限，附上 Phase 4 Step 5 的整合紀錄送審，例如發 PR，讓審查的人審的是建置過的改動。
 7. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查要送審或進主幹的改動和整合紀錄。
    - 如果有不符合的，就回到點名那份檔案的步驟。
