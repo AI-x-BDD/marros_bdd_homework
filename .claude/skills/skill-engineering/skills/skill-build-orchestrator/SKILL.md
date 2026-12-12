@@ -1,6 +1,6 @@
 ---
 name: skill-build-orchestrator
-description: 照使用者要的流程建好一個新的 skill，SOP、規則、樣板、腳本、優化預估和決定紀錄都寫好、檢查過。要建立新的 skill 時使用。
+description: 照使用者要的流程建好一個新的 skill，SOP、規則、樣板、腳本和決定紀錄都寫好、檢查過。要建立新的 skill 時使用。
 ---
 
 # SOP
@@ -19,7 +19,7 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 8. ASK 給使用者 Phase 1 Step 3 的改動方案，和有畫的話 Phase 1 Step 6 的流程圖的路徑，請使用者確認。
    - 如果要調整 SOP，就回到 Phase 1 Step 1。
    - 如果只調整部位，就回到 Phase 1 Step 2。
-   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 3 Step 6 的流程圖路徑列進最後交給使用者審查的結果。
+   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 3 Step 4 的流程圖路徑列進最後交給使用者審查的結果。
 
 ## Phase 2 -- 照確認的方案展開好部位的新 skill
 
@@ -30,17 +30,14 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 2. THINK 對照確認的方案，檢查每個要展開的步驟都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
    - 如果有漏交或沒交回的，就帶著那些步驟回到 Phase 2 Step 1。
 
-## Phase 3 -- 照確認的方案建好、記下優化預估和決定、引用都對得上、畫好流程圖的新 skill
+## Phase 3 -- 照確認的方案建好、記下決定、引用都對得上、畫好流程圖的新 skill
 
-1. DELEGATE 方案列了要新增的優化預估時，執行同一層的 `../skill-form-optimization/SKILL.md`，把它們交給它寫進新 skill 的 `memo/優化預估.md`，交回寫好的預估。
-2. THINK 對照確認的方案，檢查要新增的優化預估都寫了。
-   - 如果有漏的，就回到 Phase 3 Step 1。
-3. DELEGATE 方案有要記進 `resources/` 的決定時，執行同一層的 `../skill-form-resource/SKILL.md`，把方案裡要記的來由，連同沒經使用者確認的決定交給它，寫進新 skill 的 `resources/決定紀錄.md`，讓新 skill 搬到別的專案時來由也跟著走，交回寫好的決定紀錄，和有產生的話第二級網頁的路徑。
-4. THINK 方案有要記進 `resources/` 的決定時，對照確認的方案，檢查每個要記的決定都寫進決定紀錄了、意思沒有走樣，讓之後優化新 skill 時查得到它為什麼這樣定。
-   - 如果有漏掉或走樣的，就回到 Phase 3 Step 3。
-5. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
-6. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是建好的 SOP。
-7. THINK 連同 Phase 3 Step 5 交回的問題和 Phase 3 Step 6 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
+1. DELEGATE 方案有要記進 `resources/` 的決定時，執行同一層的 `../skill-form-resource/SKILL.md`，把方案裡要記的來由，連同沒經使用者確認的決定交給它，寫進新 skill 的 `resources/決定紀錄.md`，讓新 skill 搬到別的專案時來由也跟著走，交回寫好的決定紀錄，和有產生的話第二級網頁的路徑。
+2. THINK 方案有要記進 `resources/` 的決定時，對照確認的方案，檢查每個要記的決定都寫進決定紀錄了、意思沒有走樣，讓之後優化新 skill 時查得到它為什麼這樣定。
+   - 如果有漏掉或走樣的，就回到 Phase 3 Step 1。
+3. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
+4. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是建好的 SOP。
+5. THINK 連同 Phase 3 Step 3 交回的問題和 Phase 3 Step 4 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
    - 如果有畫不出來的行，例如回到不存在的步驟、重複的編號，就帶著那幾行回到 Phase 1 Step 4。
    - 如果有點名了卻不存在的檔案，或沒有步驟點名的檔案，就回到 Phase 2 Step 1。
    - 如果有 `sops/`、入口表，或點名了不該點名的 skill，就帶著那幾個 skill 回到 Phase 1 Step 4。
