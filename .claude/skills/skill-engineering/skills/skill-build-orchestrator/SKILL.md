@@ -28,13 +28,14 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 
 1. DELEGATE 新 skill 的內容改寫自外部的規格、標準或文章時，執行同一層的 `../skill-write-license-notice/SKILL.md`，把那些來源和新 skill 的資料夾交給它，交回寫好的授權宣告，讓重用新 skill 的人知道怎麼標示來源。
 2. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP 的地方。
-3. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是建好的 SOP。
-4. THINK 連同 Phase 3 Step 1 交回的授權宣告、Phase 3 Step 2 交回的問題和 Phase 3 Step 3 畫不出來的行，對照改動方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
+3. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行、做不下去的原因，讓使用者審查時看的是建好的 SOP。
+4. THINK 連同 Phase 3 Step 1 交回的授權宣告、Phase 3 Step 2 交回的問題和 Phase 3 Step 3 交回的畫不出來的行或原因，對照改動方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
    - 如果有改寫自外部來源、卻沒交出去或沒寫進授權宣告的，就帶著那些來源回到 Phase 3 Step 1。
-   - 如果授權宣告交回了 SKILL.md 保留的大段原文，就帶著那幾段回到 Phase 1 Step 4。
+   - 如果授權宣告交回了 SKILL.md 保留的大段原文，就帶著那幾段回到 Phase 1 Step 1，照寫好的 SOP 改寫那幾段重擬。
    - 如果授權宣告交回了規則、樣板或腳本保留的大段原文，就帶著那幾段回到 Phase 2 Step 1。
-   - 如果有畫不出來的行，例如回到不存在的步驟、重複的編號，就帶著那幾行回到 Phase 1 Step 4。
+   - 如果有畫不出來的行，例如回到不存在的步驟、重複的編號，或整份不是 SOP 格式，就帶著那幾行回到 Phase 1 Step 1，照寫好的 SOP 改掉那幾行重擬。
    - 如果有點名了卻不存在的檔案，或沒有步驟點名的檔案，就回到 Phase 2 Step 1。
    - 如果有 `sops/` 或入口表，就帶著那幾個 skill 回到 Phase 1 Step 4。
-   - 如果有讀不到 SKILL.md 的資料夾，就改傳新 skill 和它每個子 skill 實際的資料夾，回到 Phase 3 Step 2。
+   - 如果引用檢查或流程圖讀不到 SKILL.md，就改傳新 skill 和它每個子 skill 實際的資料夾，回到 Phase 3 Step 2。
+   - 如果流程圖寫不進暫存資料夾，就把原因交回給交辦它的 skill，不往下做。
    - 如果有其他不符合的，就回到點名那份檔案的步驟。
