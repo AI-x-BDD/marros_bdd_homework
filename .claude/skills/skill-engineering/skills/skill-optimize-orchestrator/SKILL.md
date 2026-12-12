@@ -17,7 +17,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 ## Phase 2 -- 使用者確認的改動方案和改寫好的 SOP
 
 1. THINK 依照本 skill 的 `rules/改動的層級.md`，從根因分析的對策和呈現風格的異動，選定這次先做的改動和改動層級，擬定目標 skill 改好之後的 SOP，每一步先寫成最小可執行的動作，作為分派部位的主幹。
-2. THINK 依照本 skill 的 `rules/部位的分派.md`，替 Phase 2 Step 1 SOP 的每一步選定部位：留在步驟，展開成規則、樣板、腳本，或把決定的來由記進 `resources/`，讓每種內容只放在管它的部位。
+2. THINK 依照本 skill 的 `rules/部位的分派.md`，替 Phase 2 Step 1 SOP 的每一步選定部位：留在步驟，或展開成規則、樣板、腳本，讓每種內容只放在管它的部位。
 3. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把根因分析的路徑、這次採用的對策、Phase 2 Step 1 選定的改動層級和 Phase 2 Step 2 的部位寫成一份改動方案，存進這次優化專用、repo 以外的暫存資料夾，讓使用者看出每項改動解的是哪個問題，對話被壓縮時也接得上。
    - 如果 Phase 1 Step 3 存了根因分析，就存進同一個資料夾。
 4. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動依部位先交給展開它的子 skill，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
@@ -35,7 +35,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
    - 如果使用者不同意要解決的問題或根因，就帶著使用者的說法回到 Phase 1 Step 1。
    - 如果要調整對策或 SOP，就回到 Phase 2 Step 1。
    - 如果只調整部位，就回到 Phase 2 Step 2。
-   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 4 Step 4 的流程圖路徑列進最後交給使用者審查的結果。
+   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 4 Step 2 的流程圖路徑列進最後交給使用者審查的結果。
 
 ## Phase 3 -- 照確認的方案展開好部位的 skill
 
@@ -47,14 +47,11 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
 3. WRITE 刪掉確認的方案列為要刪除的規則、樣板和腳本，讓目標 skill 只留新設計用得到的檔案。
 
-## Phase 4 -- 記下決定、引用都對得上、畫好流程圖的 skill
+## Phase 4 -- 引用都對得上、畫好流程圖的 skill
 
-1. DELEGATE 方案有要記進 `resources/` 的決定時，執行同一層的 `../skill-form-resource/SKILL.md`，把方案裡要記的來由、這次推翻的既有決定，連同沒經使用者確認的決定交給它，寫進目標 skill 的 `resources/決定紀錄.md`，讓目標 skill 搬到別的專案時來由也跟著走，交回寫好的決定紀錄，和有產生的話第二級網頁的路徑。
-2. THINK 方案有要記進 `resources/` 的決定時，對照確認的方案，檢查每個要記的決定都寫進決定紀錄了、推翻的那幾條也改寫了，讓下次優化時查得到它為什麼這樣定。
-   - 如果有漏掉或走樣的，就回到 Phase 4 Step 1。
-3. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把目標 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
-4. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把目標 skill 和它每個子 skill 的 SKILL.md、這次優化開始前的 commit，連同 Phase 2 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是改好的 SOP。
-5. THINK 連同 Phase 4 Step 3 交回的問題和 Phase 4 Step 4 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查改好的目標 skill。
+1. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把目標 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
+2. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把目標 skill 和它每個子 skill 的 SKILL.md、這次優化開始前的 commit，連同 Phase 2 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是改好的 SOP。
+3. THINK 連同 Phase 4 Step 1 交回的問題和 Phase 4 Step 2 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查改好的目標 skill。
    - 如果有畫不出來的行，例如回到不存在的步驟、重複的編號，就帶著那幾行回到 Phase 2 Step 6。
    - 如果有點名了卻不存在的檔案，或沒有步驟點名、方案要留的檔案，就回到 Phase 3 Step 1。
    - 如果有 `sops/`、入口表，或點名了不該點名的 skill，就帶著那幾個 skill 回到 Phase 2 Step 6。
