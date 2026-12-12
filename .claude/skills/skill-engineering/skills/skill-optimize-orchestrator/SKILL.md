@@ -40,7 +40,8 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 ## Phase 3 -- 照確認的方案展開好規則、樣板和腳本的 skill
 
-1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照確認的方案，把 Phase 2 Step 5 還沒交的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟。
+1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照確認的方案，從每個 Phase 的最後一步往前，把 Phase 2 Step 5 還沒交的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
+   - 如果同一步也選了 `../skill-derive-script/SKILL.md`，就先交給它，再把它改寫後的步驟，連同它沒接手的要求，交給其他選定的 derive skill。
 2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
    - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
