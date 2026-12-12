@@ -7,7 +7,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 ## Phase 1 -- 這次要解決的問題和它們的根因分析
 
-1. THINK 使用者交代自主優化、沒說哪裡不滿意時，對照本 skill 的 `rules/部位的分派.md`，和同一層的 `../skill-form-sop/`、`../skill-form-rule/`、`../skill-form-template/`、`../skill-form-script/` 底下的 `rules/` 和 `templates/`，檢查目標 skill 的 SOP、規則、樣板和腳本，連同 `git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史裡反覆改到的檔案，把找到的問題寫成這次要解決的不滿意，每個問題寫明哪一份檔案、哪裡不符合。
+1. THINK 使用者交代自主優化、沒說哪裡不滿意時，對照同一層的 `../skill-form-sop/`、`../skill-form-rule/`、`../skill-form-template/`、`../skill-form-script/`、`../skill-derive-rule/`、`../skill-derive-template/`、`../skill-derive-script/` 底下的 `rules/` 和 `templates/`，檢查目標 skill 的 SOP、規則、樣板和腳本，連同 `git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史裡反覆改到的檔案，把找到的問題寫成這次要解決的不滿意，每個問題寫明哪一份檔案、哪裡不符合。
    - 如果沒找到問題，就把檢查過的地方交給使用者，到此結束。
 2. THINK 依照本 skill 的 `rules/呈現風格的異動.md`，把使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的和要找根因的，讓只改外觀的不必跑根因分析。
 3. DELEGATE 有要找根因的不滿意時，執行同一層的 `../skill-analyze-root-cause/SKILL.md`，把目標 skill、Phase 1 Step 2 分出要找根因的不滿意，連同那次的輸入、產出和使用者提的做法，和這次優化專用、repo 以外的暫存資料夾交給它，交回存進那個資料夾的根因分析的路徑，分析要指到 skill 部位、附分層對策、評估過使用者的做法。
@@ -16,13 +16,12 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 ## Phase 2 -- 使用者確認的改動方案和改寫好的 SOP
 
-1. THINK 依照本 skill 的 `rules/改動的層級.md`，從根因分析的對策和呈現風格的異動，選定這次先做的改動和改動層級，擬定目標 skill 改好之後的 SOP，每一步先寫成最小可執行的動作，作為分派部位的主幹。
-2. THINK 依照本 skill 的 `rules/部位的分派.md`，替 Phase 2 Step 1 SOP 的每一步選定部位：留在步驟，或展開成規則、樣板、腳本，讓每種內容只放在管它的部位。
-3. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把根因分析的路徑、這次採用的對策、Phase 2 Step 1 選定的改動層級和 Phase 2 Step 2 的部位寫成一份改動方案，存進這次優化專用、repo 以外的暫存資料夾，讓使用者看出每項改動解的是哪個問題，對話被壓縮時也接得上。
+1. THINK 依照本 skill 的 `rules/改動的層級.md`，從根因分析的對策和呈現風格的異動，選定這次先做的改動和改動層級，擬定目標 skill 改好之後的 SOP，每一步先寫成最小可執行的動作，作為交給 derive skill 的主幹。
+2. THINK 依照同一層的 `../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md`、`../skill-derive-script/SKILL.md` 的 description，替 Phase 2 Step 1 SOP 的每一步，依使用者對那一步的要求，連同那一步點名的 RuleFile，選定交給哪幾個 derive skill，讓哪幾句寫成規則、樣板或腳本，由 derive skill 照它的抽取規則判斷。
+   - 如果使用者對這一步的要求只有動作本身，點名的 RuleFile 也沒有別的部位該管的內容，就不交給 derive skill，留在步驟。
+3. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把根因分析的路徑、這次採用的對策、Phase 2 Step 1 選定的改動層級和 Phase 2 Step 2 選定的 derive skill 寫成一份改動方案，存進這次優化專用、repo 以外的暫存資料夾，讓使用者看出每項改動解的是哪個問題，對話被壓縮時也接得上。
    - 如果 Phase 1 Step 3 存了根因分析，就存進同一個資料夾。
-4. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動依部位先交給展開它的子 skill，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
-   - 如果是規則，就交給同一層的 `../skill-derive-rule/SKILL.md`。
-   - 如果是樣板，就交給 `../skill-derive-template/SKILL.md`。
+4. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動先交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md` 或 `../skill-derive-template/SKILL.md`，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
 5. THINK 方案改到 form-sop 的規則或樣板時，對照 Phase 2 Step 3 的改動方案，檢查每一項改動都交出去、也交回了改好的檔案，讓 form-sop 寫 SOP 之前規則和樣板都改齊了。
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 2 Step 4。
 6. DELEGATE 方案改了 SOP 時，執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 2 Step 1 擬定的 SOP 交給它，交回改寫好的目標 skill，讓 SOP 只寫一次，使用者審的就是真正的檔案。
@@ -34,17 +33,14 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 10. ASK 給使用者 Phase 2 Step 3 的改動方案，和有畫的話 Phase 2 Step 8 的流程圖路徑，請使用者確認要解決的問題和改法。
    - 如果使用者不同意要解決的問題或根因，就帶著使用者的說法回到 Phase 1 Step 1。
    - 如果要調整對策或 SOP，就回到 Phase 2 Step 1。
-   - 如果只調整部位，就回到 Phase 2 Step 2。
+   - 如果只調整交給哪個 derive skill，就回到 Phase 2 Step 2。
    - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 4 Step 3 的流程圖路徑列進最後交給使用者審查的結果。
 
-## Phase 3 -- 照確認的方案展開好部位的 skill
+## Phase 3 -- 照確認的方案展開好規則、樣板和腳本的 skill
 
-1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照確認的方案，把 Phase 2 Step 4 還沒改的依部位交給展開它的子 skill，交回寫好的檔案，和點名它們的步驟。
-   - 如果是規則，就交給同一層的 `../skill-derive-rule/SKILL.md`。
-   - 如果是格式，就交給 `../skill-derive-template/SKILL.md`。
-   - 如果是要寫成腳本的工作，就交給 `../skill-derive-script/SKILL.md`。
-2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
-   - 如果子 skill 交回這一步沒有能交給腳本的工作，就帶著它交回的理由回到 Phase 2 Step 2，把那一步改留在步驟。
+1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照確認的方案，把 Phase 2 Step 4 還沒交的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟。
+2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
+   - 如果 derive skill 交回這一步沒有能交給腳本的工作，就帶著它交回的理由回到 Phase 2 Step 2，把那一步改留在步驟。
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
 3. WRITE 刪掉確認的方案列為要刪除的規則、樣板和腳本，讓目標 skill 只留新設計用得到的檔案。
 
