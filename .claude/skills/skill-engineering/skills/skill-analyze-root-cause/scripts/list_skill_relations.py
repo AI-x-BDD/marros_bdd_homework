@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替找根因時決定重演的範圍，列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。"""
+"""替找根因的 Phase 1 Step 2，決定重演的範圍：列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。"""
 import argparse
 import enum
 import re
