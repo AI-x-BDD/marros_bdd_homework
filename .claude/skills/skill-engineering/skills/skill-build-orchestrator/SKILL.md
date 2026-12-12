@@ -28,6 +28,7 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
    - 如果是格式，就交給 `../skill-derive-template/SKILL.md`。
    - 如果是要寫成腳本的工作，就交給 `../skill-derive-script/SKILL.md`。
 2. THINK 對照確認的方案，檢查每個要展開的步驟都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
+   - 如果子 skill 交回這一步沒有能交給腳本的工作，就帶著它交回的理由回到 Phase 1 Step 2，把那一步改留在步驟。
    - 如果有漏交或沒交回的，就帶著那些步驟回到 Phase 2 Step 1。
 
 ## Phase 3 -- 照確認的方案建好、附好授權宣告、引用都對得上、畫好流程圖的新 skill
