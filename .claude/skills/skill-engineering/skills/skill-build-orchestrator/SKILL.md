@@ -14,8 +14,8 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 5. THINK 對照 Phase 1 Step 1 擬定的 SOP，檢查新 skill 和它每個子 skill 的 Phase 和步驟都照它寫了。
    - 如果有不符合的，就帶著不符合的地方回到 Phase 1 Step 4。
 6. DELEGATE 使用者沒交代做完再審時，執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行。
-7. THINK 使用者沒交代做完再審時，對照 Phase 1 Step 6 交回的結果，檢查每份 SOP 都畫成了流程圖。
-   - 如果有畫不出來的行，就帶著那幾行回到 Phase 1 Step 4。
+7. THINK 使用者沒交代做完再審時，依 Phase 1 Step 6 交回的結果，決定先改 SOP 還是給使用者看流程圖。
+   - 如果交回了畫不出來的行，就帶著那幾行回到 Phase 1 Step 4。
 8. ASK 給使用者 Phase 1 Step 3 的改動方案，和有畫的話 Phase 1 Step 6 的流程圖的路徑，請使用者確認。
    - 如果要調整 SOP，就回到 Phase 1 Step 1。
    - 如果只調整部位，就回到 Phase 1 Step 2。
@@ -27,8 +27,8 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
    - 如果要展開的是規則，就交給同一層的 `../skill-derive-rule/SKILL.md`。
    - 如果是格式，就交給 `../skill-derive-template/SKILL.md`。
    - 如果是要寫成腳本的工作，就交給 `../skill-derive-script/SKILL.md`。
-2. THINK 對照確認的方案，檢查每個要展開的步驟都寫進方案指定的部位、改為點名寫好的檔案，也不再重述收進檔案的內容；腳本的輸入輸出也對得上它服務的步驟。
-   - 如果有漏掉或走樣的，就帶著那些地方回到 Phase 2 Step 1。
+2. THINK 對照確認的方案，檢查每個要展開的步驟都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
+   - 如果有漏交或沒交回的，就帶著那些步驟回到 Phase 2 Step 1。
 
 ## Phase 3 -- 照確認的方案建好、記下優化預估和決定、引用都對得上、畫好流程圖的新 skill
 

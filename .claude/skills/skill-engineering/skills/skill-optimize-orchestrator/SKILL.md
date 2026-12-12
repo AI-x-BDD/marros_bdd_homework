@@ -10,11 +10,10 @@ description: 改好使用者不滿意、自主檢查找到問題，或有優化�
 1. THINK 使用者交代自主優化、沒說哪裡不滿意時，對照本 skill 的 `rules/部位的分派.md`，和同一層的 `../skill-form-sop/`、`../skill-form-rule/`、`../skill-form-template/`、`../skill-form-script/` 底下的 `rules/` 和 `templates/`，檢查目標 skill 的 SOP、規則、樣板和腳本，連同 `git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史裡反覆改到的檔案，把找到的問題寫成這次要解決的不滿意，每個問題寫明哪一份檔案、哪裡不符合。
 2. THINK 有不滿意的地方時，依照本 skill 的 `rules/呈現風格的異動.md`，把使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的和要找根因的，讓只改外觀的不必跑根因分析。
 3. DELEGATE 有要找根因的不滿意時，執行同一層的 `../skill-analyze-root-cause/SKILL.md`，把目標 skill、Phase 1 Step 2 分出要找根因的不滿意，連同那次的輸入、產出和使用者提的做法，和這次優化專用、repo 以外的暫存資料夾交給它，交回存進那個資料夾的根因分析的路徑，分析要指到 skill 部位、附分層對策、評估過使用者的做法。
-4. THINK 有要找根因的不滿意時，對照 Phase 1 Step 2 分出要找根因的不滿意，檢查 Phase 1 Step 3 的根因分析的預期照那份說法寫了、根因指到 skill 的部位、使用者提了做法的評估過它解不解得了根因。
-   - 如果有不符合的，就帶著不符合的地方回到 Phase 1 Step 3。
+4. THINK 有要找根因的不滿意時，對照 Phase 1 Step 2 分出要找根因的不滿意，檢查每一個都在 Phase 1 Step 3 的根因分析裡、預期照使用者的說法寫了，讓這次改的是使用者說的問題。
+   - 如果有不滿意沒分析到，或預期和使用者的說法不同，就帶著那些不滿意回到 Phase 1 Step 3。
 5. DELEGATE 目標 skill 有 `memo/優化預估.md` 時，執行同一層的 `../skill-derive-optimization/SKILL.md`，把目標 skill 和 Phase 1 Step 3 的根因分析交給它，交回替每條預估寫明去留的優化方案。
-6. THINK 確認 Phase 1 交出了這次要改的地方，優化方案替目標 skill `memo/優化預估.md` 的每條預估都寫明了這次做、不再適用、改寫或照舊。
-   - 如果有預估沒寫明去留，就帶著漏掉的預估回到 Phase 1 Step 5。
+6. THINK 依 Phase 1 交回的根因分析和優化方案，確認 Phase 1 交出了這次要改的地方，讓 Phase 2 有要解決的問題或要做的預估。
    - 如果沒有不滿意、也沒有這次要做的預估，就把 Phase 1 Step 1 檢查過的地方交給使用者，到此結束。
 
 ## Phase 2 -- 使用者確認的改動方案和改寫好的 SOP
@@ -26,14 +25,14 @@ description: 改好使用者不滿意、自主檢查找到問題，或有優化�
 4. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動依部位先交給展開它的子 skill，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
    - 如果是規則，就交給同一層的 `../skill-derive-rule/SKILL.md`。
    - 如果是樣板，就交給 `../skill-derive-template/SKILL.md`。
-5. THINK 方案改到 form-sop 的規則或樣板時，對照 Phase 2 Step 3 的改動方案，檢查那些改動都寫進檔案了、意思沒有走樣。
-   - 如果有漏掉或走樣的，就回到 Phase 2 Step 4。
+5. THINK 方案改到 form-sop 的規則或樣板時，對照 Phase 2 Step 3 的改動方案，檢查每一項改動都交出去、也交回了改好的檔案，讓 form-sop 寫 SOP 之前規則和樣板都改齊了。
+   - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 2 Step 4。
 6. DELEGATE 方案改了 SOP 時，執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 2 Step 1 擬定的 SOP 交給它，交回改寫好的目標 skill，讓 SOP 只寫一次，使用者審的就是真正的檔案。
 7. THINK 方案改了 SOP 時，對照 Phase 2 Step 1 擬定的 SOP，檢查目標 skill 和它每個子 skill 的 Phase 和步驟都照它寫了。
    - 如果有不符合的，就帶著不符合的地方回到 Phase 2 Step 6。
 8. DELEGATE 方案改了 SOP、使用者沒交代做完再審時，執行同一層的 `../skill-draw-flowchart/SKILL.md`，把改寫好的每份 SKILL.md、這次優化開始前的 commit，連同 Phase 2 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行。
-9. THINK 方案改了 SOP、使用者沒交代做完再審時，對照 Phase 2 Step 8 交回的結果，檢查每份改寫好的 SOP 都畫成了流程圖。
-   - 如果有畫不出來的行，就帶著那幾行回到 Phase 2 Step 6。
+9. THINK 方案改了 SOP、使用者沒交代做完再審時，依 Phase 2 Step 8 交回的結果，決定先改 SOP 還是給使用者看流程圖。
+   - 如果交回了畫不出來的行，就帶著那幾行回到 Phase 2 Step 6。
 10. ASK 給使用者 Phase 2 Step 3 的改動方案，和有畫的話 Phase 2 Step 8 的流程圖路徑，請使用者確認要解決的問題和改法。
    - 如果使用者不同意要解決的問題或根因，就帶著使用者的說法回到 Phase 1 Step 1。
    - 如果使用者要調整做哪幾條預估，就帶著使用者的說法回到 Phase 1 Step 5。
@@ -47,8 +46,8 @@ description: 改好使用者不滿意、自主檢查找到問題，或有優化�
    - 如果是規則，就交給同一層的 `../skill-derive-rule/SKILL.md`。
    - 如果是格式，就交給 `../skill-derive-template/SKILL.md`。
    - 如果是要寫成腳本的工作，就交給 `../skill-derive-script/SKILL.md`。
-2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都寫進方案指定的部位、步驟點名了寫好的檔案，也不再重述收進檔案的內容；腳本的輸入輸出也對得上它服務的步驟。
-   - 如果有漏掉或走樣的，就帶著那些地方回到 Phase 3 Step 1。
+2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
+   - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
 3. WRITE 刪掉確認的方案列為要刪除的規則、樣板、腳本和做掉的優化預估，讓目標 skill 只留新設計用得到的檔案和還沒做的預估。
 
 ## Phase 4 -- 記下優化預估和決定、引用都對得上、畫好流程圖的 skill
