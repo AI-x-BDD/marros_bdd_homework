@@ -13,7 +13,8 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 3. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把 Phase 1 Step 2 選定的 derive skill 寫成改動方案，存進 repo 以外、這次建立專用的暫存資料夾，讓使用者審查時看得到每一步交給了誰，對話被壓縮時也接得上。
 4. DELEGATE 執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 1 Step 1 擬定的 SOP 交給它，交回寫好的新 skill，讓 SOP 只寫一次，使用者審的就是真正的檔案。
 5. THINK 對照 Phase 1 Step 1 擬定的 SOP，檢查新 skill 和它每個子 skill 的 Phase 和步驟都照它寫了。
-   - 如果有不符合的，就帶著不符合的地方回到 Phase 1 Step 4。
+   - 如果 form-sop 照它的規則改了擬定的 SOP，例如拆成子 skill，就帶著改過的地方回到 Phase 1 Step 1，照寫好的 SOP 重擬，讓改動方案的步驟對得上寫好的 SOP。
+   - 如果有其他不符合的，就帶著不符合的地方回到 Phase 1 Step 4。
 
 ## Phase 2 -- 照改動方案展開好規則、樣板和腳本的新 skill
 

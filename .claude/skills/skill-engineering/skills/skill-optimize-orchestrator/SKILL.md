@@ -28,7 +28,8 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 2 Step 5。
 7. DELEGATE 方案改了 SOP 時，執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 2 Step 2 擬定的 SOP 交給它，交回改寫好的目標 skill，讓 SOP 只寫一次，使用者審的就是真正的檔案。
 8. THINK 方案改了 SOP 時，對照 Phase 2 Step 2 擬定的 SOP，檢查目標 skill 和它每個子 skill 的 Phase 和步驟都照它寫了。
-   - 如果有不符合的，就帶著不符合的地方回到 Phase 2 Step 7。
+   - 如果 form-sop 照它的規則改了擬定的 SOP，例如拆成子 skill，就帶著改過的地方回到 Phase 2 Step 2，照寫好的 SOP 重擬，讓改動方案的步驟對得上寫好的 SOP。
+   - 如果有其他不符合的，就帶著不符合的地方回到 Phase 2 Step 7。
 
 ## Phase 3 -- 照改動方案展開好規則、樣板和腳本的 skill
 
