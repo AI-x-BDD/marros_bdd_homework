@@ -40,7 +40,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照確認的方案，把 Phase 2 Step 4 還沒交的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟。
 2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照確認的方案，檢查每一項都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
-   - 如果 derive skill 交回這一步沒有能交給腳本的工作，就帶著它交回的理由回到 Phase 2 Step 2，把那一步改留在步驟。
+   - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
 3. WRITE 刪掉確認的方案列為要刪除的規則、樣板和腳本，讓目標 skill 只留新設計用得到的檔案。
 
