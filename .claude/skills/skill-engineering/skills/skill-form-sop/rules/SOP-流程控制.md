@@ -110,11 +110,11 @@
 
 ## Good Example
 
-- 一個寫發布說明的 skill 把英文版和日文版的翻譯各交出去；兩個譯本彼此不用，拿回後由同一步對照中文版一起檢查。
+- 一個寫發布說明的 skill 把英文版和日文版的翻譯各交給翻譯文件的 skill；兩個譯本彼此不用，拿回後由同一步對照中文版一起檢查。
 
 ```markdown
-4. DELEGATE 把發布說明交給翻譯文件的 skill，交回英文版。
-5. DELEGATE 把發布說明交給翻譯文件的 skill，交回日文版。
+4. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回英文版。
+5. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回日文版。
 6. THINK 對照中文版，檢查英文版和日文版的每個條目都譯到了。
    - 如果英文版有漏的，就帶著漏掉的條目回到 Phase 1 Step 4。
    - 如果日文版有漏的，就帶著漏掉的條目回到 Phase 1 Step 5。
@@ -125,8 +125,8 @@
 - 同一段流程拿到兩個譯本就往下用；有沒有漏譯，全靠接手的 skill。
 
 ```markdown
-4. DELEGATE 把發布說明交給翻譯文件的 skill，交回英文版。
-5. DELEGATE 把發布說明交給翻譯文件的 skill，交回日文版。
+4. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回英文版。
+5. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回日文版。
 ```
 
 # Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/` 和 `templates/`
