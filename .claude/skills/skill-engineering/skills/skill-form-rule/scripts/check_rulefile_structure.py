@@ -47,6 +47,9 @@ def check(path: Path, text: str) -> list[str]:
     headings = [(n, l) for n, l in lines if l.startswith("# ")]
     if not headings or not RULE_HEADING.match(headings[0][1]):
         problems.append(f"{path}:1: 第一個標題不是「# Rule 1 - 規則名稱」")
+    preamble = [n for n, l in lines if headings and n < headings[0][0] and l.strip()]
+    if preamble:
+        problems.append(f"{path}:{preamble[0]}: 第一個「# Rule」之前有別的內容")
     bounds = [n for n, _ in headings] + [10**9]
     for index, (start, heading) in enumerate(headings):
         match = RULE_HEADING.match(heading)
@@ -56,6 +59,10 @@ def check(path: Path, text: str) -> list[str]:
         if not body or not LEVEL_LINE.match(body[0][1]):
             problems.append(f"{path}:{start}: 標題下第一行不是「- Level：MUST、SHOULD 或 MAY」")
         sections = [(i, l) for i, (n, l) in enumerate(body) if l.startswith("## ")]
+        end = sections[0][0] if sections else len(body)
+        requirements = [l for _, l in body[1:end] if l.startswith("- ") and not l.startswith("- 理由：")]
+        if body and LEVEL_LINE.match(body[0][1]) and not requirements:
+            problems.append(f"{path}:{start}: Level 之後沒有寫要求")
         if [l for _, l in sections] != ["## Good Example", "## Bad Example"]:
             problems.append(f"{path}:{start}: 示範的標題應該依序是 ## Good Example、## Bad Example")
             continue
