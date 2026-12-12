@@ -11,7 +11,9 @@ description: 同時建立或優化好幾個 skill，每個 skill 各在自己的
    - 如果是新建的，就交給同一層的 `../skill-build-orchestrator/SKILL.md`。
    - 如果是要優化的，就交給同一層的 `../skill-optimize-orchestrator/SKILL.md`。
 2. DELEGATE 一個 skill 開一個子代理，各在自己的 worktree 和分支上執行 Phase 1 Step 1 選定的 skill，同時開，交回各自的分支和結果，或停在 ASK 時交回的改動方案：每個 skill 要由一個代理從頭做到尾，一份工作副本同一時間也只能在一條分支上。
-3. ASK 有子代理停在 ASK 時，給使用者它交回的改動方案和流程圖的路徑，請使用者確認。
-4. DELEGATE 有子代理停在 ASK 時，把使用者的答覆交給同一個子代理，讓它照答覆接著做，交回它的分支和結果。
-5. THINK 對照 Phase 1 Step 1，檢查每個 skill 都交回了分支和結果，每條分支只改到它那個 skill。
+3. THINK 對照 Phase 1 Step 1，檢查每個子代理都交回了分支和結果，或停在 ASK 時的改動方案，讓使用者確認的是每個 skill 實際交回的方案。
+   - 如果有子代理什麼都沒交回，就帶著那個 skill 回到 Phase 1 Step 2，只重做那個 skill。
+4. ASK 有子代理停在 ASK 時，給使用者它交回的改動方案和流程圖的路徑，請使用者確認。
+5. DELEGATE 有子代理停在 ASK 時，把使用者的答覆交給同一個子代理，讓它照答覆接著做，交回它的分支和結果。
+6. THINK 對照 Phase 1 Step 1，檢查每個 skill 都交回了分支和結果，每條分支只改到它那個 skill。
    - 如果有 skill 沒交回結果，或分支改到別的 skill，就帶著問題回到 Phase 1 Step 2，只重做那個 skill。
