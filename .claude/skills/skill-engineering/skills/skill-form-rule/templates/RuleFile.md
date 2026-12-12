@@ -1,6 +1,6 @@
 # Rule {{規則編號，從 1 起連號}} - {{規則名稱}}
 
-- Level：{{MUST、SHOULD 或 MAY}}
+- Level：{{MUST、SHOULD 或 MAY，照 RFC 2119 與 RFC 8174 的意思}}
 - {{要求}}
 - 理由：{{為什麼要這條規則；不需要說明原因時，整行拿掉}}
 
