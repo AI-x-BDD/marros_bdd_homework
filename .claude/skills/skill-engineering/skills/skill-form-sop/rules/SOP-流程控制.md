@@ -152,20 +152,20 @@
    - 如果有不符合的，就回到點名那份 RuleFile 的步驟。
 ```
 
-# Rule 7 - 組合 skill 時，orchestrator、derive、form 各守自己的角色，同一個動作只做一次
+# Rule 7 - orchestrator 只組合 skill；抽取和成形分開的工作，由 derive 交給 form；同一個動作只做一次
 
 - Level：MUST
-- 一個 skill 交辦給別的 skill 時，每個 skill 只擔下表一種角色：
-
-  | 角色 | 做的事 | 不做的事 |
-  |---|---|---|
-  | orchestrator | 決定交給哪個 skill、交什麼；檢查每一項都交出去也交回了；和使用者確認 | 自己產出交付物；照接手的 skill 的標準，重做它做過的檢查；在交給 derive 的前後，又把同一份產出交給它會交給的 form，除非要 form 做的是另一件事 |
-  | derive | 從目標整理出要寫的內容，交給 form 寫，收回後做自己那一段，例如把步驟改為點名寫好的檔案 | 自己寫 form 管的產出；重做 form 的檢查 |
-  | form | 照自己的標準寫出一種產出，檢查過再交回 | 決定要寫什麼內容、寫完交給誰 |
-
+- orchestrator 是專門組合其他 skill 的 skill：決定交給哪個 skill、交什麼，檢查每一項都交出去也交回了，和使用者確認。
+  - 不自己產出交付物。
+  - 不照接手的 skill 的標準，重做它做過的檢查。
+  - 不在交給 derive 的前後，又把同一份產出交給它會交給的 form，除非要 form 做的是另一件事。
+- 一件工作分成抽取和成形兩段時，拆成 derive 和 form 一對 skill：
+  - derive 從目標抽取、整理出要寫的內容，交給 form 寫，收回後做自己那一段，例如把步驟改為點名寫好的檔案；不自己寫 form 管的產出，也不重做 form 的檢查。
+  - form 照自己的標準，把交來的內容寫成一種產出，檢查過再交回；不決定要寫什麼內容、寫完交給誰。
+- 工作沒有抽取和成形之分的 skill，不拆成 derive 和 form。
 - 要照別的 skill 的標準做事時，直接讀那個 skill 的檔案，不另抄一份。
 - 放在別的 skill 底下的 orchestrator，名稱結尾加 `-orchestrator`；最外層給人呼叫的不加，skill 系統認得的是它原本的名稱。
-- 理由：角色分清楚，每個動作只由一個 skill 做一次：產出的標準只在 form，交接的檢查只看有沒有交齊，不把接手的 skill 做過的檢查再做一遍，derive 交給 form 寫過的，orchestrator 也不再交給 form 寫一次。抄來的標準不會跟著原本的改。
+- 理由：orchestrator 只管組合，產出的標準留在接手的 skill，交接的檢查只看有沒有交齊；抽取和成形切開，各自的標準只寫在一處，derive 交給 form 寫過的，也不再寫一次。抄來的標準不會跟著原本的改。
 
 ## Good Example
 
