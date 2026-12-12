@@ -18,7 +18,7 @@ STEP = re.compile(r"^(\d+)\. (.+)$")
 CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。$")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
-VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE|ASK) ")
+VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE) ")
 PRECONDITION = re.compile(r"^([^，。]*時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
 END_PHRASES = ("到此結束", "不往下做")
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
@@ -434,7 +434,6 @@ h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:.8em}
 .v-write{--v:#8ddb8c}
 .v-think{--v:#dcbdfb}
 .v-delegate{--v:#f69d50}
-.v-ask{--v:#fc8dc7}
 .tree{margin:12px 0 0 70px}
 .case{width:570px;background:var(--case);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:.95em}
 .case.back{border-right:3px solid var(--c)}
@@ -470,8 +469,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,
 <span><span class="verb v-research">RESEARCH</span>尋訪外部資源</span>
 <span><span class="verb v-write">WRITE</span>撰寫檔案</span>
 <span><span class="verb v-think">THINK</span>延伸思考</span>
-<span><span class="verb v-delegate">DELEGATE</span>委派給腳本或其他 skill</span>
-<span><span class="verb v-ask">ASK</span>交給使用者決定</span></div>
+<span><span class="verb v-delegate">DELEGATE</span>委派給腳本或其他 skill</span></div>
 <div class="lg-row"><b>底色</b>
 <span><i class="lg-box"></i>Phase、步驟和情境的卡片</span>
 @COLORS@<span><code>灰底</code>檔名、路徑和指令</span></div>
