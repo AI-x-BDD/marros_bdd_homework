@@ -19,7 +19,7 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 8. ASK 給使用者 Phase 1 Step 3 的改動方案，和有畫的話 Phase 1 Step 6 的流程圖的路徑，請使用者確認。
    - 如果要調整 SOP，就回到 Phase 1 Step 1。
    - 如果只調整部位，就回到 Phase 1 Step 2。
-   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 3 Step 2 的流程圖路徑列進最後交給使用者審查的結果。
+   - 如果使用者交代做完再審，就不問，照方案往下，把方案和 Phase 3 Step 3 的流程圖路徑列進最後交給使用者審查的結果。
 
 ## Phase 2 -- 照確認的方案展開好部位的新 skill
 
@@ -30,11 +30,13 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 2. THINK 對照確認的方案，檢查每個要展開的步驟都交給了方案指定部位的子 skill，也交回了寫好的檔案，讓方案裡沒有漏交的部位。
    - 如果有漏交或沒交回的，就帶著那些步驟回到 Phase 2 Step 1。
 
-## Phase 3 -- 照確認的方案建好、引用都對得上、畫好流程圖的新 skill
+## Phase 3 -- 照確認的方案建好、附好授權宣告、引用都對得上、畫好流程圖的新 skill
 
-1. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
-2. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是建好的 SOP。
-3. THINK 連同 Phase 3 Step 1 交回的問題和 Phase 3 Step 2 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
+1. DELEGATE 新 skill 的內容改寫自外部的規格、標準或文章時，執行同一層的 `../skill-write-license-notice/SKILL.md`，把那些來源和新 skill 的資料夾交給它，交回寫好的授權宣告，讓重用新 skill 的人知道怎麼標示來源。
+2. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP、點名了不該點名的 skill 的地方。
+3. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 3 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行，讓使用者審查時看的是建好的 SOP。
+4. THINK 連同 Phase 3 Step 1 交回的授權宣告、Phase 3 Step 2 交回的問題和 Phase 3 Step 3 畫不出來的行，對照確認的方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
+   - 如果有改寫自外部來源、卻沒交出去或沒寫進授權宣告的，就帶著那些來源回到 Phase 3 Step 1。
    - 如果有畫不出來的行，例如回到不存在的步驟、重複的編號，就帶著那幾行回到 Phase 1 Step 4。
    - 如果有點名了卻不存在的檔案，或沒有步驟點名的檔案，就回到 Phase 2 Step 1。
    - 如果有 `sops/`、入口表，或點名了不該點名的 skill，就帶著那幾個 skill 回到 Phase 1 Step 4。
