@@ -1,13 +1,25 @@
 ---
 name: trunk-based-development
-description: 照主幹開發（Trunk-Based Development）把程式碼改動小步整合進隨時能發布的主幹，每個進主幹的 commit 都不弄壞建置。每次要開分支、commit、push、合併、把分支合回 main 之前都先用；改動大到一天做不完、要修發布分支或 production 的 bug、要切發布分支或打 tag、好幾個 agent 或 worktree 同時在改、CI 紅了、或想推上去看 CI 結果時也用，就算只是一行小改動也要用。
+description: 照主幹開發（Trunk-Based Development）把程式碼改動小步整合進隨時能發布的主幹、從主幹發布，每個進主幹的 commit 都不弄壞建置。每次要開分支、commit、push、合併、把分支合回 main 之前都先用；改動大到一天做不完、要修發布分支或 production 的 bug、要切發布分支或打 tag、好幾個 agent 或 worktree 同時在改、CI 紅了、或想推上去看 CI 結果時也用，就算只是一行小改動也要用。
 ---
 
-# 入口
+# SOP
 
-| 使用者要 | 照這份 SOP 做 |
-|---|---|
-| 先載入這個 skill，還沒交代要改什麼 | `sops/待命.md` |
-| 把程式碼改動整合進主幹：開分支、commit、合併、push，包括一天做不完的改動、大規模改名、好幾個 agent 同時在改，或主幹、CI 紅了 | `sops/整合改動.md` |
-| 修已發布版本的 bug，修正要帶到發布分支，或從舊版的 tag 發修正版 | `sops/修發布版本.md` |
-| 切發布分支，或打發布用的 tag | `sops/切發布.md` |
+## Phase 1 -- 整合進主幹或發布好的改動，或交給需求方審查、決定的事和待命的說明
+
+1. THINK 對照需求方這次的要求，判斷交代了要改什麼沒有，讓還不知道要改什麼時，不跑 git、不改檔案。
+   - 如果還沒交代，就用一句話告訴需求方這個 skill 已經生效，會在開工前、進主幹前和進主幹後用到，到此結束。
+2. DELEGATE 依需求方這次要做的事，執行本 skill 底下對應的子 skill，交回它的成果，讓每種情境只讀它自己的那一份 SOP。
+   - 如果要把程式碼改動整合進主幹，例如開分支、commit、合併、push，包括一天做不完的改動、大規模改名、好幾個 agent 同時在改、主幹或 CI 紅了，或要在主幹修好已發布版本的 bug、改好送審過的改動，就執行 `skills/prepare-change-for-trunk/SKILL.md`，交回同步到最新主幹、每個 commit 都建置過的改動，要不要送審，這次整合照的規定和整合紀錄，或要需求方決定的事。
+   - 如果送審的改動審查通過、需求方說這個階段做完可以進主幹，或 prepare-change-for-trunk 交回不必送審，就執行 `skills/merge-into-trunk/SKILL.md`，把那些改動、規定和整合紀錄交給它，交回進了主幹的 commit 和補好的整合紀錄，或同步之後建置失敗的 commit。
+   - 如果要修已發布版本的 bug，還不知道主幹上有沒有修好它，就執行 `skills/reproduce-bug-on-trunk/SKILL.md`，交回主幹上重現得了的 bug、主幹上修好它的 commit，或重現不出來的結果。
+   - 如果要切發布分支、打發布用的 tag，或要把主幹上修好已發布版本 bug 的 commit 帶到發布，就執行 `skills/release-from-trunk/SKILL.md`，交回這次發布的 tag 或發布分支，或要先在主幹修好的建置失敗。
+3. THINK 對照需求方這次的要求，檢查 Phase 1 Step 2 交回的成果交齊了，決定接著交給哪個子 skill。
+   - 如果交回要需求方決定的事，例如要求和主幹開發衝突、主幹是別人弄壞的、看起來是錯的測試，或主幹上重現不出來的 bug，就把它們連同交回的整合紀錄交給需求方，到此結束。
+   - 如果 prepare-change-for-trunk 交回要送審，就把它送審的方式、改動和整合紀錄交給需求方，到此結束。
+   - 如果 prepare-change-for-trunk 交回不必送審，就帶著交回的改動回到 Phase 1 Step 2。
+   - 如果 reproduce-bug-on-trunk 交回主幹上重現得了的 bug，或 release-from-trunk 交回要先在主幹修好的建置失敗，就帶著重現的結果或失敗的輸出回到 Phase 1 Step 2，先在主幹修好它。
+   - 如果 reproduce-bug-on-trunk 交回主幹上修好它的 commit，或 merge-into-trunk 交回進了主幹的修正、這次要修的是已發布版本的 bug，就帶著那些 commit 回到 Phase 1 Step 2，帶到發布。
+   - 如果 merge-into-trunk 交回同步之後建置失敗的 commit，就帶著它和失敗的輸出回到 Phase 1 Step 2，修好再送審。
+   - 如果 merge-into-trunk 交回進了主幹，工作計畫裡還有沒進主幹的增量，就回到 Phase 1 Step 2。
+   - 如果交回的成果缺了需求方要的部分，或交給了不對的子 skill，就帶著缺的地方回到 Phase 1 Step 2。
