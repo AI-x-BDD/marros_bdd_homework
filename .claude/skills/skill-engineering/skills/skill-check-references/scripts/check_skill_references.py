@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替檢查引用的 Phase 1 Step 1，列出 skill 點名了卻不存在的檔案、沒有步驟點名的檔案，和違反一個 skill 一份 SOP、點名了不該點名的 skill 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
+"""替檢查引用的 Phase 1 Step 1，列出 skill 點名了卻不存在的檔案、沒有步驟點名的檔案，和違反一個 skill 一份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
 import argparse
 import enum
 import re
@@ -10,9 +10,7 @@ from pathlib import Path
 
 PART_DIRS = ("rules", "templates", "scripts")
 NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+|\.\./[^`/\s<>{}]+/SKILL\.md)`")
-NAMED_SKILL = re.compile(r"^(?:skills/[^/]+|\.\./[^/]+)/SKILL\.md$")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
-ORCHESTRATOR_SUFFIX = "-orchestrator"
 
 
 class ExitCode(enum.IntEnum):
@@ -30,33 +28,13 @@ def skill_body(skill_dir: Path) -> tuple[str, str]:
     return match.group(1) + "\n", text[match.end():]
 
 
-def is_orchestrator(skill_dir: Path, name: str) -> bool:
-    """Nested orchestrators carry the suffix; the outermost skill keeps the name the skill system knows."""
-    return name.endswith(ORCHESTRATOR_SUFFIX) or not (skill_dir.resolve().parent.parent / "SKILL.md").is_file()
-
-
-def is_built_on(name: str, skills: list[str]) -> bool:
-    """derive-rule may name ../form-rule: one sibling handling the same thing, never one of the same action."""
-    if len(skills) != 1 or not skills[0].startswith("../"):
-        return False
-    base = skills[0].split("/")[1]
-    return base != name and base.rsplit("-", 1)[-1] == name.rsplit("-", 1)[-1]
-
-
-def structure_problems(skill_dir: Path, name: str, body: str, named: set[str]) -> list[str]:
-    """A skill keeps one SOP in SKILL.md; only orchestrators and built-on skills name other skills."""
+def structure_problems(skill_dir: Path, name: str, body: str) -> list[str]:
+    """A skill keeps one SOP in SKILL.md."""
     found = []
     if (skill_dir / "sops").is_dir():
         found.append(f"{name}/sops/: 一個 skill 只能有一份 SOP，寫在 SKILL.md 的 # SOP")
     if re.search(r"^# 入口\s*$", body, re.M):
         found.append(f"{name}/SKILL.md: 有入口表；情境不同就拆成子 skill，由外層交辦")
-    skills = sorted(path for path in named if NAMED_SKILL.match(path))
-    if skills and not (is_orchestrator(skill_dir, name) or is_built_on(name, skills)):
-        found.append(
-            f"{name}/SKILL.md: 點名了不該點名的 skill（{'、'.join(skills)}）；只有指揮 skill"
-            f"（放在別的 skill 底下的，名稱結尾 {ORCHESTRATOR_SUFFIX}），和建在同一層另一個 skill 之上的"
-            "（例如 derive-rule 建在 form-rule 之上）能點名"
-        )
     return found
 
 
@@ -104,7 +82,7 @@ def main() -> ExitCode:
         name = skill_dir.resolve().name
         named = set(NAMED_FILE.findall(body))
         found = [f"{name}/SKILL.md: 點名了不存在的檔案 {path}" for path in sorted(named) if not (skill_dir / path).is_file()]
-        found += structure_problems(skill_dir, name, body, named)
+        found += structure_problems(skill_dir, name, body)
         named_here = named | named_by_siblings(skill_dir)
         found += [f"{name}/{path}: 沒有步驟點名" for path in part_files(skill_dir) if path not in named_here]
         if not found:
