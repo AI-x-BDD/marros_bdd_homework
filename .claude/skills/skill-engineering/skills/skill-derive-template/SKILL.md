@@ -20,8 +20,10 @@ description: 替已寫好的 SOP 中產出檔案的步驟抽出、約束或修�
 
 ## Phase 3 -- 改為點名寫好的樣板、格式只留一份的目標 skill
 
-1. WRITE 從步驟以外的段落和規則檔，刪掉已收進樣板的格式描述，讓格式只留一份。
-   - 如果規則檔搬空了，就整份刪掉。
+1. WRITE 從步驟以外的段落和還沒照 RuleFile 格式寫的規則檔，刪掉已收進樣板的格式描述，讓格式只留一份。
+   - 如果一份規則檔只剩收進樣板的格式描述，不論有沒有照 RuleFile 格式寫，就整份刪掉。
 2. WRITE 依照本 skill 的 `rules/步驟的改寫.md`，把目標步驟改為點名寫好的骨架檔和範例檔，讓這一步照著樣板寫出檔案。
-3. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查抽出和展開的格式、改寫後的步驟和刪掉的格式描述。
+3. DELEGATE 照 RuleFile 格式寫的規則檔還留著收進樣板的格式描述時，執行同一層的 `../skill-form-rule/SKILL.md`，把那幾份 RuleFile 和要刪掉的格式描述交給它，交回刪好的 RuleFile，讓 Rule 的編號和示範由它照 RuleFile 的格式改好。
+4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查抽出和展開的格式、改寫後的步驟和刪掉的格式描述。
+   - 如果 Phase 3 Step 3 交回的 RuleFile 還留著要刪的格式描述，就帶著那幾處回到 Phase 3 Step 3。
    - 如果有不符合的，就回到點名那份檔案的步驟。
