@@ -127,42 +127,31 @@
 ## Phase 3 -- 寫好的遷移腳本
 ```
 
-# Rule 6 - 情境不同、要走的 Phase 也不同時，每個情境拆成子 skill，規則、樣板和腳本各放一份
+# Rule 6 - 要走的 Phase 不同的情境，各拆成子 skill，規則、樣板和腳本各放一份
 
 - Level：MUST
-- 依使用者的情境要跳過 Phase，或各情境走的 Phase 不同時，每個情境寫成目標 skill `skills/` 底下的一個子 skill，各有自己的 SOP。
-- 外層 skill 寫成指揮 skill，SOP 依情境交給對應的子 skill，再檢查交回的成果。
-- 各情境走的 Phase 都一樣、只差在某一步的輸入時，留在同一份 SOP。
-- 每個子 skill 帶齊自己的 SOP 要用的規則、樣板和腳本；外層或其他子 skill 也要用內容一樣的，各放一份，不共用。
-- 指揮 skill 要照它組合的 skill 的標準檢查時，例如自主優化時照寫 SOP 的 skill 的規則檢查一份既有的 SOP，直接讀那個 skill 的規則和樣板，不另放一份；另放的一份不會跟著它改。
-- 理由：分岔寫在 Phase 裡，執行時整份 SOP 都讀進來，用不到的那條路也佔 context；被跳過的 Phase 交不出成果，後面的步驟就得寫兩種來源。好幾份 SOP 共用一組規則、樣板和腳本，每份最後的檢查都會讀到別份的檔案，改一份共用的檔案也會改到別份的行為；服務的情境不同，現在一樣的檔案之後也會各自改。
+- 各情境要走的 Phase 不同時，每個情境寫成 `skills/` 底下的子 skill，外層寫成依情境交辦的指揮 skill；只差在某一步的輸入時，留在同一份 SOP。
+- 每個子 skill 帶齊自己要用的規則、樣板和腳本，內容一樣也各放一份。
+- 例外：指揮 skill 照它組合的 skill 的標準檢查時，直接讀那個 skill 的規則和樣板。
+- 理由：分岔寫在同一份 SOP，用不到的那條路也佔 context；共用的檔案一改，別的情境也跟著變，現在一樣的之後也會各自改。檢查用的標準卻要跟著原本的改，另放一份就會過時。
 
 ## Good Example
 
-- 一個寫合約的 skill：起草和修訂各是一個子 skill，外層是指揮 skill，依情境交給它們；兩邊都要的條款寫法各放一份，修訂另有比對條款的規則。
+- 一個寫合約的 skill：起草和修訂各是一個子 skill，外層的指揮 skill 依情境交給它們；兩邊都要的條款寫法各放一份。
 
 ```text
-SKILL.md 的 # SOP：
-1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill，交回寫好的合約。
-   - 如果要起草新的合約，就執行 `skills/draft-contract/SKILL.md`。
-   - 如果要修訂已簽的合約，就執行 `skills/revise-contract/SKILL.md`。
-2. THINK 對照使用者要的合約條件，檢查交回的合約。
-   - 如果有不符合的，就帶著不符合的地方回到 Phase 1 Step 1。
-子 skill 的規則：
-- skills/draft-contract/rules/條款的寫法.md
-- skills/revise-contract/rules/條款的寫法.md：現在和起草的一樣，各放一份
-- skills/revise-contract/rules/修訂的比對.md
+SKILL.md：指揮 skill，起草新的合約交給 draft-contract，修訂已簽的合約交給 revise-contract
+skills/draft-contract/rules/條款的寫法.md
+skills/revise-contract/rules/條款的寫法.md：現在和起草的一樣，各放一份
+skills/revise-contract/rules/修訂的比對.md
 ```
 
 ## Bad Example
 
-- 同一個 skill 把兩種情境寫成 `sops/` 底下的兩份 SOP，共用 `rules/`：起草最後的檢查也讀進只有修訂用的比對規則；之後替修訂改條款的寫法，起草也跟著變。
+- 同一個 skill 的兩個子 skill 共用外層的條款寫法；之後替修訂改條款的寫法，起草也跟著變。
 
 ```text
-SKILL.md 的入口表：
-- 起草新的合約 → sops/起草.md
-- 修訂已簽的合約 → sops/修訂.md
-共用的規則：
-- rules/條款的寫法.md：兩份 SOP 都點名
-- rules/修訂的比對.md：只有修訂點名，起草最後的檢查也讀
+SKILL.md：指揮 skill，起草新的合約交給 draft-contract，修訂已簽的合約交給 revise-contract
+rules/條款的寫法.md：兩個子 skill 都點名
+skills/revise-contract/rules/修訂的比對.md
 ```
