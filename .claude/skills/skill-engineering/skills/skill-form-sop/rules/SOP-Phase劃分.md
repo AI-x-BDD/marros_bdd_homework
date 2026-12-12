@@ -127,31 +127,29 @@
 ## Phase 3 -- 寫好的遷移腳本
 ```
 
-# Rule 6 - 要走的 Phase 不同的情境，各拆成子 skill，規則、樣板和腳本各放一份
+# Rule 6 - 要走的 Phase 不同的情境，各拆成子 skill
 
 - Level：MUST
-- 各情境要走的 Phase 不同時，每個情境寫成 `skills/` 底下的子 skill，外層寫成依情境交辦的指揮 skill；只差在某一步的輸入時，留在同一份 SOP。
-- 每個子 skill 帶齊自己要用的規則、樣板和腳本，內容一樣也各放一份。
-- 例外：指揮 skill 照它組合的 skill 的標準檢查時，直接讀那個 skill 的規則和樣板。
-- 理由：分岔寫在同一份 SOP，用不到的那條路也佔 context；共用的檔案一改，別的情境也跟著變，現在一樣的之後也會各自改。檢查用的標準卻要跟著原本的改，另放一份就會過時。
+- 各情境要走的 Phase 不同時，每個情境寫成 `skills/` 底下的子 skill，外層寫成依情境交辦的 orchestrator；只差在某一步的輸入時，留在同一份 SOP。
+- 理由：分岔寫在同一份 SOP，用不到的那條路也佔 context；被跳過的 Phase 交不出成果，後面的步驟就得寫兩種來源。
 
 ## Good Example
 
-- 一個寫合約的 skill：起草和修訂各是一個子 skill，外層的指揮 skill 依情境交給它們；兩邊都要的條款寫法各放一份。
+- 一個寫合約的 skill：起草和修訂要走的 Phase 不同，各是一個子 skill，外層的 orchestrator 依情境交給它們。
 
 ```text
-SKILL.md：指揮 skill，起草新的合約交給 draft-contract，修訂已簽的合約交給 revise-contract
-skills/draft-contract/rules/條款的寫法.md
-skills/revise-contract/rules/條款的寫法.md：現在和起草的一樣，各放一份
-skills/revise-contract/rules/修訂的比對.md
+SKILL.md：orchestrator，起草新的合約交給 draft-contract，修訂已簽的合約交給 revise-contract
+skills/draft-contract/SKILL.md：Phase 1 擬好的條款，Phase 2 排好版的合約
+skills/revise-contract/SKILL.md：Phase 1 比對好的修訂條款，Phase 2 排好版的合約
 ```
 
 ## Bad Example
 
-- 同一個 skill 的兩個子 skill 共用外層的條款寫法；之後替修訂改條款的寫法，起草也跟著變。
+- 同一個 skill 把起草和修訂寫在同一份 SOP：起草要跳過比對條款的 Phase，排版的 Phase 還得分辨條款來自哪一個 Phase。
 
 ```text
-SKILL.md：指揮 skill，起草新的合約交給 draft-contract，修訂已簽的合約交給 revise-contract
-rules/條款的寫法.md：兩個子 skill 都點名
-skills/revise-contract/rules/修訂的比對.md
+SKILL.md 的 # SOP：
+Phase 1 擬好的條款：只有起草要做
+Phase 2 比對好的修訂條款：只有修訂要做，起草時跳過
+Phase 3 排好版的合約：條款來自 Phase 1 或 Phase 2
 ```
