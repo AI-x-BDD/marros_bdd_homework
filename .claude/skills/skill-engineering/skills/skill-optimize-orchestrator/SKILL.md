@@ -23,7 +23,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
    - 如果使用者對這一步的要求只有動作本身，點名的 RuleFile 也沒有別的部位該管的內容，就不交給 derive skill，留在步驟。
 4. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把根因分析的路徑、這次採用的對策、Phase 2 Step 1 選定的改動層級、Phase 2 Step 2 要刪除的檔案和 Phase 2 Step 3 選定的 derive skill 寫成一份改動方案，存進這次優化專用、repo 以外的暫存資料夾，讓使用者看出每項改動解的是哪個問題，對話被壓縮時也接得上。
    - 如果 Phase 1 Step 3 存了根因分析，就存進同一個資料夾。
-5. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動先交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md` 或 `../skill-derive-template/SKILL.md`，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
+5. DELEGATE 方案改到 `../skill-form-sop/` 的規則或樣板時，照方案把那些改動，連同方案裡替它們自己定的決定，先交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md` 或 `../skill-derive-template/SKILL.md`，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
 6. THINK 方案改到 form-sop 的規則或樣板時，對照 Phase 2 Step 4 的改動方案，檢查每一項改動都交出去、也交回了改好的檔案，讓 form-sop 寫 SOP 之前規則和樣板都改齊了。
    - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 2 Step 5。
 7. DELEGATE 方案改了 SOP 時，執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 2 Step 2 擬定的 SOP 交給它，交回改寫好的目標 skill，讓 SOP 只寫一次，使用者審的就是真正的檔案。
@@ -33,7 +33,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 ## Phase 3 -- 照改動方案展開好規則、樣板和腳本的 skill
 
-1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照改動方案，從每個 Phase 的最後一步往前，把 Phase 2 Step 5 還沒交的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
+1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照改動方案，從每個 Phase 的最後一步往前，把 Phase 2 Step 5 還沒交的步驟，連同使用者對那一步的要求和方案裡替它自己定的決定，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
    - 如果同一步也選了 `../skill-derive-script/SKILL.md`，就先交給它，再把它改寫後的步驟，連同它沒接手的要求，交給其他選定的 derive skill。
 2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照改動方案，檢查每一項都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
    - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。

@@ -18,7 +18,7 @@ description: 照使用者要的流程建好一個新的 skill，SOP、規則、�
 
 ## Phase 2 -- 照改動方案展開好規則、樣板和腳本的新 skill
 
-1. DELEGATE 照改動方案，從每個 Phase 的最後一步往前，把每個要展開的步驟，連同使用者對那一步的要求，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和改為點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
+1. DELEGATE 照改動方案，從每個 Phase 的最後一步往前，把每個要展開的步驟，連同使用者對那一步的要求和方案裡替它自己定的決定，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和改為點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
    - 如果同一步也選了 `../skill-derive-script/SKILL.md`，就先交給它，再把它改寫後的步驟，連同它沒接手的要求，交給其他選定的 derive skill。
 2. THINK 對照改動方案，檢查每個要展開的步驟都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
    - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。
