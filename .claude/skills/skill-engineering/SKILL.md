@@ -13,4 +13,5 @@ description: 建立或優化 skill。要建立新的 skill，或使用者對某�
    - 如果要同時建立或優化好幾個 skill，就執行 `skills/skill-batch-orchestrator/SKILL.md`，交回各自的分支和結果。
    - 如果不建立也不優化，只看某個 skill 的 SOP 流程圖，就執行 `skills/skill-draw-flowchart/SKILL.md`，交回流程圖的路徑。
 2. THINK 對照使用者要做的事，檢查 Phase 1 Step 1 交回的成果是使用者要的那一種、也交齊了。
+   - 如果子 skill 交回做不下去的原因，例如不是 SOP 格式、讀不到檔案，或沒找到要優化的問題，就把原因和它檢查過的地方交給使用者，到此結束。
    - 如果交給了不對的子 skill，或成果缺了使用者要的部分，就帶著缺的地方回到 Phase 1 Step 1。
