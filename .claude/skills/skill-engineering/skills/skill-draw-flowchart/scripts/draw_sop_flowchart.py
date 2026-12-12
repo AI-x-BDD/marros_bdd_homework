@@ -144,6 +144,8 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "在 Phase 標題之前的步驟", text)
             else:
                 phase.steps.append(Step(int(matched.group(1)), matched.group(2).strip(), line_no))
+                if BACK.search(text) or NAMED_BACK.search(text):
+                    found.at(source, name, line_no, "回頭要寫成步驟底下的子情境", text)
         elif matched := CASE.match(text):
             if phase is None or not phase.steps:
                 found.at(source, name, line_no, "不在步驟底下的子情境", text)
