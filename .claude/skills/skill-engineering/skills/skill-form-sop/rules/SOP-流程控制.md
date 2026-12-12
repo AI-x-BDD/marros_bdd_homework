@@ -152,43 +152,41 @@
    - 如果有不符合的，就回到點名那份 RuleFile 的步驟。
 ```
 
-# Rule 7 - 只有指揮 skill，和建在另一個 skill 之上的 skill 點名其他 skill
+# Rule 7 - 組合 skill 時，orchestrator、derive、form 各守自己的角色，同一個動作只做一次
 
 - Level：MUST
-- 指揮 skill 是專門組合其他 skill 的 skill：它的 SOP 決定交給哪個 skill、交什麼，檢查前一個交回的成果，再交給下一個。
-- 放在別的 skill 底下的指揮 skill，名稱結尾加 `-orchestrator`，方便在內部認出它；最外層給人呼叫的不加，skill 系統認得的是它原本的名稱。
-- 指揮 skill 只點名兩種 skill，不點名外層：
-  - 自己 `skills/` 底下的，寫「本 skill 的 `skills/<名稱>/SKILL.md`」。
-  - 和自己同一層的，寫「同一層的 `../<名稱>/SKILL.md`」。
-- 指揮 skill 自己的步驟只擬定交辦的內容、檢查交回的成果、和使用者確認；產出交付物的工作，交給它組合的 skill。
-- 建在另一個 skill 之上的 skill，例如 `derive-rule` 建在 `form-rule` 之上，只點名同一層的那一個。
-- 其他 skill 的 SOP 不點名任何 skill，外層、同一層、自己底下的都不點名；要用到別的 skill，就改寫成指揮 skill，或把那段工作交回給組合它的指揮 skill。
-- 交辦時不指定接手的 skill 做完交給誰、照哪個 skill 做。
-- 理由：一般的 skill 認得別的 skill，對方一改名或改結構就跟著壞；寫在交辦裡的「做完交給誰」，接手的 skill 走到那一步時早已忘了，中間的成果也沒人檢查。組合都集中在指揮 skill，改結構時只改它，每個成果也都經過它檢查。點名外層，就會繞回自己。
+- 一個 skill 交辦給別的 skill 時，每個 skill 只擔下表一種角色：
+
+  | 角色 | 做的事 | 不做的事 |
+  |---|---|---|
+  | orchestrator | 決定交給哪個 skill、交什麼；檢查每一項都交出去也交回了；和使用者確認 | 自己產出交付物；照接手的 skill 的標準，重做它做過的檢查 |
+  | derive | 從目標整理出要寫的內容，交給 form 寫，收回後做自己那一段，例如把步驟改為點名寫好的檔案 | 自己寫 form 管的產出；重做 form 的檢查 |
+  | form | 照自己的標準寫出一種產出，檢查過再交回 | 決定要寫什麼內容、寫完交給誰 |
+
+- 要照別的 skill 的標準做事時，直接讀那個 skill 的檔案，不另抄一份。
+- 放在別的 skill 底下的 orchestrator，名稱結尾加 `-orchestrator`；最外層給人呼叫的不加，skill 系統認得的是它原本的名稱。
+- 理由：角色分清楚，每個動作只由一個 skill 做一次：產出的標準只在 form，交接的檢查只看有沒有交齊，不把接手的 skill 做過的檢查再做一遍。抄來的標準不會跟著原本的改。
 
 ## Good Example
 
-- 一個出版書稿的 skill，底下有校對和排版兩個子 skill：外層是指揮 skill，先交給校對，檢查過再交給排版；校對和排版的 SOP 都不點名別的 skill。
+- 一個出版書稿的 skill：外層的 orchestrator 交給校對，只檢查每一章都交回了，就交給排版；錯字由校對的 skill 照它的標準檢查。
 
 ```markdown
----
-name: publish-manuscript
-description: 把定稿的書稿校對、排版成送印的 PDF。書稿定稿、要送印時使用。
----
-
 1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
-2. THINK 對照原稿，檢查校對只改了錯字、沒有改動內容。
-   - 如果有改動內容，就回到 Phase 1 Step 1。
+2. THINK 對照書稿的目錄，檢查每一章都交回了校對好的版本。
+   - 如果有章節沒交回，就帶著那幾章回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
 ```
 
 ## Bad Example
 
-- 同一個 skill 的校對子 skill 不是指揮 skill，最後一步卻自己交給排版；排版前沒人檢查校對有沒有改到內容，排版一改名，校對也跟著壞。
+- 同一個 orchestrator 收回校對好的書稿後，自己逐字再校一遍；校對的 skill 已經照它的標準檢查過，這一遍只是多讀一次整本書。
 
 ```markdown
-skills/proofread/SKILL.md 的最後一步：
-4. DELEGATE 執行同一層的 `../typeset/SKILL.md`，把校對好的書稿交給它排版，交回排好版的 PDF。
+1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
+2. THINK 逐字再校一遍校對好的書稿，找出漏改的錯字。
+   - 如果有漏改的錯字，就帶著那幾處回到 Phase 1 Step 1。
+3. DELEGATE 執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
 ```
 
 # Rule 8 - 交給其他 skill 時由同一個代理照做，只有好幾件獨立的工作才開子代理

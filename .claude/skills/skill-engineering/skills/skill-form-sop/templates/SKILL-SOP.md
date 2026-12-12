@@ -1,5 +1,5 @@
 ---
-name: {{skill 的資料夾名稱；放在別的 skill 底下、專門組合其他 skill 的指揮 skill，結尾加 -orchestrator}}
+name: {{skill 的資料夾名稱；放在別的 skill 底下的 orchestrator，結尾加 -orchestrator}}
 description: {{這個 skill 交出什麼，一句話；怎麼做留給 SOP，不寫步驟、Phase 和子 skill}}。{{什麼情況要用它}}。
 ---
 
