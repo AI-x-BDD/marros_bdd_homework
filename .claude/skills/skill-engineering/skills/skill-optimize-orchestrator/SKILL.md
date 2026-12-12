@@ -9,7 +9,7 @@ description: 改好使用者不滿意，或自主檢查找到問題的既有 ski
 
 1. THINK 使用者交代自主優化、沒說哪裡不滿意時，對照本 skill 的 `rules/部位的分派.md`，和同一層的 `../skill-form-sop/`、`../skill-form-rule/`、`../skill-form-template/`、`../skill-form-script/` 底下的 `rules/` 和 `templates/`，檢查目標 skill 的 SOP、規則、樣板和腳本，連同 `git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史裡反覆改到的檔案，把找到的問題寫成這次要解決的不滿意，每個問題寫明哪一份檔案、哪裡不符合。
    - 如果沒找到問題，就把檢查過的地方交給使用者，到此結束。
-2. THINK 有不滿意的地方時，依照本 skill 的 `rules/呈現風格的異動.md`，把使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的和要找根因的，讓只改外觀的不必跑根因分析。
+2. THINK 依照本 skill 的 `rules/呈現風格的異動.md`，把使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的和要找根因的，讓只改外觀的不必跑根因分析。
 3. DELEGATE 有要找根因的不滿意時，執行同一層的 `../skill-analyze-root-cause/SKILL.md`，把目標 skill、Phase 1 Step 2 分出要找根因的不滿意，連同那次的輸入、產出和使用者提的做法，和這次優化專用、repo 以外的暫存資料夾交給它，交回存進那個資料夾的根因分析的路徑，分析要指到 skill 部位、附分層對策、評估過使用者的做法。
 4. THINK 有要找根因的不滿意時，對照 Phase 1 Step 2 分出要找根因的不滿意，檢查每一個都在 Phase 1 Step 3 的根因分析裡、預期照使用者的說法寫了，讓這次改的是使用者說的問題。
    - 如果有不滿意沒分析到，或預期和使用者的說法不同，就帶著那些不滿意回到 Phase 1 Step 3。

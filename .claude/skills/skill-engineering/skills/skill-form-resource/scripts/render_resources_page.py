@@ -28,7 +28,7 @@ ITEM_ID = re.compile(r"^([A-Z]+-[A-Z]?\d+)\s+(.+)$")
 FIELD = re.compile(r"^- ([^：\s][^：]*)：(.*)$")
 SUB_BULLET = re.compile(r"^  - (.+)$")
 # Paths inside the skill that a field may name; tier-1 paths are repo-relative and not checked.
-SKILL_PATH = re.compile(r"`((?:rules|templates|scripts|sops|skills|resources|memo)/[^`\s]+|SKILL\.md)`")
+SKILL_PATH = re.compile(r"`((?:rules|templates|scripts|sops|skills|resources)/[^`\s]+|SKILL\.md)`")
 
 
 @dataclass
