@@ -11,6 +11,8 @@ from pathlib import Path
 PART_DIRS = ("rules", "templates", "scripts")
 NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+|\.\./[^`/\s<>{}]+/SKILL\.md)`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
+SOP_SECTION = re.compile(r"^# SOP[ \t]*$(.*?)(?=^# |\Z)", re.M | re.S)
+FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
 
 
 class ExitCode(enum.IntEnum):
@@ -28,6 +30,12 @@ def skill_body(skill_dir: Path) -> tuple[str, str]:
     return match.group(1) + "\n", text[match.end():]
 
 
+def sop_text(body: str) -> str:
+    """The # SOP section without code blocks: only its steps name files; without one, the whole body."""
+    section = SOP_SECTION.search(body)
+    return FENCE.sub("", section.group(1) if section else body)
+
+
 def structure_problems(skill_dir: Path, name: str, body: str) -> list[str]:
     """A skill keeps one SOP in SKILL.md."""
     found = []
@@ -35,6 +43,8 @@ def structure_problems(skill_dir: Path, name: str, body: str) -> list[str]:
         found.append(f"{name}/sops/: 一個 skill 只能有一份 SOP，寫在 SKILL.md 的 # SOP")
     if re.search(r"^# 入口\s*$", body, re.M):
         found.append(f"{name}/SKILL.md: 有入口表；情境不同就拆成子 skill，由外層交辦")
+    if len(re.findall(r"^# SOP[ \t]*$", body, re.M)) > 1:
+        found.append(f"{name}/SKILL.md: 有兩份以上的 # SOP；一個 skill 只能有一份")
     return found
 
 
@@ -58,7 +68,7 @@ def named_by_siblings(skill_dir: Path) -> set[str]:
             _, body = skill_body(path.parent)
         except (OSError, UnicodeDecodeError):
             continue
-        named |= {"skills/" + found[3:] for found in NAMED_FILE.findall(body) if found.startswith("../")}
+        named |= {"skills/" + found[3:] for found in NAMED_FILE.findall(sop_text(body)) if found.startswith("../")}
     return named
 
 
@@ -81,7 +91,7 @@ def main() -> ExitCode:
             print(f"{skill_dir}: 讀不到 SKILL.md（{reason}）", file=sys.stderr)
             return ExitCode.SKILL_UNREADABLE
         name = skill_dir.resolve().name
-        named = set(NAMED_FILE.findall(body))
+        named = set(NAMED_FILE.findall(sop_text(body)))
         found = [f"{name}/SKILL.md: 點名了不存在的檔案 {path}" for path in sorted(named) if not (skill_dir / path).is_file()]
         found += structure_problems(skill_dir, name, body)
         named_here = named | named_by_siblings(skill_dir)
