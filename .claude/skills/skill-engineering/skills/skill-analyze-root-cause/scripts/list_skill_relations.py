@@ -23,9 +23,11 @@ def skill_text(skill_dir: Path) -> str:
 
 
 def skills_root(skill_dir: Path) -> Path:
-    """The outermost folder named skills above skill_dir, so nested skills meet their facade."""
-    roots = [parent for parent in skill_dir.parents if parent.name == "skills"]
-    return roots[-1] if roots else skill_dir.parent
+    """The skills folder of the outermost facade above skill_dir, so nested skills meet their facade but never another project's skills."""
+    root = skill_dir.parent
+    while (root.parent / "SKILL.md").is_file() and root.parent.parent.name == "skills":
+        root = root.parent.parent
+    return root
 
 
 def mentions(text: str, skill_name: str) -> bool:
