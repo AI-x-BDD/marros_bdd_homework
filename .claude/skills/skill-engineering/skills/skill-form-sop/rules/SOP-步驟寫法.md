@@ -1,7 +1,7 @@
-# Rule 1 - 動詞只用 READ、RESEARCH、WRITE、THINK、DELEGATE、ASK
+# Rule 1 - 動詞只用 READ、RESEARCH、WRITE、THINK、DELEGATE
 
 - Level：MUST
-- 動詞只用下表六個，照表上的語意使用：
+- 動詞只用下表五個，照表上的語意使用：
 
   | 動詞 | 語意 |
   |---|---|
@@ -10,7 +10,6 @@
   | WRITE | 撰寫檔案 |
   | THINK | 延伸思考 |
   | DELEGATE | 委派，這一步職責給 script／其他 skill |
-  | ASK | 把產物交給使用者決定，等回覆才往下 |
 
 - 檢查、比對、判斷都用 THINK，不另造動詞。
 
