@@ -164,7 +164,6 @@
   - form 照自己的標準，把交來的內容寫成一種產出，檢查過再交回；不決定要寫什麼內容、寫完交給誰。
 - 工作沒有抽取和成形之分的 skill，不拆成 derive 和 form。
 - 要照別的 skill 的標準做事時，直接讀那個 skill 的檔案，不另抄一份。
-- 放在別的 skill 底下的 orchestrator，名稱結尾加 `-orchestrator`；最外層給人呼叫的不加，skill 系統認得的是它原本的名稱。
 - 理由：orchestrator 只管組合，產出的標準留在接手的 skill，交接的檢查只看有沒有交齊；抽取和成形切開，各自的標準只寫在一處，derive 交給 form 寫過的，也不再寫一次。抄來的標準不會跟著原本的改。
 
 ## Good Example
