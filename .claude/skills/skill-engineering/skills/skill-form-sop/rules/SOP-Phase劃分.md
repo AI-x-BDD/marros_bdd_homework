@@ -1,9 +1,9 @@
-# Rule 1 - 流程只寫在 `# SOP`
+# Rule 1 - 流程只寫在 SKILL.md 的 `# SOP`，一個 skill 只有這一份 SOP
 
 - Level：MUST
-- 流程只寫在 `# SOP`：一個入口的 skill 寫在 SKILL.md，多個入口的寫在各入口的 `sops/<入口>.md`。
-- 其他段落不寫流程或步驟；多個入口的 SKILL.md 只放入口表。
-- 理由：agent 照 `# SOP` 做事；流程分散在別處，就會漏做或做兩次。
+- 流程只寫在 SKILL.md 的 `# SOP`；一個 skill 只有這一份 SOP，不另開 `sops/`，也不用入口表分派好幾份 SOP。
+- 其他段落不寫流程或步驟。
+- 理由：agent 照 `# SOP` 做事；流程分散在別處，就會漏做或做兩次。只有一份 SOP，這個 skill 的 `rules/`、`templates/` 就都是它要用的，最後的檢查不會讀到別份 SOP 的檔案。
 
 ## Good Example
 
@@ -127,34 +127,41 @@
 ## Phase 3 -- 寫好的遷移腳本
 ```
 
-# Rule 6 - 情境不同、要走的 Phase 也不同時，拆成各自的入口
+# Rule 6 - 情境不同、要走的 Phase 也不同時，每個情境拆成子 skill，規則、樣板和腳本各放一份
 
 - Level：MUST
-- 依使用者的情境要跳過 Phase，或各情境走的 Phase 不同時，每個情境寫成自己的 SOP，SKILL.md 用入口表分派。
+- 依使用者的情境要跳過 Phase，或各情境走的 Phase 不同時，每個情境寫成目標 skill `skills/` 底下的一個子 skill，各有自己的 SOP。
+- 外層 skill 的 SOP 依情境交給對應的子 skill，再檢查交回的成果。
 - 各情境走的 Phase 都一樣、只差在某一步的輸入時，留在同一份 SOP。
-- 各入口共用的規則、樣板和腳本放在同一個 skill，各份 SOP 都點名。
-- 理由：分岔寫在 Phase 裡，執行時整份 SOP 都讀進來，用不到的那條路也佔 context；被跳過的 Phase 交不出成果，後面的步驟就得寫兩種來源，檢查也得分兩種情況。
+- 每個子 skill 帶齊自己的 SOP 要用的規則、樣板和腳本；外層或其他子 skill 也要用內容一樣的，各放一份，不共用。
+- 理由：分岔寫在 Phase 裡，執行時整份 SOP 都讀進來，用不到的那條路也佔 context；被跳過的 Phase 交不出成果，後面的步驟就得寫兩種來源。好幾份 SOP 共用一組規則、樣板和腳本，每份最後的檢查都會讀到別份的檔案，改一份共用的檔案也會改到別份的行為；服務的情境不同，現在一樣的檔案之後也會各自改。
 
 ## Good Example
 
-- 一個寫合約的 skill：修訂已簽的合約要先比對要改的條款，起草新的合約不用，兩種情境各走自己的 SOP。
+- 一個寫合約的 skill：起草和修訂各是一個子 skill，外層依情境交給它們；兩邊都要的條款寫法各放一份，修訂另有比對條款的規則。
 
-```markdown
-# 入口
-
-| 使用者要 | 照這份 SOP 做 |
-|---|---|
-| 起草新的合約 | `sops/起草.md` |
-| 修訂已簽的合約 | `sops/修訂.md` |
+```text
+SKILL.md 的 # SOP：
+1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill，交回寫好的合約。
+   - 如果要起草新的合約，就執行 `skills/draft-contract/SKILL.md`。
+   - 如果要修訂已簽的合約，就執行 `skills/revise-contract/SKILL.md`。
+2. THINK 對照使用者要的合約條件，檢查交回的合約。
+   - 如果有不符合的，就帶著不符合的地方回到 Phase 1 Step 1。
+子 skill 的規則：
+- skills/draft-contract/rules/條款的寫法.md
+- skills/revise-contract/rules/條款的寫法.md：現在和起草的一樣，各放一份
+- skills/revise-contract/rules/修訂的比對.md
 ```
 
 ## Bad Example
 
-- 同一個 skill 把兩種情境寫在同一份 SOP，起草新的合約時跳過 Phase 1；Phase 2 起草條款時，就得同時寫「依使用者的需求，或確認的修訂條款」兩種來源。
+- 同一個 skill 把兩種情境寫成 `sops/` 底下的兩份 SOP，共用 `rules/`：起草最後的檢查也讀進只有修訂用的比對規則；之後替修訂改條款的寫法，起草也跟著變。
 
-```markdown
-## Phase 1 -- 使用者確認的修訂條款
-
-1. THINK 判斷這次是起草新的合約，還是修訂已簽的合約。
-   - 如果是起草新的合約，就跳到 Phase 2。
+```text
+SKILL.md 的入口表：
+- 起草新的合約 → sops/起草.md
+- 修訂已簽的合約 → sops/修訂.md
+共用的規則：
+- rules/條款的寫法.md：兩份 SOP 都點名
+- rules/修訂的比對.md：只有修訂點名，起草最後的檢查也讀
 ```
