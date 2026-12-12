@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替寫 RuleFile 的最後一步，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」。"""
+"""替寫 RuleFile 的 Phase 1 Step 5，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」。"""
 import argparse
 import enum
 import re
