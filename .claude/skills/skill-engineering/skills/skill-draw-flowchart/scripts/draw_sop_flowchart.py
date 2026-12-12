@@ -19,7 +19,7 @@ CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。$")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE) ")
-PRECONDITION = re.compile(r"^([^，。]*時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
+PRECONDITION = re.compile(r"^([^，。]*(?<![耗小同即計準臨按及當平暫])時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
 END_PHRASES = ("到此結束", "不往下做")
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
 SIMILAR = 0.5  # a changed line this similar to an old one in the same diff block counts as rewritten, not added
@@ -182,7 +182,7 @@ def classify_case(matched: re.Match[str], line_no: int) -> Case | str | None:
         return Case(line_no, condition, result, "back", target, result != bare)
     if named := NAMED_BACK.search(result):
         return Case(line_no, condition, result, "named", extra=result != named.group(0))
-    if "回到" in result:
+    if re.search(r"(?<![改退送交放])回到", result):
         return None
     kind = "end" if any(phrase in result for phrase in END_PHRASES) else "action"
     return Case(line_no, condition, result, kind)
