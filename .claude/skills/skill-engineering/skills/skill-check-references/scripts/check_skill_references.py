@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 PART_DIRS = ("rules", "templates", "scripts")
-NAMED_FILE = re.compile(r"`((?:rules|templates|scripts|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+|\.\./[^`/\s<>{}]+/SKILL\.md)`")
+PART_PATH = r"(?:rules|templates|scripts|skills)/[^`\s<>{}]+\.[A-Za-z0-9]+"
+NAMED_FILE = re.compile(rf"`({PART_PATH}|\.\./[^`/\s<>{{}}]+/(?:SKILL\.md|{PART_PATH}))`")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 SOP_SECTION = re.compile(r"^# SOP[ \t]*$(.*?)(?=^# |\Z)", re.M | re.S)
 FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
@@ -60,15 +61,28 @@ def part_files(skill_dir: Path) -> list[str]:
     return found
 
 
-def named_by_siblings(skill_dir: Path) -> set[str]:
-    """Sub-skills a sibling among them names as ../<name>/SKILL.md, keyed like part_files."""
-    named = set()
+def sibling_names(skill_dir: Path) -> list[str]:
+    """What every SKILL.md in skill_dir's skills/ names in its SOP; unreadable ones are checked on their own."""
+    found = []
     for path in sorted((skill_dir / "skills").glob("*/SKILL.md")):
         try:
             _, body = skill_body(path.parent)
         except (OSError, UnicodeDecodeError):
             continue
-        named |= {"skills/" + found[3:] for found in NAMED_FILE.findall(sop_text(body)) if found.startswith("../")}
+        found += NAMED_FILE.findall(sop_text(body))
+    return found
+
+
+def named_by_siblings(skill_dir: Path) -> set[str]:
+    """Files named from a neighbouring sub-skill as ../<name>/..., keyed like part_files.
+
+    In skill_dir itself, that is its sub-skills naming each other's SKILL.md; when skill_dir is
+    a sub-skill, it is its siblings naming its rules, templates or scripts.
+    """
+    named = {"skills/" + found[3:] for found in sibling_names(skill_dir) if found.startswith("../") and found.endswith("/SKILL.md")}
+    if skill_dir.resolve().parent.name == "skills":
+        prefix = f"../{skill_dir.resolve().name}/"
+        named |= {found[len(prefix):] for found in sibling_names(skill_dir.resolve().parent.parent) if found.startswith(prefix)}
     return named
 
 
