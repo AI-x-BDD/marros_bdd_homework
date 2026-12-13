@@ -128,12 +128,13 @@
 5. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回日文版。
 ```
 
-# Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/` 和 `templates/`
+# Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/`、`templates/` 和步驟點名的其他 skill 檔案
 
 - Level：MUST
 - 檢查步驟要對照這個 skill 自己的規則時，寫成對照 `rules/` 和 `templates/` 底下的全部檔案，不只寫 `rules/`。
 - 這個 skill 還沒有 `templates/` 時，也照樣寫。
-- 理由：產出檔的結構可能從 RuleFile 搬進樣板；只看 `rules/` 的檢查，結構一搬走就不再檢查，也沒有人會發現。
+- 步驟照 `SOP-按需載入.md` Rule 2 點名了其他 skill 的規則或樣板時，檢查也寫上那幾份。
+- 理由：產出檔的結構可能從 RuleFile 搬進樣板；只看 `rules/` 的檢查，結構一搬走就不再檢查，也沒有人會發現。點名的其他 skill 檔案不在這個 skill 的資料夾，只寫 `rules/` 和 `templates/`，它們也就沒人檢查。
 
 ## Good Example
 
