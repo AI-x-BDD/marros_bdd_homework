@@ -1,17 +1,15 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替推送前的壓縮：檢查分組，或照確認的分組把還沒推的 commit 壓縮好，並確認內容和壓縮前一模一樣。
+"""替推送前壓縮的 Phase 2 Step 2，照分組把還沒推的 commit 壓縮好，並確認內容和壓縮前一模一樣。
 
 每個 --group 是一個壓縮後的 commit：逗號分隔要併在一起的舊 commit，第一個留下、其餘併進它；
 後面可以接 =訊息檔，用那份檔案當壓縮後的 commit 訊息，沒接就沿用第一個 commit 的訊息。
 把每組的 commit 依 --group 的順序接起來，要和還沒推的 commit 原本的順序一模一樣：
 每組是原本順序裡相鄰的 commit，每個還沒推的 commit 剛好出現一次。
 
-加 --check 只檢查分組，通過時印出「分組檢查通過」：不動分支、HEAD、工作目錄和 refs，
-不要求工作目錄乾淨，=訊息檔也不檢查。
-不加是正式壓縮：做同樣的檢查後建備份分支、跑 rebase，成功時印出壓縮後的 commit 和備份分支的名稱；
-失敗時已還原成壓縮前的 commit。
+先檢查分組，分組不對時不動分支和工作目錄；通過後建備份分支、跑 rebase，
+成功時印出壓縮後的 commit 和備份分支的名稱，失敗時已還原成壓縮前的 commit。
 """
 import argparse
 import datetime
@@ -121,7 +119,6 @@ def main() -> ExitCode:
     )
     parser.add_argument("--group", action="append", required=True, help="SHA[,SHA...][=訊息檔]，依壓縮後的順序重複給")
     parser.add_argument("--base", default="@{upstream}", help="已經推上去的那一點，預設是目前分支的上游")
-    parser.add_argument("--check", action="store_true", help="只檢查分組，不動分支和工作目錄；=訊息檔不檢查")
     parser.add_argument("--max-commits", type=int, default=30, help="每份 commit 清單最多列出幾個")
     parser.add_argument("--max-rebase-lines", type=int, default=40, help="rebase 沒跑完時，最多轉印幾行它的輸出")
     args = parser.parse_args()
@@ -154,9 +151,6 @@ def main() -> ExitCode:
         print(f"分組不對：{problem}", file=sys.stderr)
     if problems:
         return ExitCode.BAD_GROUPS
-    if args.check:
-        print("分組檢查通過")
-        return ExitCode.OK
 
     if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
         print("工作目錄有未提交的改動，先提交或收起來再壓縮", file=sys.stderr)
