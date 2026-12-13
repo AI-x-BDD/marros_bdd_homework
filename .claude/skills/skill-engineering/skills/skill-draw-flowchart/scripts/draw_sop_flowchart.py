@@ -182,7 +182,7 @@ def classify_case(matched: re.Match[str], line_no: int) -> Case | str | None:
         return Case(line_no, condition, result, "back", target, result != bare)
     if named := NAMED_BACK.search(result):
         return Case(line_no, condition, result, "named", extra=result != named.group(0))
-    if re.search(r"(?<![改退送交放])回到", result):
+    if re.search(r"(?<![改退送交放])回到(?!的)", result):
         return None
     kind = "end" if any(phrase in result for phrase in END_PHRASES) else "action"
     return Case(line_no, condition, result, kind)
