@@ -34,4 +34,4 @@ description: 把改動照 Conventional Commits 1.0.0 分組，提交成存進 gi
 7. THINK 檢查 Phase 3 Step 6 交回的結果通過，Phase 2 的每一組都提交成一則 commit。
    - 如果結束碼說讀不到 commit，就回到 Phase 3 Step 5。
    - 如果存進 git 的訊息不合格式，或 git 讀不到 trailer，就回到 Phase 3 Step 2。
-   - 如果還有沒提交的組，就回到 Phase 3 Step 1。
+   - 如果 Phase 3 Step 6 交回的結果通過，還有沒提交的組，就回到 Phase 3 Step 1。

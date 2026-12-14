@@ -13,5 +13,5 @@ description: 照 Conventional Commits 1.0.0 提交、修正或撤回的 git comm
    - 如果要撤回之前的 commit，就執行 `skills/revert-commit/SKILL.md`，交回撤回的 commit。
    - 如果要檢查已經提交的 commit 訊息合不合規格，就執行 `skills/check-commit-messages/SKILL.md`，交回逐則寫明哪裡不合規格的檢查結果。
 2. THINK 對照使用者要做的事，檢查 Phase 1 Step 1 交回的成果是使用者要的那一種、也交齊了。
-   - 如果子 skill 交回做不下去的原因，或要使用者決定或處理的事，例如沒有改動可提交、讀不到要檢查的 commit、專案規定和規格衝突、寫錯的 commit 已經推上去，或改寫更早的 commit 要等使用者同意，就把它交給使用者，到此結束。
-   - 如果交給了不對的子 skill，或成果缺了使用者要的部分，就帶著缺的地方回到 Phase 1 Step 1。
+   - 如果交給了對的子 skill，它交回做不下去的原因，或要使用者決定或處理的事，例如沒有改動可提交、讀不到要檢查的 commit、專案規定和規格衝突、寫錯的 commit 已經推上去，或改寫更早的 commit 要等使用者同意，就把它交給使用者，到此結束。
+   - 如果交給了不對的子 skill，或對的子 skill 交回的 commit、commit 慣例或檢查結果缺了使用者要的部分，就帶著缺的地方回到 Phase 1 Step 1。
