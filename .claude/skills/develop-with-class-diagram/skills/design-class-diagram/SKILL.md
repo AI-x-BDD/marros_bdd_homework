@@ -18,10 +18,13 @@ description: 依照需求設計本次要新增、修改、刪除的類別，畫�
    - 目的：使按圖施工的人依照的、最後交出的，都是這一份類別圖
    - 樣板：本 skill 的 [`templates/類別圖.md`](templates/類別圖.md)
    - 範例：本 skill 的 [`templates/類別圖.example.md`](templates/類別圖.example.md)
-   - 如果類別圖檔尚不存在，就複製樣板新增。
-   - 如果類別圖檔已經存在，就依照樣板的結構改寫。
+   - if：類別圖檔尚不存在
+     - then：複製樣板新增。
+   - if：類別圖檔已經存在
+     - then：依照樣板的結構改寫。
 3. THINK 逐條檢查類別圖。
    - 對照：
      - 需求
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。
