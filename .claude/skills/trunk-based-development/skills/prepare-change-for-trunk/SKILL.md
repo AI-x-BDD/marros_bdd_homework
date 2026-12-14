@@ -23,18 +23,18 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
 5. DELEGATE 交給 Phase 1 Step 1 找到的完整建置指令，在起點跑一次，交回建置的結果。
    - 如果 CI 已經跑完起點的 commit，就改看 CI 的結果。
 6. THINK 依照本 skill 的 `rules/主幹是紅的時.md`，檢查起點的建置是綠的。
-   - 如果主幹是別人弄壞的，就往下只在本機做改動。
    - 如果主幹是這個 session 進主幹的 commit 弄壞的，就帶著那個 commit 和讓主幹回綠的做法回到 Phase 2 Step 1。
-   - 如果是這條分支上已經有的 commit 在同步之後壞了，就帶著那個 commit 和失敗的輸出往下，在 Phase 3 Step 1 修好。
+   - 如果主幹不是這個 session 進主幹的 commit 弄壞的，這條分支上已經有的 commit 在同步之後壞了，就帶著那個 commit 和失敗的輸出往下，在 Phase 3 Step 1 修好。
+   - 如果失敗都是別人弄壞主幹造成的，就往下只在本機做改動。
 
 ## Phase 3 -- 一個增量的 commit 都寫好、本機完整建置通過的改動
 
 1. WRITE 還有要改的地方時，依照本 skill 的 `rules/寫改動.md`、`rules/功能旗標.md` 和 `rules/和別人同時開發.md`，照 Phase 1 Step 2 切好的下一個 commit、前面的步驟帶來的失敗，或需求方要改的地方，改程式和測試，commit 成往前的一小步，讓這一步單獨建置得過。
 2. DELEGATE 有新的 commit 時，交給 Phase 1 Step 1 找到的完整建置指令，在剛 commit 的這一小步上跑一次，交回建置的結果。
 3. THINK 有新的 commit 時，依照本 skill 的 `rules/建置的結果.md`，檢查這一小步的完整建置結果。
-   - 如果建置出現起點沒有的失敗，就帶著失敗的輸出回到 Phase 3 Step 1。
-   - 如果有測試看起來是錯的，就不再做下一個 commit，往下把它留給需求方決定。
-   - 如果這個增量還有沒做的 commit，就回到 Phase 3 Step 1。
+   - 如果建置出現起點沒有的失敗，其中有不是看起來是錯的測試造成的，就帶著那些失敗的輸出回到 Phase 3 Step 1。
+   - 如果建置出現起點沒有的失敗，都是看起來是錯的測試造成的，就不再做下一個 commit，往下把那些測試留給需求方決定。
+   - 如果建置沒有起點沒有的失敗，這個增量還有沒做的 commit，就回到 Phase 3 Step 1。
 
 ## Phase 4 -- 同步到最新主幹、每個 commit 都建置通過、決定好怎麼送審、附上整合紀錄的改動
 
@@ -42,8 +42,8 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
 2. DELEGATE 交給 `git rebase --exec '<Phase 1 Step 1 找到的完整建置指令>' <Phase 4 Step 1 同步到的主幹 commit>`，在要進主幹的每個 commit 上跑完整建置，交回每個 commit 的結果。
    - 如果 rebase 停在建置失敗的 commit，就 `git rebase --abort`，讓分支恢復成 rebase 前的樣子，交回那個 commit 和失敗的輸出。
 3. THINK 依照本 skill 的 `rules/建置的結果.md`，檢查要進主幹的每個 commit 在同步之後都建置通過。
-   - 如果有 commit 是這次的改動弄壞的，就帶著那個 commit 和失敗的輸出回到 Phase 3 Step 1。
-   - 如果失敗是主幹本來就紅，或看起來是錯的測試造成的，就往下把它留給需求方決定。
+   - 如果有失敗是這次的改動弄壞的，不是看起來是錯的測試造成的，就帶著那個 commit 和失敗的輸出回到 Phase 3 Step 1。
+   - 如果失敗都是主幹本來就紅，或看起來是錯的測試造成的，就往下把它們留給需求方決定。
 4. THINK 依照本 skill 的 `rules/進主幹前的審查.md`，連同 Phase 3 Step 3 和 Phase 4 Step 3 留給需求方決定的事，決定進主幹前要不要送審，和照什麼方式送審，讓交辦它的 skill 知道接著交給誰。
 5. WRITE 參照本 skill 的 `templates/整合紀錄.example.md`，寫好到這一步的整合紀錄，讓需求方和審查的人看得到每一步的結果。
    - 如果這次對話還沒有整合紀錄，就複製 `templates/整合紀錄.md` 新增。
