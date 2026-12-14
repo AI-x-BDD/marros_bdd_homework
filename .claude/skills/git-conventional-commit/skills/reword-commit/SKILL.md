@@ -17,8 +17,8 @@ description: 把型別或訊息寫錯的 commit，換成照 Conventional Commits
 ## Phase 2 -- 判斷過能不能自己改寫的寫錯的 commit
 
 1. THINK 依照本 skill 的 `rules/改寫歷史的界線.md`，從 `git branch -r --contains <SHA>`、`git tag --contains <SHA>` 和 `git log --oneline <SHA>..HEAD` 列出的結果，判斷寫錯的 commit 能不能自己改寫，讓改寫不會換掉別人或使用者手上的 SHA。
-   - 如果已經推上共用的分支或已經發布，就不改寫，把哪一則、哪裡寫錯和 Phase 1 的新訊息交給使用者，到此結束。
-   - 如果要等使用者同意才能改寫，就把 Phase 1 的新訊息，和改寫後 SHA 會跟著變的 commit 交給使用者決定，到此結束。
+   - 如果已經推上共用的分支或已經發布，就不改寫，把哪一則、哪裡寫錯和 Phase 1 的新訊息交回給交辦它的 skill，到此結束。
+   - 如果要等使用者同意才能改寫，就把 Phase 1 的新訊息，和改寫後 SHA 會跟著變的 commit 交回給交辦它的 skill，讓使用者決定，到此結束。
 
 ## Phase 3 -- 換好訊息、存進 git 的訊息通過格式檢查的 commit
 
