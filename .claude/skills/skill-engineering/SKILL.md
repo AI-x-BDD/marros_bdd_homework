@@ -1,6 +1,6 @@
 ---
 name: skill-engineering
-description: 建立或優化 skill。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它、交代自主優化它，或想看某個 skill 的 SOP 流程圖時，必須使用此 skill。
+description: 建好或優化好 skill，或畫出 skill 的 SOP 流程圖。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它、交代自主優化它，或想看某個 skill 的 SOP 流程圖時，必須使用此 skill。
 ---
 
 # SOP
