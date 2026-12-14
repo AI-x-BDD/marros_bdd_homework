@@ -43,7 +43,8 @@ flowchart TD
 
 ```markdown
 3. THINK 檢查每個狀態都有往外的轉換。
-   - 如果有走不出去的狀態，就回到 Phase 1 Step 2 補列轉換。
+   - if：有走不出去的狀態
+     - then：回到 Phase 1 Step 2 補列轉換。
 ```
 
 ## Bad Example
@@ -54,7 +55,8 @@ flowchart TD
 
 ```markdown
 3. THINK 檢查每個狀態都有往外的轉換。
-   - 如果有問題，就修正。
+   - if：有問題
+     - then：修正。
 ```
 
 # Rule 2 - SOP 從頭做到交付物，中途不停下來詢問使用者
@@ -64,7 +66,7 @@ flowchart TD
   - Phase 之間的成果，由代理自行研究、判斷後往下做。
   - 使用者只看最後的交付物。
 - SOP 中無等待使用者回覆才往下的步驟。
-  - 反例：在 THINK 或子情境中寫「如果拿不準，就詢問使用者」。
+  - 反例：在 THINK 或子情境中，寫拿不準時詢問使用者。
 - 理由：
   - 中途停下來詢問，代理就成了等待指示的副駕駛。
   - 使用者須守在旁邊。
@@ -95,7 +97,8 @@ flowchart TD
    - 檢查項目：
      - 遷移在測試資料庫套用成功。
      - 舊資料都讀得出來。
-   - 如果套用失敗，就帶著錯誤回到 Phase 1 Step 2。
+   - if：套用失敗
+     - then：帶著錯誤回到 Phase 1 Step 2。
 ```
 
 ## Bad Example
@@ -109,7 +112,8 @@ flowchart TD
    - 目的：使舊資料不需回填也讀得出來
    - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
 2. THINK 列出要新增的欄位，請使用者確認後才往下。
-   - 如果使用者要修改，就回到 Phase 1 Step 1。
+   - if：使用者要修改
+     - then：回到 Phase 1 Step 1。
 3. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。
    - 目的：交給套用的步驟
 ```
@@ -157,7 +161,8 @@ flowchart TD
    - 目的：交給呼叫 API 的開發者
 4. THINK 逐條檢查 `docs/api.md`。
    - 對照：程式中的路由
-   - 如果有端點漏寫或參數不符，就回到 Phase 1 Step 3。
+   - if：有端點漏寫或參數不符
+     - then：回到 Phase 1 Step 3。
 ```
 
 ## Bad Example
@@ -197,8 +202,10 @@ flowchart TD
    - 交回：日文版
 6. THINK 檢查英文版與日文版的每個條目都已翻譯。
    - 對照：中文版
-   - 如果英文版有漏譯，就帶著漏譯的條目回到 Phase 1 Step 4。
-   - 如果前面以外、日文版有漏譯，就帶著漏譯的條目回到 Phase 1 Step 5。
+   - if：英文版有漏譯
+     - then：帶著漏譯的條目回到 Phase 1 Step 4。
+   - if：前面以外、日文版有漏譯
+     - then：帶著漏譯的條目回到 Phase 1 Step 5。
 ```
 
 ## Bad Example
@@ -238,7 +245,8 @@ flowchart TD
 ```markdown
 3. THINK 逐條檢查面試評估。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。
 ```
 
 ## Bad Example
@@ -250,7 +258,8 @@ flowchart TD
 ```markdown
 3. THINK 逐條檢查面試評估。
    - 對照：本 skill [`rules/`](rules/) 底下的全部 RuleFile
-   - 如果有不符合的，就回到點名那份 RuleFile 的步驟。
+   - if：有不符合的
+     - then：回到點名那份 RuleFile 的步驟。
 ```
 
 # Rule 7 - orchestrator 只組合 skill；抽取與成形分開的工作，由 derive 交給 form；同一個動作只做一次
@@ -305,8 +314,10 @@ flowchart TD
    - 交回：校對好的書稿
 2. THINK 檢查每一章都交回了校對好的版本。
    - 對照：書稿的目錄
-   - 如果校對的 skill 依照它自己的子情境交回、到此結束，就將交回的事交給使用者，到此結束。
-   - 如果前面以外、有章節未交回，就帶著那幾章回到 Phase 1 Step 1。
+   - if：校對的 skill 依照它自己的子情境交回、到此結束
+     - then：將交回的事交給使用者，到此結束。
+   - if：前面以外、有章節未交回
+     - then：帶著那幾章回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
    - 交回：排好版的 PDF
@@ -325,11 +336,13 @@ flowchart TD
    - 輸入：書稿
    - 交回：校對好的書稿
 2. THINK 逐字再校一遍校對好的書稿，找出漏改的錯字。
-   - 如果校對的 skill 交回做不下去的原因，就將原因交給使用者，到此結束。
+   - if：校對的 skill 交回做不下去的原因
+     - then：將原因交給使用者，到此結束。
      - 例：原稿缺頁。
      - 例：原稿不是可讀的檔案。
      - 例：作者的批註與編輯的修改衝突。
-   - 如果前面以外、有漏改的錯字，就帶著那幾處回到 Phase 1 Step 1。
+   - if：前面以外、有漏改的錯字
+     - then：帶著那幾處回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
    - 交回：排好版的 PDF
@@ -403,7 +416,8 @@ flowchart TD
      - 結束碼
 4. THINK 逐條檢查發布的版本。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果版號不符合 [`rules/版號的規則.md`](rules/版號的規則.md)，就將不符合的地方與發布的版號交給使用者，到此結束。
+   - if：版號不符合 [`rules/版號的規則.md`](rules/版號的規則.md)
+     - then：將不符合的地方與發布的版號交給使用者，到此結束。
 ```
 
 ## Bad Example
@@ -415,5 +429,6 @@ flowchart TD
 ```markdown
 4. THINK 逐條檢查發布的版本。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。
 ```

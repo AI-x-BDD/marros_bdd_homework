@@ -24,8 +24,10 @@ description: 找出使用者不滿意的 skill 產出，或優化時找出的問
      - 相關 skill 的 SOP、規則、樣板與腳本
    - 依照：本 skill 的 [`rules/根因分析.md`](rules/根因分析.md)
    - 對照：Phase 1 Step 1 寫成的不變量
-   - 如果 Phase 1 Step 2 的結束碼表示讀不到 SKILL.md，就將讀不到的資料夾交回給交辦它的 skill，到此結束。
-   - 如果前面以外、交回的點名關係遺漏了重演用到的 skill，就帶著遺漏的 skill 回到 Phase 1 Step 2。
+   - if：Phase 1 Step 2 的結束碼表示讀不到 SKILL.md
+     - then：將讀不到的資料夾交回給交辦它的 skill，到此結束。
+   - if：前面以外、交回的點名關係遺漏了重演用到的 skill
+     - then：帶著遺漏的 skill 回到 Phase 1 Step 2。
 4. THINK 替 Phase 1 Step 3 找到的根因與攔不住的檢查，擬定分層的對策與先做的層。
    - 目的：使對策解決根因，也不推翻該部位當初要解決的問題
    - 輸入：以 `git log -S '<根因部位的一句原文>' -- <它所在的檔案>` 查出的、該部位當初寫下的理由
@@ -35,7 +37,9 @@ description: 找出使用者不滿意的 skill 產出，或優化時找出的問
    - 輸入：Phase 1 Step 1、3、4 的成果
    - 樣板：本 skill 的 [`templates/根因分析.md`](templates/根因分析.md)
    - 範例：本 skill 的 [`templates/根因分析.example.md`](templates/根因分析.example.md)
-   - 如果交辦它的 skill 指定了資料夾，就寫入該資料夾。
+   - if：交辦它的 skill 指定了資料夾
+     - then：寫入該資料夾。
 6. THINK 逐條檢查根因分析。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。

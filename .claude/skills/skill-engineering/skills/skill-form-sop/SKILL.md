@@ -10,7 +10,8 @@ description: 將使用者要的流程寫成 skill 的 SOP，並將 SOP 用到的
 1. THINK 將使用者要求的流程切成 Phase 與子 skill。
    - 目的：使每個 skill 只有一份走一條路的 SOP，每個 Phase 交出一個看得到的成果
    - 依照：本 skill 的 [`rules/SOP-Phase劃分.md`](rules/SOP-Phase劃分.md)
-   - 如果目標 skill 已經存在，就連同它現有的流程一起切。
+   - if：目標 skill 已經存在
+     - then：連同它現有的流程一起切。
 2. THINK 擬定每個 Phase 的步驟。
    - 目的：使代理一步只做一件寫得清楚的事
    - 輸入：
@@ -32,7 +33,8 @@ description: 將使用者要的流程寫成 skill 的 SOP，並將 SOP 用到的
    - 目的：使代理依照 SKILL.md 執行
    - 樣板：本 skill 的 [`templates/SKILL-SOP.md`](templates/SKILL-SOP.md)
    - 範例：本 skill 的 [`templates/SKILL-SOP.example.md`](templates/SKILL-SOP.example.md)
-   - 如果目標 SKILL.md 已經存在，就依照樣板的結構改寫，併入設計的舊流程段落與 `sops/` 底下的 SOP 一併刪除。
+   - if：目標 SKILL.md 已經存在
+     - then：依照樣板的結構改寫，併入設計的舊流程段落與 `sops/` 底下的 SOP 一併刪除。
 2. WRITE 將每個子 skill 的 SOP 寫成目標 skill 的 `skills/<子 skill>/SKILL.md`。
    - 前提：設計拆出了子 skill
    - 目的：使代理只讀選定情境的那一份
@@ -43,10 +45,12 @@ description: 將使用者要的流程寫成 skill 的 SOP，並將 SOP 用到的
    - 目的：使外觀 skill 與它的子 skill 用同一個詞指同一個概念
    - 樣板：本 skill 的 [`templates/詞彙表.md`](templates/詞彙表.md)
    - 範例：本 skill 的 [`templates/詞彙表.example.md`](templates/詞彙表.example.md)
-   - 如果外觀 skill 尚無 `詞彙表.md`，就依照樣板新增。
+   - if：外觀 skill 尚無 `詞彙表.md`
+     - then：依照樣板新增。
 4. THINK 逐條檢查目標 SKILL.md、子 skill 的 SKILL.md 與詞彙表。
    - 對照：
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
      - 外觀 skill 的 `詞彙表.md`
      - skill-engineering 的 [`詞彙表.md`](../../詞彙表.md)
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。

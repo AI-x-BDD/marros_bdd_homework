@@ -15,7 +15,9 @@ from pathlib import Path
 FENCE_OPEN = re.compile(r"^(`{3,})(.*)$")
 PHASE = re.compile(r"^## Phase (\d+) -- (.+)$")
 STEP = re.compile(r"^(\d+)\. (.+)$")
-CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。$")
+CASE = re.compile(r"^(?P<indent>[ \t]+)- if：(?P<cond>.+)$")
+THEN = re.compile(r"^(?P<indent>[ \t]+)- then：(?P<result>.+)$")
+OLD_CASE = re.compile(r"^[ \t]+- 如果.+，就")  # the one-line form SOPs used before if/then
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE) ")
@@ -139,10 +141,29 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
     found = Problems()
     phase: Phase | None = None
     last_label, after_case = -1, False  # where the current step's labels have reached
+    pending: tuple[int, str, str, int] | None = None  # an if line waiting for its then line: line number, text, condition, indent
     for line_no, text in region:
         if not text.strip():
             continue
         text = LINK.sub(r"\1", text)  # draw a Markdown link as its text
+        if pending and (then := THEN.match(text)):
+            if_line, _, condition, indent = pending
+            pending = None
+            result = then.group("result").strip()
+            if len(then.group("indent")) <= indent:
+                found.at(source, name, line_no, "then 須寫在 if 的下一層", text)
+            elif not result.endswith("。"):
+                found.at(source, name, line_no, "then 行須以句號結束", text)
+            elif (case := classify_case(condition, result[:-1], if_line)) is None:
+                found.at(source, name, line_no, "認不出回到哪一步，須寫成回到 Phase X Step Y", text)
+            elif case == "many":
+                found.at(source, name, line_no, "一個子情境有兩個以上的回頭", text)
+            else:
+                phase.steps[-1].cases.append(case)
+            continue
+        if pending:
+            found.at(source, name, pending[0], "if 的下一行須是 then", pending[1])
+            pending = None
         if matched := PHASE.match(text):
             phase = Phase(int(matched.group(1)), matched.group(2).strip(), line_no)
             sop.phases.append(phase)
@@ -159,13 +180,14 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "不在步驟底下的子情境", text)
                 continue
             after_case = True
-            case = classify_case(matched, line_no)
-            if case is None:
-                found.at(source, name, line_no, "認不出回到哪一步，須寫成回到 Phase X Step Y", text)
-            elif case == "many":
-                found.at(source, name, line_no, "一行子情境有兩個以上的回頭", text)
-            else:
-                phase.steps[-1].cases.append(case)
+            condition = matched.group("cond").strip()
+            if condition.endswith(("，", "。")):
+                found.at(source, name, line_no, "if 行的結尾不加標點", text)
+            pending = (line_no, text, condition.rstrip("，。"), len(matched.group("indent")))
+        elif THEN.match(text):
+            found.at(source, name, line_no, "then 須寫在 if 的下一行", text)
+        elif OLD_CASE.match(text):
+            found.at(source, name, line_no, "子情境須寫成「if：」與下一層的「then：」", text)
         elif matched := LABEL.match(text):
             if phase is None or not phase.steps:
                 found.at(source, name, line_no, "不在步驟底下的標籤行", text)
@@ -185,6 +207,8 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
         else:
             found.at(source, name, line_no, "認不出的行", text)
 
+    if pending:
+        found.at(source, name, pending[0], "if 的下一行須是 then", pending[1])
     if not sop.phases or not any(p.steps for p in sop.phases):
         first = numbered[0][0] if numbered else 0
         problems.add(source, first, f"{name}：整份認不出 Phase 或步驟")
@@ -194,8 +218,7 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
     return sop
 
 
-def classify_case(matched: re.Match[str], line_no: int) -> Case | str | None:
-    condition, result = matched.group("cond").strip(), matched.group("result").strip()
+def classify_case(condition: str, result: str, line_no: int) -> Case | str | None:
     backs = BACK.findall(result)
     if len(backs) > 1:
         return "many"
@@ -233,7 +256,7 @@ def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
                     problems.add(
                         source,
                         case.line_no,
-                        f"{sop.name} 第 {case.line_no} 行：回到的 Phase {case.target[0]} Step {case.target[1]} 不存在：如果{case.condition}，就{case.result}。",
+                        f"{sop.name} 第 {case.line_no} 行：回到的 Phase {case.target[0]} Step {case.target[1]} 不存在：if：{case.condition} then：{case.result}。",
                     )
 
 
@@ -258,7 +281,7 @@ def mark_changes(old: Sop, new: Sop) -> None:
         for phase in sop.phases:
             for step in phase.steps:
                 found.append((step, ("step", step.text)))
-                found += [(case, ("case", f"如果{case.condition}，就{case.result}。")) for case in step.cases]
+                found += [(case, ("case", f"if：{case.condition} then：{case.result}。")) for case in step.cases]
         return found
 
     before = [key for _, key in items(old)]
@@ -390,7 +413,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
                         tag = '<span class="tag end">■ 結束</span>'
                     out.append(
                         f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change))}"{attrs}>'
-                        f'<div class="cond">如果{fmt(case.condition)}，</div><div class="res">就{fmt(case.result)}。{tag}</div></div>'
+                        f'<div class="cond">if：{fmt(case.condition)}</div><div class="res">then：{fmt(case.result)}。{tag}</div></div>'
                     )
                 out.append("</div>")
             out.append("</div>")

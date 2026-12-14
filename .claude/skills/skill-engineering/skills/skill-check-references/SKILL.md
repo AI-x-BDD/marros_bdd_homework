@@ -25,5 +25,7 @@ description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案
      - 每個檔案都有步驟點名。
      - 每個 Markdown 連結的目標都存在。
      - 每個 skill 只有一份 SOP。
-   - 如果結束碼表示讀不到 SKILL.md，就將讀不到的資料夾交回給交辦它的 skill，到此結束。
-   - 如果前面以外、有不符合的，就將 Phase 1 Step 1 列出的問題原樣交回給交辦它的 skill。
+   - if：結束碼表示讀不到 SKILL.md
+     - then：將讀不到的資料夾交回給交辦它的 skill，到此結束。
+   - if：前面以外、有不符合的
+     - then：將 Phase 1 Step 1 列出的問題原樣交回給交辦它的 skill。

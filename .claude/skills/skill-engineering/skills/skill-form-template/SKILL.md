@@ -28,7 +28,8 @@ description: 將交來的檔案格式或現成的產出檔，寫成骨架與範�
    - 目的：使外觀 skill 與它的子 skill 用同一個詞指同一個概念
    - 樣板：同一層的 [`../skill-form-sop/templates/詞彙表.md`](../skill-form-sop/templates/詞彙表.md)
    - 範例：同一層的 [`../skill-form-sop/templates/詞彙表.example.md`](../skill-form-sop/templates/詞彙表.example.md)
-   - 如果外觀 skill 尚無 `詞彙表.md`，就依照樣板新增。
+   - if：外觀 skill 尚無 `詞彙表.md`
+     - then：依照樣板新增。
 6. THINK 逐條檢查寫好的樣板與詞彙表。
    - 對照：
      - 本 skill [`rules/`](rules/) 與 `templates/` 底下的全部檔案
@@ -36,4 +37,5 @@ description: 將交來的檔案格式或現成的產出檔，寫成骨架與範�
      - 同一層的 [`../skill-form-sop/templates/詞彙表.md`](../skill-form-sop/templates/詞彙表.md)
      - 外觀 skill 的 `詞彙表.md`
      - skill-engineering 的 [`詞彙表.md`](../../詞彙表.md)
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。

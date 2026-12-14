@@ -18,14 +18,18 @@ description: 將交來的自動化工作，寫成 skill 的 scripts/ 底下執�
    - 依照：本 skill 的 [`rules/腳本的依賴與跨平台.md`](rules/腳本的依賴與跨平台.md)
    - 樣板：本 skill 的 [`templates/腳本.py`](templates/腳本.py)
    - 範例：本 skill 的 [`templates/腳本.example.py`](templates/腳本.example.py)
-   - 如果腳本尚不存在，就複製樣板新增。
-   - 如果腳本已經存在，就依照樣板的結構改寫。
+   - if：腳本尚不存在
+     - then：複製樣板新增。
+   - if：腳本已經存在
+     - then：依照樣板的結構改寫。
 4. DELEGATE 執行寫好的每支腳本。
    - 輸入：目標步驟實際會遇到的輸入
    - 交回：輸出、結束碼
 5. THINK 檢查 Phase 1 Step 4 交回的輸出與結束碼。
    - 對照：Phase 1 Step 2 擬定的輸入、輸出與結束碼
-   - 如果有不符合的，就回到 Phase 1 Step 3。
+   - if：有不符合的
+     - then：回到 Phase 1 Step 3。
 6. THINK 逐條檢查寫好的腳本。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。

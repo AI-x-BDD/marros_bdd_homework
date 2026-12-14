@@ -28,14 +28,17 @@ description: 將使用者或其他 skill 交來的規則，寫成每條都附好
    - 目的：使目標 skill 的步驟點名它
    - 樣板：本 skill 的 [`templates/RuleFile.md`](templates/RuleFile.md)
    - 範例：本 skill 的 [`templates/RuleFile.example.md`](templates/RuleFile.example.md)
-   - 如果 RuleFile 尚不存在，就複製樣板撰寫。
-   - 如果 RuleFile 已經存在，就依照樣板的結構改寫。
+   - if：RuleFile 尚不存在
+     - then：複製樣板撰寫。
+   - if：RuleFile 已經存在
+     - then：依照樣板的結構改寫。
 6. WRITE 將 RuleFile 新用到的領域概念詞加入外觀 skill 的 `詞彙表.md`。
    - 前提：RuleFile 用到外觀 skill 的詞彙表未收錄的領域概念詞
    - 目的：使外觀 skill 與它的子 skill 用同一個詞指同一個概念
    - 樣板：同一層的 [`../skill-form-sop/templates/詞彙表.md`](../skill-form-sop/templates/詞彙表.md)
    - 範例：同一層的 [`../skill-form-sop/templates/詞彙表.example.md`](../skill-form-sop/templates/詞彙表.example.md)
-   - 如果外觀 skill 尚無 `詞彙表.md`，就依照樣板新增。
+   - if：外觀 skill 尚無 `詞彙表.md`
+     - then：依照樣板新增。
 7. DELEGATE 執行本 skill 的 [`scripts/check_rulefile_structure.py`](scripts/check_rulefile_structure.py)。
    - 輸入：寫好的 RuleFile
    - 交回：
@@ -49,5 +52,7 @@ description: 將使用者或其他 skill 交來的規則，寫成每條都附好
      - 同一層的 [`../skill-form-sop/templates/詞彙表.md`](../skill-form-sop/templates/詞彙表.md)
      - 外觀 skill 的 `詞彙表.md`
      - skill-engineering 的 [`詞彙表.md`](../../詞彙表.md)
-   - 如果結束碼表示讀不到 RuleFile，就回到 Phase 1 Step 5 寫出那份 RuleFile。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：結束碼表示讀不到 RuleFile
+     - then：回到 Phase 1 Step 5 寫出那份 RuleFile。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。

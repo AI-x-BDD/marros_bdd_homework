@@ -19,16 +19,22 @@ description: 在 skill 的 SKILL.md 旁寫好授權宣告，列出該 skill 改�
      - 目標 skill 的全部檔案
    - 樣板：本 skill 的 [`templates/授權宣告.md`](templates/授權宣告.md)
    - 範例：本 skill 的 [`templates/授權宣告.example.md`](templates/授權宣告.example.md)
-   - 如果 `授權宣告.md` 已有該來源的一段，就改寫那一段。
-   - 如果前面以外、`授權宣告.md` 已經存在，就依照樣板的結構加入該來源的一段。
+   - if：`授權宣告.md` 已有該來源的一段
+     - then：改寫那一段。
+   - if：前面以外、`授權宣告.md` 已經存在
+     - then：依照樣板的結構加入該來源的一段。
 3. THINK 逐條檢查寫好的授權宣告與目標 skill 保留的原文。
    - 對照：
      - Phase 1 Step 1 尋訪到的授權條款
      - 本 skill `rules/` 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果標示的方式不符合來源的授權條款，就回到 Phase 1 Step 2。
+   - if：標示的方式不符合來源的授權條款
+     - then：回到 Phase 1 Step 2。
      - 例：少了作者。
-   - 如果前面以外、「本 skill 自己的做法」與目標 skill 的內容對不上，就回到 Phase 1 Step 2。
+   - if：前面以外、「本 skill 自己的做法」與目標 skill 的內容對不上
+     - then：回到 Phase 1 Step 2。
      - 例：目標 skill 的規則有一項不出自來源的做法，宣告中未列出。
-   - 如果前面以外、目標 skill 保留了來源不允許的大段原文，就將那幾段與所在的檔案交回給交辦它的 skill，到此結束。
+   - if：前面以外、目標 skill 保留了來源不允許的大段原文
+     - then：將那幾段與所在的檔案交回給交辦它的 skill，到此結束。
      - 例：原站只允許簡短摘錄。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。
