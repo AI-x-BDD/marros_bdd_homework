@@ -14,4 +14,4 @@ description: 把發現的結果寫成 feature 檔裡的 brief、驗收的 scenar
 3. WRITE 參照同一層的 `../report-stage/templates/階段檢查.example.md`，照 `../report-stage/templates/階段檢查.md` 寫出定義的階段檢查，附上發現時挑出的問題，讓需求方知道 brief 寫在哪個 feature 檔、這一關要不要他確認。
 4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，和同一層的 `../report-stage/templates/階段檢查.md`，逐條檢查 feature 檔和定義的階段檢查。
    - 如果寫 brief 時發現問題還沒弄清楚，就把要重新界定問題的原因交回給交辦它的 skill，到此結束。
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - 如果問題已經弄清楚，有不符合的，就回到點名那份檔案的步驟。
