@@ -8,8 +8,8 @@ description: 交出 Mermaid 類別圖，和照這張圖寫好的程式碼。開�
 ## Phase 1 -- 涵蓋每項需求的類別圖
 
 1. DELEGATE 執行本 skill 的 `skills/design-class-diagram/SKILL.md`，把需求交給它，交回寫好的類別圖檔，讓寫程式前先定好這次的類別怎麼組織。
-2. THINK 檢查 Phase 1 Step 1 交回的類別圖，解掉了從 Phase 2 Step 2 帶回的每一處行不通的地方。
-   - 如果有行不通的地方沒解掉，就帶著那幾處回到 Phase 1 Step 1。
+2. THINK 對照需求和從 Phase 2 Step 2 帶回的行不通的地方，檢查 Phase 1 Step 1 交回的類別圖，每項需求都有類別負責、每一處行不通的地方都解掉了。
+   - 如果有需求沒有類別負責，或有行不通的地方沒解掉，就帶著沒有類別負責的需求和沒解掉的行不通的地方回到 Phase 1 Step 1。
 
 ## Phase 2 -- 類別圖，和與它一致的程式碼
 
