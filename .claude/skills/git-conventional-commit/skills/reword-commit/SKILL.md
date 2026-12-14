@@ -28,8 +28,10 @@ description: 將型別或訊息寫錯的 commit，換成依照 Conventional Comm
    - 對照：
      - Phase 1 Step 3 交回的問題
      - Phase 1 Step 1、2 點名的規則與樣板
-   - 如果結束碼表示讀不到訊息檔，就回到 Phase 1 Step 2 寫出訊息檔。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：結束碼表示讀不到訊息檔
+     - then：回到 Phase 1 Step 2 寫出訊息檔。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。
 
 ## Phase 2 -- 判斷過能否自行改寫的寫錯的 commit
 
@@ -40,14 +42,17 @@ description: 將型別或訊息寫錯的 commit，換成依照 Conventional Comm
      - `git tag --contains <SHA>` 列出的結果
      - `git log --oneline <SHA>..HEAD` 列出的結果
    - 依照：本 skill 的 [`rules/改寫歷史的界線.md`](rules/改寫歷史的界線.md)
-   - 如果寫錯的 commit 已推上共用的分支或已發布，就不改寫，將哪一則、哪裡寫錯與 Phase 1 的新的訊息交回給交辦它的 skill，到此結束。
-   - 如果前面以外、須等使用者同意才能改寫，就將 Phase 1 的新的訊息與改寫後 SHA 會跟著變的 commit 交回給交辦它的 skill，由使用者決定，到此結束。
+   - if：寫錯的 commit 已推上共用的分支或已發布
+     - then：不改寫，將哪一則、哪裡寫錯與 Phase 1 的新的訊息交回給交辦它的 skill，到此結束。
+   - if：前面以外、須等使用者同意才能改寫
+     - then：將 Phase 1 的新的訊息與改寫後 SHA 會跟著變的 commit 交回給交辦它的 skill，由使用者決定，到此結束。
 
 ## Phase 3 -- 換好訊息、存進 git 的訊息通過格式檢查的 commit
 
 1. WRITE 以 `git commit --amend --only -F <訊息檔>` 換掉最後一則 commit 的訊息。
    - 目的：只換掉訊息，不將暫存區的改動帶進 commit
-   - 如果寫錯的是更早的 commit，就以 `git rebase -i <SHA>^` 換掉它的訊息。
+   - if：寫錯的是更早的 commit
+     - then：以 `git rebase -i <SHA>^` 換掉它的訊息。
      - `GIT_SEQUENCE_EDITOR` 將待辦清單中那一則改成 `edit`。
      - rebase 在那一則停下時，依照最後一則的做法換掉訊息。
      - 換掉後，以 `git rebase --continue` 接回後面的 commit。
@@ -62,5 +67,7 @@ description: 將型別或訊息寫錯的 commit，換成依照 Conventional Comm
    - 檢查項目：
      - 存進 git 的訊息通過格式檢查。
      - 換掉的只有那則 commit 的訊息。
-   - 如果結束碼表示讀不到 commit，就回到 Phase 3 Step 1。
-   - 如果存進 git 的訊息不合格式，或 git 讀不到 trailer，就回到 Phase 1 Step 2。
+   - if：結束碼表示讀不到 commit
+     - then：回到 Phase 3 Step 1。
+   - if：存進 git 的訊息不合格式，或 git 讀不到 trailer
+     - then：回到 Phase 1 Step 2。

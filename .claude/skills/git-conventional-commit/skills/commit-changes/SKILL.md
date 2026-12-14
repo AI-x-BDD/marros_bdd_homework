@@ -14,13 +14,15 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
    - 對照：
      - `CLAUDE.md`、`AGENTS.md`、`CONTRIBUTING.md` 與 commitlint 這類設定檔中，專案的規定
      - 規格的標頭語法
-   - 如果專案的規定與規格衝突、未寫明依照哪一邊，就不提交，將兩邊各自的要求交回給交辦它的 skill，到此結束。
+   - if：專案的規定與規格衝突、未寫明依照哪一邊
+     - then：不提交，將兩邊各自的要求交回給交辦它的 skill，到此結束。
 2. THINK 從歷史歸納出專案慣用的型別、scope 與寫法。
    - 目的：作為本次撰寫訊息時依照歷史的依據
    - 輸入：
      - `git log -20 --format='%h %s'` 列出的標頭
      - `git log -3 --format=%B` 列出的全文
-   - 如果使用者尚未要提交，就將 commit 慣例與提醒交回給交辦它的 skill，到此結束。
+   - if：使用者尚未要提交
+     - then：將 commit 慣例與提醒交回給交辦它的 skill，到此結束。
      - 例：一開始就載入 git-conventional-commit。
      - commit 慣例包含 Phase 1 Step 1 決定依照的寫法，與這一步歸納的型別、scope 與寫法。
      - 提醒寫明之後每次提交前，都先使用 git-conventional-commit。
@@ -32,21 +34,24 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
    - 目的：使每則 commit 只做一種型別的事
    - 輸入：`git diff --staged`、`git status` 與 `git diff` 列出的改動
    - 依照：本 skill 的 [`rules/commit的拆分.md`](rules/commit的拆分.md)
-   - 如果無任何改動，就將無改動可提交的結果交回給交辦它的 skill，到此結束。
+   - if：無任何改動
+     - then：將無改動可提交的結果交回給交辦它的 skill，到此結束。
 2. THINK 替每一組選定型別。
    - 目的：使 CHANGELOG 與版號依照型別算得正確
    - 依照：本 skill 的 [`rules/型別的選法.md`](rules/型別的選法.md)
 3. THINK 判斷每一組是否為破壞性變更。
    - 目的：使須跟著修改的人看得到破壞性變更
    - 依照：本 skill 的 [`rules/破壞性變更.md`](rules/破壞性變更.md)
-   - 如果這一組是破壞性變更，就決定它的標記方式。
+   - if：這一組是破壞性變更
+     - then：決定它的標記方式。
 
 ## Phase 3 -- 每組各提交一則、存進 git 的訊息通過格式檢查的 commit
 
 1. WRITE 以 `git add <檔案>` 將尚未提交的下一組放進暫存區。
    - 目的：使這則 commit 只帶這一組的改動
    - 輸入：Phase 2 的 commit 方案
-   - 如果暫存區已有其他組的檔案，就先以 `git restore --staged <檔案>` 移出。
+   - if：暫存區已有其他組的檔案
+     - then：先以 `git restore --staged <檔案>` 移出。
 2. WRITE 將這一組的訊息寫入訊息檔。
    - 目的：交給 Phase 3 Step 5 以 `git commit -F` 讀取
    - 依照：本 skill 的 [`rules/訊息的寫法.md`](rules/訊息的寫法.md)
@@ -64,11 +69,14 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
    - 對照：
      - Phase 3 Step 3 交回的問題
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果結束碼表示讀不到訊息檔，就回到 Phase 3 Step 2 寫出訊息檔。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：結束碼表示讀不到訊息檔
+     - then：回到 Phase 3 Step 2 寫出訊息檔。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。
 5. WRITE 以 `git commit -F <訊息檔>` 提交暫存區的改動。
    - 目的：使這一組的改動成為一則 commit
-   - 如果是 Phase 3 Step 7 退回重寫的訊息，就改用 `git commit --amend --only -F <訊息檔>`。
+   - if：是 Phase 3 Step 7 退回重寫的訊息
+     - then：改用 `git commit --amend --only -F <訊息檔>`。
      - `--amend --only` 只換掉剛提交的那則 commit 的訊息。
      - 暫存區的改動不跟著帶進 commit。
 6. DELEGATE 執行本 skill 的 [`scripts/check_commit_message.py`](scripts/check_commit_message.py)。
@@ -84,6 +92,9 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
    - 檢查項目：
      - 存進 git 的訊息通過格式檢查。
      - Phase 2 的每一組都提交成一則 commit。
-   - 如果結束碼表示讀不到 commit，就回到 Phase 3 Step 5。
-   - 如果存進 git 的訊息不合格式，或 git 讀不到 trailer，就回到 Phase 3 Step 2。
-   - 如果 Phase 3 Step 6 交回的結果通過、還有尚未提交的組，就回到 Phase 3 Step 1。
+   - if：結束碼表示讀不到 commit
+     - then：回到 Phase 3 Step 5。
+   - if：存進 git 的訊息不合格式，或 git 讀不到 trailer
+     - then：回到 Phase 3 Step 2。
+   - if：Phase 3 Step 6 交回的結果通過、還有尚未提交的組
+     - then：回到 Phase 3 Step 1。
