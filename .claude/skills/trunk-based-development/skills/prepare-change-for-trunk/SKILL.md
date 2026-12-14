@@ -44,7 +44,7 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
 3. THINK 依照本 skill 的 `rules/建置的結果.md`，檢查要進主幹的每個 commit 在同步之後都建置通過。
    - 如果有 commit 是這次的改動弄壞的，就帶著那個 commit 和失敗的輸出回到 Phase 3 Step 1。
    - 如果失敗是主幹本來就紅，或看起來是錯的測試造成的，就往下把它留給需求方決定。
-4. THINK 依照本 skill 的 `rules/進主幹前的審查.md`，連同 Phase 3 Step 3 和 Phase 4 Step 3 留給需求方決定的事，決定進主幹前要不要送審，和照什麼方式送審，讓交辦的 skill 知道接著交給誰。
+4. THINK 依照本 skill 的 `rules/進主幹前的審查.md`，連同 Phase 3 Step 3 和 Phase 4 Step 3 留給需求方決定的事，決定進主幹前要不要送審，和照什麼方式送審，讓交辦它的 skill 知道接著交給誰。
 5. WRITE 參照本 skill 的 `templates/整合紀錄.example.md`，寫好到這一步的整合紀錄，讓需求方和審查的人看得到每一步的結果。
    - 如果這次對話還沒有整合紀錄，就複製 `templates/整合紀錄.md` 新增。
    - 如果已經有，就照 `templates/整合紀錄.md` 的結構改寫。
