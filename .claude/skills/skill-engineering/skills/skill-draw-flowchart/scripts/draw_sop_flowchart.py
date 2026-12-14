@@ -19,7 +19,10 @@ CASE = re.compile(r"^[ \t]+- 如果(?P<cond>.+?)，就(?P<result>.+)。$")
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE) ")
-PRECONDITION = re.compile(r"^([^，。]*(?<![耗小同即計準臨按及當平暫])時)，")  # form-sop keeps a whole-step precondition at the head of the main clause
+PRECONDITION = re.compile(r"^([^，。]*(?<![耗小同即計準臨按及當平暫])時)，")  # older SOPs kept a whole-step precondition at the head of the main clause
+LABEL = re.compile(r"^[ \t]+- (前提|依照|樣板|範例|對照|輸入|交回|檢查項目|目的)：(.*)$")  # form-sop writes everything but the action as labelled lines under the step
+LABEL_ITEM = re.compile(r"^[ \t]{5,}- \S")  # one item of a label that holds several, one level deeper
+LINK = re.compile(r"\[([^\]]+)\]\([^)\s]+\)")
 END_PHRASES = ("到此結束", "不往下做")
 MARK_CLASS = {"新增": "added", "改寫": "rewritten"}
 SIMILAR = 0.5  # a changed line this similar to an old one in the same diff block counts as rewritten, not added
@@ -50,6 +53,7 @@ class Step:
     text: str
     line_no: int
     cases: list[Case] = field(default_factory=list)
+    pre: str = ""  # the 前提： label, when the step has one
     change: str = ""  # 新增 | 改寫 against --base
 
 
@@ -136,6 +140,7 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
     for line_no, text in region:
         if not text.strip():
             continue
+        text = LINK.sub(r"\1", text)  # draw a Markdown link as its text
         if matched := PHASE.match(text):
             phase = Phase(int(matched.group(1)), matched.group(2).strip(), line_no)
             sop.phases.append(phase)
@@ -157,6 +162,13 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "一行子情境有兩個以上的回頭", text)
             else:
                 phase.steps[-1].cases.append(case)
+        elif matched := LABEL.match(text):
+            if phase is None or not phase.steps:
+                found.at(source, name, line_no, "不在步驟底下的標籤行", text)
+            elif matched.group(1) == "前提":
+                phase.steps[-1].pre = matched.group(2).strip()
+        elif LABEL_ITEM.match(text) and phase is not None and phase.steps:
+            continue
         elif phase is not None and not phase.steps and phase.narrative is None:
             phase.narrative = text.strip()
         else:
@@ -270,12 +282,14 @@ def precondition(text: str) -> re.Match[str] | None:
     return PRECONDITION.match(text[matched.end():]) if matched else None
 
 
-def step_html(text: str) -> str:
+def step_html(text: str, pre: str = "") -> str:
     matched = VERB.match(text)
     if not matched:
         return fmt(text)
     verb, rest = matched.group(1), text[matched.end():]
     chip = f'<span class="verb v-{verb.lower()}">{verb}</span>'
+    if pre:
+        return f'{chip}<span class="pre">{fmt(pre)}</span>，{fmt(rest)}'
     pre = PRECONDITION.match(rest)
     if pre:
         return f'{chip}<span class="pre">{fmt(pre.group(1))}</span>，{fmt(rest[pre.end():])}'
@@ -348,7 +362,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
         for step in phase.steps:
             sid = f"{prefix}P{phase.number}S{step.number}"
             ids.add(sid)
-            out.append(f'<div class="block"><div class="{classes("step", "optional" if precondition(step.text) else None, MARK_CLASS.get(step.change))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text)}</div>')
+            out.append(f'<div class="block"><div class="{classes("step", "optional" if step.pre or precondition(step.text) else None, MARK_CLASS.get(step.change))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text, step.pre)}</div>')
             if step.cases:
                 out.append('<div class="tree">')
                 for case in step.cases:
@@ -583,7 +597,7 @@ def main() -> ExitCode:
             continue
         canvas, steps, branches = render(index, sop)
         colored = colored or ' added"' in canvas or ' rewritten"' in canvas
-        counts = f"{len(sop.phases)} 個 Phase、{steps} 步、{branches} 條分支"
+        counts = f"{len(sop.phases)} 個 Phase、{steps} 步、{branches} 個子情境"
         sections.append(f"<section><h2><code>{name}</code><small>{counts}</small></h2>{canvas}</section>")
         summary.append(f"{sop.name}：{counts}")
 
