@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替寫 RuleFile 的 Phase 1 Step 5，找出不符合骨架結構的地方：每個問題印成一行「檔案:行號: 問題」。"""
+"""替寫 RuleFile 的 Phase 1 Step 7，找出不符合骨架結構的地方，包括規則的分工圖與示範的說明行：每個問題印成一行「檔案:行號: 問題」。"""
 import argparse
 import enum
 import re
@@ -11,6 +11,11 @@ from pathlib import Path
 RULE_HEADING = re.compile(r"^# Rule (\d+) - \S")
 LEVEL_LINE = re.compile(r"^- Level：(MUST|SHOULD|MAY)$")
 FENCE = re.compile(r"^(`{3,})(.*)$")
+DIVISION_HEADING = "# 規則的分工"
+RULE_REF = re.compile(r"\bRule (\d+)\b")
+CASE_LINE = re.compile(r"^- 情境：\S")
+GOOD_SUB = re.compile(r"^  - 符合：\S")
+BAD_SUB = re.compile(r"^  - (違反|後果)：\S")
 
 
 class ExitCode(enum.IntEnum):
@@ -39,19 +44,67 @@ def top_level_lines(text: str) -> tuple[list[tuple[int, str]], bool]:
     return lines, fence is not None
 
 
+def division_problems(path: Path, raw: list[str], start: int, stop: int, rule_count: int) -> list[str]:
+    """The 規則的分工 section holds one mermaid block naming every rule exactly once."""
+    section = raw[start:stop - 1]
+    opener = next((i for i, line in enumerate(section) if line.startswith("```mermaid")), None)
+    if opener is None:
+        return [f"{path}:{start}: 「# 規則的分工」底下沒有 mermaid 的 code block"]
+    closer = next((i for i in range(opener + 1, len(section)) if re.match(r"^`{3,}\s*$", section[i])), len(section))
+    graph = "\n".join(section[opener + 1:closer])
+    problems = []
+    counts = {}
+    for number in RULE_REF.findall(graph):
+        counts[int(number)] = counts.get(int(number), 0) + 1
+    for number in range(1, rule_count + 1):
+        if counts.get(number, 0) != 1:
+            problems.append(f"{path}:{start}: 分工圖上的 Rule {number} 出現 {counts.get(number, 0)} 次，應該恰好一次")
+    for number in sorted(set(counts) - set(range(1, rule_count + 1))):
+        problems.append(f"{path}:{start}: 分工圖上有不存在的 Rule {number}")
+    return problems
+
+
+def example_problems(path: Path, body: list[tuple[int, str]], i: int, name: str) -> list[str]:
+    """An example section is a 情境 line, its 符合 or 違反/後果 lines one level down, then a fenced body."""
+    lines = []
+    j = i + 1
+    while j < len(body) and not FENCE.match(body[j][1]):
+        lines.append(body[j][1])
+        j += 1
+    sub = GOOD_SUB if name == "Good Example" else BAD_SUB
+    must = "符合" if name == "Good Example" else "違反"
+    if not lines or not CASE_LINE.match(lines[0]):
+        return [f"{path}:{body[i][0]}: {name} 底下第一行不是「- 情境：」"]
+    if any(not sub.match(line) for line in lines[1:]) or not any(line.startswith(f"  - {must}：") for line in lines[1:]):
+        allowed = "「  - 符合：」" if name == "Good Example" else "「  - 違反：」，可再加「  - 後果：」"
+        return [f"{path}:{body[i][0]}: {name} 的「- 情境：」底下應該是 {allowed}"]
+    if j >= len(body) or not re.match(r"^`{3,}\S", body[j][1]):
+        return [f"{path}:{body[i][0]}: {name} 的說明之後不是標明語言的 code block"]
+    return []
+
+
 def check(path: Path, text: str) -> list[str]:
     lines, unclosed = top_level_lines(text)
     if unclosed:
         return [f"{path}:{len(text.splitlines())}: 有 code block 沒有關上"]
+    raw = text.split("\n")
     problems = []
     headings = [(n, l) for n, l in lines if l.startswith("# ")]
-    if not headings or not RULE_HEADING.match(headings[0][1]):
-        problems.append(f"{path}:1: 第一個標題不是「# Rule 1 - 規則名稱」")
+    division = headings[0] if headings and headings[0][1].strip() == DIVISION_HEADING else None
+    rules = headings[1:] if division else headings
+    if not rules or not RULE_HEADING.match(rules[0][1]):
+        problems.append(f"{path}:1: 第一個規則的標題不是「# Rule 1 - 規則名稱」")
     preamble = [n for n, l in lines if headings and n < headings[0][0] and l.strip()]
     if preamble:
-        problems.append(f"{path}:{preamble[0]}: 第一個「# Rule」之前有別的內容")
-    bounds = [n for n, _ in headings] + [10**9]
-    for index, (start, heading) in enumerate(headings):
+        problems.append(f"{path}:{preamble[0]}: 第一個標題之前有別的內容")
+    if division and len(rules) < 2:
+        problems.append(f"{path}:{division[0]}: 只有一條規則，不寫「# 規則的分工」")
+    elif division:
+        problems += division_problems(path, raw, division[0], rules[0][0], len(rules))
+    elif len(rules) >= 2:
+        problems.append(f"{path}:1: 有兩條以上的規則，第一個「# Rule」之前要寫「# 規則的分工」和分工圖")
+    bounds = [n for n, _ in rules] + [10**9]
+    for index, (start, heading) in enumerate(rules):
         match = RULE_HEADING.match(heading)
         if not match or int(match.group(1)) != index + 1:
             problems.append(f"{path}:{start}: 標題應該是「# Rule {index + 1} - 規則名稱」")
@@ -67,9 +120,7 @@ def check(path: Path, text: str) -> list[str]:
             problems.append(f"{path}:{start}: 示範的標題應該依序是 ## Good Example、## Bad Example")
             continue
         for i, name in sections:
-            after = [l for _, l in body[i + 1:i + 3]]
-            if len(after) < 2 or not after[0].startswith("- ") or not re.match(r"^`{3,}\S", after[1]):
-                problems.append(f"{path}:{body[i][0]}: {name[3:]} 底下不是一行說明，再接標明語言的 code block")
+            problems += example_problems(path, body, i, name[3:])
     return problems
 
 
