@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替照類別圖施工之後的檢查，比對 Mermaid 類別圖和 Python 程式裡的類別、屬性、操作名稱，列出不一致的地方；程式只用 ast 解析，不匯入也不執行；不是 Python 的程式檔列為沒檢查。"""
+"""替按圖施工之後的檢查，比對 Mermaid 類別圖與 Python 程式中的類別、屬性與操作名稱，列出不一致的地方；程式只以 ast 解析，不匯入也不執行；不是 Python 的程式檔，列為未檢查。"""
 import argparse
 import ast
 import enum
@@ -235,10 +235,10 @@ def compare(diagram: dict[str, DiagramClass], code: list[CodeClass]) -> list[str
     for drawn in diagram.values():
         found = by_name.get(drawn.name, [])
         if drawn.change == "刪除":
-            findings += [f"{c.path}:{c.line}: 標了 <<刪除>> 的 {drawn.name} 還在" for c in found]
+            findings += [f"{c.path}:{c.line}: 標 <<刪除>> 的 {drawn.name} 仍在程式中" for c in found]
             continue
         if not found:
-            findings.append(f"{drawn.name}: 比對過的 Python 檔裡找不到這個類別")
+            findings.append(f"{drawn.name}: 比對過的 Python 檔中找不到這個類別")
             continue
         for c in found:
             where = f"{c.path}:{c.line}: {drawn.name}"
@@ -248,24 +248,24 @@ def compare(diagram: dict[str, DiagramClass], code: list[CodeClass]) -> list[str
             ):
                 for name in sorted(names - own):
                     if name in other:
-                        findings.append(f"{where} 的 {name} 圖上是{kind}，程式裡不是")
+                        findings.append(f"{where} 的 {name} 在類別圖上是{kind}，在程式中不是")
                     else:
-                        findings.append(f"{where} 少了圖上的{kind} {name}")
+                        findings.append(f"{where} 少了類別圖上的{kind} {name}")
             if drawn.change not in ("新增", "修改"):
                 continue
             drawn_names = drawn.operations | drawn.attributes
             label = f"{c.path}:{c.line}: {drawn.change}的類別 {drawn.name}"
             for name in sorted(c.operations):
                 if not name.startswith("_") and name not in drawn_names:
-                    findings.append(f"{label} 多了圖上沒有的公開操作 {name}")
+                    findings.append(f"{label} 多了類別圖未列的公開操作 {name}")
             for name, types in sorted(c.attributes.items()):
                 held = types & drawn.holds  # the attribute that keeps an association drawn as an arrow
                 if not name.startswith("_") and name not in drawn_names and not held:
-                    findings.append(f"{label} 多了圖上沒有的公開屬性 {name}")
+                    findings.append(f"{label} 多了類別圖未列的公開屬性 {name}")
 
     for c in code:
         if c.path in changed_files and c.name not in diagram and not c.name.startswith("_"):
-            findings.append(f"{c.path}:{c.line}: 圖上沒有的公開類別 {c.name}，和圖上新增、修改的類別在同一個檔")
+            findings.append(f"{c.path}:{c.line}: 類別圖未列的公開類別 {c.name}，與類別圖上新增或修改的類別在同一個檔案")
     return findings
 
 
@@ -275,9 +275,9 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("diagram", type=Path, help="類別圖檔，Markdown 裡有第一行是 classDiagram 的 mermaid code block")
-    parser.add_argument("code_paths", nargs="+", type=Path, help="程式所在的資料夾或檔案；資料夾會往下找，略過 . 開頭、__pycache__、node_modules、venv")
-    parser.add_argument("--max-findings", type=int, default=40, help="最多列出幾個不一致和沒檢查的檔案")
+    parser.add_argument("diagram", type=Path, help="類別圖檔：Markdown 中有第一行是 classDiagram 的 mermaid code block")
+    parser.add_argument("code_paths", nargs="+", type=Path, help="程式所在的資料夾或檔案；資料夾會往下搜尋，略過 . 開頭的資料夾、__pycache__、node_modules、venv")
+    parser.add_argument("--max-findings", type=int, default=40, help="最多列出幾筆不一致與未檢查的檔案")
     args = parser.parse_args()
 
     if not args.diagram.is_file():
@@ -285,7 +285,7 @@ def main() -> ExitCode:
         return ExitCode.DIAGRAM_NOT_FOUND
     diagram = parse_diagram(class_diagram_lines(args.diagram.read_text(encoding="utf-8")))
     if not diagram:
-        print(f"{args.diagram}: 沒有第一行是 classDiagram、畫了類別的 mermaid code block", file=sys.stderr)
+        print(f"{args.diagram}: 無第一行是 classDiagram、畫了類別的 mermaid code block", file=sys.stderr)
         return ExitCode.NO_CLASS_DIAGRAM
     for path in args.code_paths:
         if not path.exists():
@@ -293,12 +293,12 @@ def main() -> ExitCode:
             return ExitCode.CODE_PATH_NOT_FOUND
 
     python, other = source_files(args.code_paths)
-    code, unchecked = [], [f"{path}: 不是 Python，沒檢查" for path in other]
+    code, unchecked = [], [f"{path}: 不是 Python，未檢查" for path in other]
     for path in python:
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         except (SyntaxError, UnicodeDecodeError) as error:
-            unchecked.append(f"{path}: 解析不了（{error.__class__.__name__}），沒檢查")
+            unchecked.append(f"{path}: 無法解析（{error.__class__.__name__}），未檢查")
             continue
         code += [code_class(node, path) for node in tree.body if isinstance(node, ast.ClassDef)]
 
@@ -309,7 +309,7 @@ def main() -> ExitCode:
     if len(lines) > args.max_findings:
         print(f"另有 {len(lines) - args.max_findings} 筆未列出；需要時用 --max-findings 調高")
     if not findings:
-        print(f"類別圖上的 {len(diagram)} 個類別，和 {len(python)} 個 Python 檔比對過，沒有不一致")
+        print(f"類別圖上的 {len(diagram)} 個類別，已與 {len(python)} 個 Python 檔比對，無不一致")
     return ExitCode.MISMATCHED if findings else ExitCode.OK
 
 
