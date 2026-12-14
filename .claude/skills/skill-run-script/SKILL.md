@@ -1,15 +1,26 @@
 ---
 name: skill-run-script
-description: 執行 skill 的 scripts/ 底下的 Python 腳本，交回輸出和結束碼，或腳本跑不起來的原因。任何 skill 的步驟用 `uv run` 執行它 scripts/ 底下的腳本卻跑不起來，或這台電腦沒有 uv 時，使用此 skill。
+description: 執行 skill 的 `scripts/` 底下的 Python 腳本，交回腳本的輸出與結束碼，或腳本無法開始執行的原因。任何 skill 的步驟以 `uv run` 執行該 skill `scripts/` 底下的腳本，腳本卻無法開始執行，或這台電腦無 uv 時，使用此 skill。
 ---
 
 # SOP
 
-## Phase 1 -- 腳本交回的輸出和結束碼，或腳本跑不起來的原因
+## Phase 1 -- 腳本交回的輸出與結束碼，或腳本無法開始執行的原因
 
-1. THINK 依照本 skill 的 `rules/腳本的執行方式.md`，替交辦它的 skill 交來的腳本選定執行方式，讓腳本在這台電腦上裝得到依賴、跑得起來。
-2. DELEGATE 用 Phase 1 Step 1 選定的方式執行腳本，傳入交辦它的 skill 交來的參數，交回標準輸出、標準錯誤和結束碼。
-3. THINK 依照本 skill 的 `rules/執行環境的失敗.md`，對照 Phase 1 Step 1 選定的方式，檢查 Phase 1 Step 2 的執行是不是因執行環境失敗。
-   - 如果 `uv run` 因執行環境失敗，就帶著這次的失敗回到 Phase 1 Step 1。
-   - 如果退路因執行環境失敗，就把試過的每種方式的指令和標準錯誤交回給交辦它的 skill，說明腳本跑不起來，到此結束。
-   - 如果腳本跑起來了，就把 Phase 1 Step 2 交回的標準輸出、標準錯誤和結束碼原樣交回給交辦它的 skill。
+1. THINK 替交辦它的 skill 交來的腳本選定執行方式。
+   - 依照：本 skill 的 [`rules/腳本的執行方式.md`](rules/腳本的執行方式.md)
+   - 目的：
+     - 使這台電腦可以安裝腳本的依賴
+     - 使腳本開始執行
+2. DELEGATE 以 Phase 1 Step 1 選定的執行方式，執行交辦它的 skill 交來的腳本。
+   - 輸入：交辦它的 skill 交來的參數
+   - 交回：
+     - stdout
+     - stderr
+     - 結束碼
+3. THINK 檢查 Phase 1 Step 2 的執行是否因執行環境失敗。
+   - 依照：本 skill 的 [`rules/執行環境的失敗.md`](rules/執行環境的失敗.md)
+   - 對照：Phase 1 Step 1 選定的執行方式
+   - 如果 `uv run` 因執行環境失敗，就帶著本次的失敗回到 Phase 1 Step 1。
+   - 如果退路因執行環境失敗，就將試過的每種執行方式的指令與 stderr，作為腳本無法開始執行的原因，交回給交辦它的 skill，到此結束。
+   - 如果腳本已開始執行，就將 Phase 1 Step 2 交回的 stdout、stderr 與結束碼原樣交回給交辦它的 skill。
