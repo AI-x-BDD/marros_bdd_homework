@@ -5,12 +5,12 @@ description: 把還沒推的 commit 在本機壓縮好，交出內容和壓縮�
 
 # SOP
 
-## Phase 1 -- 還沒推的 commit 的分組，和要合併的組壓縮後的訊息
+## Phase 1 -- 還沒推的 commit 的分組，和不只一個 commit 的組壓縮後的訊息
 
 1. THINK 依照本 skill 的 `rules/壓縮的分組.md`，把 `git log --reverse --format='%h %s' --name-status @{upstream}..HEAD` 列出的還沒推的 commit 分組，讓壓縮後的每個 commit 各是一件完整的事。
    - 如果目前的分支沒有上游，列不出還沒推的 commit，就把原因交給使用者，到此結束。
-   - 如果沒有要合併的組，就把不必壓縮交給使用者，到此結束。
-2. THINK 替要合併的組擬好壓縮後的 commit 訊息，讓壓縮後的 commit 說得出整組做的事。
+   - 如果每組都只有一個 commit，就把不必壓縮交給使用者，到此結束。
+2. THINK 替不只一個 commit 的組擬好壓縮後的 commit 訊息，讓壓縮後的 commit 說得出整組做的事。
 
 ## Phase 2 -- 壓縮好、內容和壓縮前一樣、建置通過的 commit
 
