@@ -15,7 +15,8 @@ description: 針對 feature 檔中的 brief 擬出有真正取捨的方案並推
    - 依照：
      - 本 skill 的 [`rules/方案的發散.md`](rules/方案的發散.md)
      - 同一層的 [`../discover-problem/rules/試做的界線.md`](../discover-problem/rules/試做的界線.md)
-   - 如果 brief 錯了或漏了，就將要重新界定問題的原因交回給交辦它的 skill，到此結束。
+   - if：brief 錯了或漏了
+     - then：將要重新界定問題的原因交回給交辦它的 skill，到此結束。
 2. THINK 判斷方案選定須交給需求方選，或以告知代替等待。
    - 目的：決定「方案」與「階段」要記的內容
    - 依照：
@@ -25,8 +26,10 @@ description: 針對 feature 檔中的 brief 擬出有真正取捨的方案並推
    - 目的：使下一個 session 依照「階段」接著做
    - 樣板：同一層的 [`../define-problem/templates/feature檔.feature`](../define-problem/templates/feature檔.feature)
    - 範例：同一層的 [`../define-problem/templates/feature檔.example.feature`](../define-problem/templates/feature檔.example.feature)
-   - 如果以告知代替等待，或需求方事先選了方案，就寫上選定的「方案」，並將「階段」改成交付。
-   - 如果須等需求方選，就刪除「方案」，並將「階段」記成發展。
+   - if：以告知代替等待，或需求方事先選了方案
+     - then：寫上選定的「方案」，並將「階段」改成交付。
+   - if：須等需求方選
+     - then：刪除「方案」，並將「階段」記成發展。
 4. WRITE 寫出發展的階段檢查。
    - 目的：使需求方看到每個方案的取捨與推薦的方案
    - 樣板：同一層的 [`../report-stage/templates/階段檢查.md`](../report-stage/templates/階段檢查.md)
@@ -35,4 +38,5 @@ description: 針對 feature 檔中的 brief 擬出有真正取捨的方案並推
    - 對照：
      - 本 skill [`rules/`](rules/) 與 `templates/` 底下的全部檔案
      - Phase 1 Step 1、2、3、4 點名的同一層檔案
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的
+     - then：回到點名那份檔案的步驟。

@@ -12,9 +12,11 @@ description: 依需求的 feature 檔寫出雙鑽石的階段檢查，使需求�
    - 輸入：需求的 feature 檔
    - 樣板：本 skill 的 [`templates/階段檢查.md`](templates/階段檢查.md)
    - 範例：本 skill 的 [`templates/階段檢查.example.md`](templates/階段檢查.example.md)
-   - 如果需求尚無 feature 檔，就以發現階段寫。
+   - if：需求尚無 feature 檔
+     - then：以發現階段寫。
 2. THINK 逐條檢查階段檢查的階段、已有與還缺。
    - 對照：
      - 需求的 feature 檔
      - 本 skill `rules/` 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有與 feature 檔或樣板不符的地方，就回到 Phase 1 Step 1。
+   - if：有與 feature 檔或樣板不符的地方
+     - then：回到 Phase 1 Step 1。

@@ -20,8 +20,10 @@ description: 將發現的結果寫成 feature 檔中的 brief、scenario 與「�
    - 依照：本 skill 的 [`rules/feature檔的寫法.md`](rules/feature檔的寫法.md)
    - 樣板：本 skill 的 [`templates/feature檔.feature`](templates/feature檔.feature)
    - 範例：本 skill 的 [`templates/feature檔.example.feature`](templates/feature檔.example.feature)
-   - 如果 feature 檔尚不存在，就複製樣板新增。
-   - 如果 feature 檔已經存在，就依照樣板的結構改寫。
+   - if：feature 檔尚不存在
+     - then：複製樣板新增。
+   - if：feature 檔已經存在
+     - then：依照樣板的結構改寫。
 3. WRITE 寫出定義的階段檢查，附上發現時挑出的要問需求方的問題。
    - 目的：使需求方知道 brief 寫在哪個 feature 檔，與這個階段是否須由他確認
    - 樣板：同一層的 [`../report-stage/templates/階段檢查.md`](../report-stage/templates/階段檢查.md)
@@ -30,5 +32,7 @@ description: 將發現的結果寫成 feature 檔中的 brief、scenario 與「�
    - 對照：
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
      - 同一層的 [`../report-stage/templates/階段檢查.md`](../report-stage/templates/階段檢查.md)
-   - 如果撰寫 brief 時發現問題尚未釐清，就將要重新界定問題的原因交回給交辦它的 skill，到此結束。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：撰寫 brief 時發現問題尚未釐清
+     - then：將要重新界定問題的原因交回給交辦它的 skill，到此結束。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。
