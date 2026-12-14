@@ -1,6 +1,6 @@
 ---
 name: git-squash-before-push
-description: 在本機把還沒推的 commit 依主題壓縮，交出內容和壓縮前一樣、建置通過的 commit。一批 commit 做完、要讓使用者決定推不推之前，或使用者要推送 commit 之前，必須使用此 skill。
+description: 把還沒推的 commit 在本機壓縮好，交出內容和壓縮前一樣、建置通過的 commit，和列出分組與備份分支的壓縮結果。一批 commit 做完、要讓使用者決定推不推之前，或使用者要推送 commit 之前，必須使用此 skill。
 ---
 
 # SOP
