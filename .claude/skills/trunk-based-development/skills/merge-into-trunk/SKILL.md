@@ -8,8 +8,8 @@ description: 交出依照專案的方式進主幹、主幹是綠的、分支已�
 ## Phase 1 -- 同步到最新主幹、每個 commit 都建置通過的改動
 
 1. WRITE 將交來的改動同步到最新的主幹。
-   - 依照：同一層的 [`../prepare-change-for-trunk/rules/和主幹同步.md`](../prepare-change-for-trunk/rules/和主幹同步.md)
    - 目的：使進主幹的，是在主幹最新狀態上建置過的改動
+   - 依照：同一層的 [`../prepare-change-for-trunk/rules/和主幹同步.md`](../prepare-change-for-trunk/rules/和主幹同步.md)
 2. DELEGATE 以 `git rebase --exec '<交來的完整建置指令>' <Phase 1 Step 1 同步到的主幹 commit>`，在要進主幹的每個 commit 上執行完整建置。
    - 前提：主幹在交來的改動建置之後前進了
    - 交回：每個 commit 的建置結果
@@ -22,9 +22,9 @@ description: 交出依照專案的方式進主幹、主幹是綠的、分支已�
 ## Phase 2 -- 已進主幹、主幹是綠的、分支已清理、附上整合紀錄的改動
 
 1. WRITE 使 Phase 1 同步過、每個都建置過的 commit 進主幹。
-   - 依照：本 skill 的 [`rules/進主幹的方式.md`](rules/進主幹的方式.md)
-   - 輸入：交來的進主幹方式
    - 目的：使主幹停在建置過的狀態
+   - 輸入：交來的進主幹方式
+   - 依照：本 skill 的 [`rules/進主幹的方式.md`](rules/進主幹的方式.md)
 2. THINK 檢查進主幹的正是 Phase 1 同步過、每個都建置過的 commit。
    - 如果快轉合併失敗或推送被拒，就回到 Phase 1 Step 1。
 3. WRITE 依照 Phase 2 Step 5 帶回的做法，revert 或修正使主幹變紅的 commit。
@@ -37,12 +37,12 @@ description: 交出依照專案的方式進主幹、主幹是綠的、分支已�
    - 依照：同一層的 [`../prepare-change-for-trunk/rules/主幹是紅的時.md`](../prepare-change-for-trunk/rules/主幹是紅的時.md)
    - 如果使主幹變紅的是本次的 commit，就帶著該 commit 與使主幹恢復為綠的做法回到 Phase 2 Step 3。
 6. WRITE 清理合回主幹的短命分支與用完的 worktree。
-   - 依照：本 skill 的 [`rules/收分支和worktree.md`](rules/收分支和worktree.md)
    - 目的：使下一件事從最新的主幹開新的分支
+   - 依照：本 skill 的 [`rules/收分支和worktree.md`](rules/收分支和worktree.md)
 7. WRITE 在交來的整合紀錄補上同步、進主幹與進主幹後的結果。
+   - 目的：使需求方不需重看整段 session，即可確認每一步確實做了
    - 樣板：同一層的 [`../prepare-change-for-trunk/templates/整合紀錄.md`](../prepare-change-for-trunk/templates/整合紀錄.md)
    - 範例：同一層的 [`../prepare-change-for-trunk/templates/整合紀錄.example.md`](../prepare-change-for-trunk/templates/整合紀錄.example.md)
-   - 目的：使需求方不需重看整段 session，即可確認每一步確實做了
 8. THINK 逐條檢查進主幹的改動與整合紀錄。
    - 對照：
      - 本 skill [`rules/`](rules/) 與 `templates/` 底下的全部檔案

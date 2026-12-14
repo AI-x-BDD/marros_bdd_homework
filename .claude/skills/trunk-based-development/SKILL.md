@@ -8,12 +8,12 @@ description: 依照主幹開發（Trunk-Based Development），使程式碼的�
 ## Phase 1 -- 進主幹或已發布的改動與整合紀錄、交給需求方審查或決定的事，或待命的說明
 
 1. THINK 判斷需求方是否已交代本次要改什麼。
-   - 輸入：需求方本次的要求
    - 目的：尚不知道要改什麼時，不執行 git、不修改檔案
+   - 輸入：需求方本次的要求
    - 如果需求方尚未交代要改什麼，就以一句話告訴需求方本 skill 已經生效，將在開工前、進主幹前與進主幹後使用，到此結束。
 2. DELEGATE 依需求方本次要做的事，執行本 skill 底下對應的子 skill。
-   - 交回：子 skill 的成果
    - 目的：使每種情境只讀它自己的那一份 SOP
+   - 交回：子 skill 的成果
    - 如果改動尚未準備好進主幹，就執行 [`skills/prepare-change-for-trunk/SKILL.md`](skills/prepare-change-for-trunk/SKILL.md)，交回同步到最新主幹、每個 commit 都建置過的改動，與是否送審、本次整合依照的規定、整合紀錄，或須由需求方決定的事。
      - 例：要開分支、要 commit、改動一天做不完、大規模改名、多個 agent 同時在改、主幹或 CI 是紅的、要修改送審過的改動、要在主幹修好主幹上也有的已發布版本的 bug。
    - 如果改動已準備好進主幹，就執行 [`skills/merge-into-trunk/SKILL.md`](skills/merge-into-trunk/SKILL.md)，交給它這些改動、規定與整合紀錄，交回進主幹的 commit 與補好的整合紀錄、同步後建置失敗的 commit，或須由需求方決定的事。
