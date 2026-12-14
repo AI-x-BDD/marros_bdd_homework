@@ -18,5 +18,5 @@ description: 把 feature 檔裡選定的方案試做、做成正式的程式，s
    - 如果做的時候發現 brief 的問題定義錯了或漏了，就把要重新界定問題的原因交回給交辦它的 skill，到此結束。
 6. WRITE 參照同一層的 `../define-problem/templates/feature檔.example.feature`，照 `../define-problem/templates/feature檔.feature` 的結構，把 feature 檔的「階段」改成交付完成，讓下一個 session 知道這個需求做完了。
 7. WRITE 參照同一層的 `../report-stage/templates/階段檢查.example.md`，照 `../report-stage/templates/階段檢查.md` 寫出交付完成的階段檢查，讓需求方從「已有」看到 scenario 的測試結果。
-8. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，和同一層的 `../judge-requester-input/rules/回頭的時機.md`、`../define-problem/templates/feature檔.feature`、`../report-stage/templates/階段檢查.md`，逐條檢查 feature 檔和交付的階段檢查。
+8. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，和同一層的 `../define-problem/templates/feature檔.feature`、`../report-stage/templates/階段檢查.md`，逐條檢查 feature 檔和交付完成的階段檢查。
    - 如果有不符合的，就回到點名那份檔案的步驟。
