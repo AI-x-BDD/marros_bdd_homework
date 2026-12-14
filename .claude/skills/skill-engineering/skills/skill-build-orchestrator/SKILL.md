@@ -12,11 +12,11 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
      - 使 form-sop 依照動作撰寫 SOP
      - 使 derive skill 依照要求撰寫規則、樣板或腳本
 2. DELEGATE 執行同一層的 [`../skill-form-sop/SKILL.md`](../skill-form-sop/SKILL.md)。
-   - 輸入：Phase 1 Step 1 的動作
-   - 交回：寫好的目標 skill
    - 目的：
      - 使 Phase 與步驟的切法，由 form-sop 依照自身的規則決定
      - 使 SOP 只寫一次
+   - 輸入：Phase 1 Step 1 的動作
+   - 交回：寫好的目標 skill
 3. THINK 檢查目標 skill 與它每個子 skill 的 SOP。
    - 對照：Phase 1 Step 1 的動作
    - 檢查項目：
@@ -25,23 +25,24 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
        - 例外：Phase 與步驟的切法，以 form-sop 寫的為準。
    - 如果有漏寫或走樣的動作，就帶著這些動作回到 Phase 1 Step 2。
 4. THINK 依使用者對每個動作的要求，替寫好的 SOP 的每一步選定交給哪幾個 derive skill。
+   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
    - 輸入：
      - 同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 的 description
      - 同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md) 的 description
      - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
-   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
    - 如果使用者對一個步驟的要求只有動作本身，就將要求留在該步驟，不交給 derive skill。
 5. WRITE 將改動方案寫入 repo 以外、本次建立專用的暫存資料夾。
-   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
-   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
-   - 輸入：Phase 1 Step 4 選定的 derive skill
    - 目的：
      - 供使用者審查時，看到每一步交給了哪幾個 derive skill
      - 使對話被壓縮後，代理仍接得上
+   - 輸入：Phase 1 Step 4 選定的 derive skill
+   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
+   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
 
 ## Phase 2 -- 依照改動方案展開好規則、樣板與腳本的目標 skill
 
 1. DELEGATE 依改動方案，從每個 Phase 的最後一步往前，執行每個要展開的步驟選定的同一層 derive skill。
+   - 目的：使 derive-script 多出的步驟，不改動尚未交出的步驟的編號
    - 輸入：
      - 要展開的步驟
      - 使用者對該步驟的要求
@@ -49,7 +50,6 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
    - 交回：
      - 寫好的檔案
      - 改為點名這些檔案的步驟
-   - 目的：使 derive-script 多出的步驟，不改動尚未交出的步驟的編號
    - 如果方案替該步驟選了 derive-script，就先執行 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md)，再將它改寫後的步驟與它未接手的要求，交給該步驟選定的其他 derive skill。
    - 如果方案替該步驟選了 derive-rule，就執行 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md)。
    - 如果方案替該步驟選了 derive-template，就執行 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)。
@@ -65,11 +65,11 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
 
 1. DELEGATE 執行同一層的 [`../skill-write-license-notice/SKILL.md`](../skill-write-license-notice/SKILL.md)。
    - 前提：目標 skill 的內容改寫自外部的規格、標準或文章
+   - 目的：使重用目標 skill 的人知道如何標示來源
    - 輸入：
      - 改寫所依據的外部來源
      - 目標 skill 的資料夾
    - 交回：寫好的授權宣告
-   - 目的：使重用目標 skill 的人知道如何標示來源
 2. DELEGATE 執行同一層的 [`../skill-check-references/SKILL.md`](../skill-check-references/SKILL.md)。
    - 輸入：目標 skill 與它每個子 skill 的資料夾
    - 交回：
@@ -78,13 +78,13 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
      - 目標不存在的 Markdown 連結
      - 一個 skill 有多份 SOP 的地方
 3. DELEGATE 執行同一層的 [`../skill-draw-flowchart/SKILL.md`](../skill-draw-flowchart/SKILL.md)。
+   - 目的：供使用者審查建好的 SOP
    - 輸入：
      - 目標 skill 與它每個子 skill 的 SKILL.md
      - Phase 1 Step 5 的暫存資料夾中 `流程圖.html` 的路徑
    - 交回：
      - 流程圖的路徑，或畫不出來的行
      - 做不下去的原因
-   - 目的：供使用者審查建好的 SOP
 4. THINK 逐條檢查目標 skill。
    - 對照：
      - 改動方案

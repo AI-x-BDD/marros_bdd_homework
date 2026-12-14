@@ -79,8 +79,8 @@ flowchart TD
 
 ```markdown
 1. THINK 決定要新增的欄位與預設值。
-   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
    - 目的：使舊資料不需回填也讀得出來
+   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
 2. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。
    - 目的：交給套用的步驟
 3. DELEGATE 執行本 skill 的 [`scripts/apply_migration.py`](scripts/apply_migration.py)。
@@ -106,8 +106,8 @@ flowchart TD
 
 ```markdown
 1. THINK 決定要新增的欄位與預設值。
-   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
    - 目的：使舊資料不需回填也讀得出來
+   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
 2. THINK 列出要新增的欄位，請使用者確認後才往下。
    - 如果使用者要修改，就回到 Phase 1 Step 1。
 3. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。

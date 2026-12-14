@@ -27,9 +27,9 @@ flowchart TD
 
 ```markdown
 1. THINK 將上次發布後的 commit 分類為新功能、修正與破壞性變更。
-   - 依照：本 skill 的 [`rules/改動的分類.md`](rules/改動的分類.md)
-   - 輸入：上次發布後的 commit
    - 目的：使每一類改動寫進發布說明的對應段落
+   - 輸入：上次發布後的 commit
+   - 依照：本 skill 的 [`rules/改動的分類.md`](rules/改動的分類.md)
 ```
 
 ## Bad Example
@@ -61,8 +61,8 @@ flowchart TD
 
 ```markdown
 2. WRITE 寫出租賃合約的每一條條款。
-   - 依照：同一層的 [`../review-contract/rules/條款的寫法.md`](../review-contract/rules/條款的寫法.md)
    - 目的：使合約送審時不需退回重寫
+   - 依照：同一層的 [`../review-contract/rules/條款的寫法.md`](../review-contract/rules/條款的寫法.md)
 ```
 
 ## Bad Example
@@ -73,6 +73,6 @@ flowchart TD
 
 ```markdown
 2. WRITE 寫出租賃合約的每一條條款。
-   - 依照：本 skill 的 [`rules/條款的寫法.md`](rules/條款的寫法.md)
    - 目的：使合約送審時不需退回重寫
+   - 依照：本 skill 的 [`rules/條款的寫法.md`](rules/條款的寫法.md)
 ```

@@ -8,16 +8,16 @@ description: 將交來的自動化工作，寫成 skill 的 scripts/ 底下執�
 ## Phase 1 -- 執行過、通過檢查的腳本
 
 1. THINK 將交來的自動化工作，依服務的步驟分配到目標 skill `scripts/` 底下已有或新開的腳本。
-   - 依照：本 skill 的 [`rules/腳本的範圍.md`](rules/腳本的範圍.md)
    - 目的：決定要寫哪幾支腳本
+   - 依照：本 skill 的 [`rules/腳本的範圍.md`](rules/腳本的範圍.md)
 2. THINK 擬定每支腳本的輸入、輸出與結束碼。
-   - 依照：本 skill 的 [`rules/腳本的介面.md`](rules/腳本的介面.md)
    - 目的：使交給腳本的步驟知道要傳入什麼、腳本會交回什麼
+   - 依照：本 skill 的 [`rules/腳本的介面.md`](rules/腳本的介面.md)
 3. WRITE 將設計寫成目標 skill `scripts/` 底下的 Python 腳本。
+   - 目的：使目標 skill 的步驟將工作交給腳本執行
    - 依照：本 skill 的 [`rules/腳本的依賴與跨平台.md`](rules/腳本的依賴與跨平台.md)
    - 樣板：本 skill 的 [`templates/腳本.py`](templates/腳本.py)
    - 範例：本 skill 的 [`templates/腳本.example.py`](templates/腳本.example.py)
-   - 目的：使目標 skill 的步驟將工作交給腳本執行
    - 如果腳本尚不存在，就複製樣板新增。
    - 如果腳本已經存在，就依照樣板的結構改寫。
 4. DELEGATE 執行寫好的每支腳本。

@@ -8,11 +8,11 @@ description: 將 skill 的 SOP 畫成一份 HTML 流程圖。要查看某個 ski
 ## Phase 1 -- 目標 skill 的 SOP 流程圖
 
 1. DELEGATE 以本 skill 的 [`scripts/draw_sop_flowchart.py`](scripts/draw_sop_flowchart.py) 將 SKILL.md 畫成一份流程圖。
+   - 目的：使讀者不需讀 SOP，從流程圖即可看出 SOP 的走向
    - 輸入：目標 skill 與它每個子 skill 的 SKILL.md
    - 交回：
      - 流程圖的路徑，或畫不出來的行
      - 結束碼
-   - 目的：使讀者不需讀 SOP，從流程圖即可看出 SOP 的走向
    - 如果交來了對照的 commit，就加上 `--base` 指到該 commit，使新增或改寫的步驟與子情境上色。
    - 如果交來了流程圖的存放路徑，就加上 `--output` 指到該路徑。
    - 如果未交來流程圖的存放路徑，就加上 `--output` 指到 repo 以外的暫存資料夾中的 `流程圖.html`。

@@ -20,7 +20,8 @@ BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
 NAMED_BACK = re.compile(r"回到點名那份.+?的步驟")
 VERB = re.compile(r"^(READ|RESEARCH|WRITE|THINK|DELEGATE) ")
 PRECONDITION = re.compile(r"^([^，。]*(?<![耗小同即計準臨按及當平暫])時)，")  # older SOPs kept a whole-step precondition at the head of the main clause
-LABEL = re.compile(r"^[ \t]+- (前提|依照|樣板|範例|對照|輸入|交回|檢查項目|目的)：(.*)$")  # form-sop writes everything but the action as labelled lines under the step
+LABEL_ORDER = ("前提", "目的", "輸入", "依照", "樣板", "範例", "對照", "檢查項目", "交回")  # the order an agent works through a step
+LABEL = re.compile(r"^[ \t]+- (" + "|".join(LABEL_ORDER) + r")：(.*)$")  # form-sop writes everything but the action as labelled lines under the step
 LABEL_ITEM = re.compile(r"^[ \t]{5,}- \S")  # one item of a label that holds several, one level deeper
 LINK = re.compile(r"\[([^\]]+)\]\([^)\s]+\)")
 END_PHRASES = ("到此結束", "不往下做")
@@ -137,6 +138,7 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
         return sop
     found = Problems()
     phase: Phase | None = None
+    last_label, after_case = -1, False  # where the current step's labels have reached
     for line_no, text in region:
         if not text.strip():
             continue
@@ -149,12 +151,14 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "在 Phase 標題之前的步驟", text)
             else:
                 phase.steps.append(Step(int(matched.group(1)), matched.group(2).strip(), line_no))
+                last_label, after_case = -1, False
                 if BACK.search(text) or NAMED_BACK.search(text):
                     found.at(source, name, line_no, "回頭須寫成步驟底下的子情境", text)
         elif matched := CASE.match(text):
             if phase is None or not phase.steps:
                 found.at(source, name, line_no, "不在步驟底下的子情境", text)
                 continue
+            after_case = True
             case = classify_case(matched, line_no)
             if case is None:
                 found.at(source, name, line_no, "認不出回到哪一步，須寫成回到 Phase X Step Y", text)
@@ -165,7 +169,14 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
         elif matched := LABEL.match(text):
             if phase is None or not phase.steps:
                 found.at(source, name, line_no, "不在步驟底下的標籤行", text)
-            elif matched.group(1) == "前提":
+                continue
+            rank = LABEL_ORDER.index(matched.group(1))
+            if after_case:
+                found.at(source, name, line_no, "標籤行須寫在子情境之前", text)
+            elif rank <= last_label:
+                found.at(source, name, line_no, "標籤重複，或未依照順序：" + "、".join(LABEL_ORDER), text)
+            last_label = max(last_label, rank)
+            if matched.group(1) == "前提":
                 phase.steps[-1].pre = matched.group(2).strip()
         elif LABEL_ITEM.match(text) and phase is not None and phase.steps:
             continue

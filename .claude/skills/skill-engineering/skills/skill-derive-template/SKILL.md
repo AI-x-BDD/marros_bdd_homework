@@ -8,33 +8,33 @@ description: 替已寫好的 SOP 中產出檔案的步驟，抽出、約束或�
 ## Phase 1 -- 目標步驟的產出檔須依照的格式，各自標明產出該檔的步驟
 
 1. THINK 抽出目標步驟的產出檔尚未寫成樣板的格式。
-   - 依照：本 skill 的 [`rules/格式的抽取.md`](rules/格式的抽取.md)
+   - 目的：使步驟與 RuleFile 不再各自描述同一個結構
    - 輸入：
      - 目標步驟
      - 交辦時附上的、使用者對目標步驟的要求，視為步驟描述的一部分
-   - 目的：使步驟與 RuleFile 不再各自描述同一個結構
+   - 依照：本 skill 的 [`rules/格式的抽取.md`](rules/格式的抽取.md)
    - 如果抽不出格式、使用者未要求約束或修改格式或範例，且目標步驟已依照本 skill 的 [`rules/步驟的改寫.md`](rules/步驟的改寫.md) 點名收有產出檔格式的樣板，就將「這一步無格式可寫」交回給交辦它的 skill，到此結束。
 2. RESEARCH 尋訪外部標準的原文中，這種產出檔的結構。
    - 前提：使用者要的格式出自外部的標準
    - 目的：作為展開格式的依據
 3. THINK 替目標步驟的產出檔補上或改好格式。
    - 前提：使用者要求約束或修改格式
-   - 依照：本 skill 的 [`rules/格式的展開.md`](rules/格式的展開.md)
+   - 目的：使每次的產出檔都有讀者要用的區塊
    - 輸入：
      - Phase 1 Step 1 抽出的格式
      - 目標步驟的產出檔已寫成樣板的格式
-   - 目的：使每次的產出檔都有讀者要用的區塊
+   - 依照：本 skill 的 [`rules/格式的展開.md`](rules/格式的展開.md)
 
 ## Phase 2 -- 通過格式檢查的樣板
 
 1. DELEGATE 執行同一層的 [`../skill-form-template/SKILL.md`](../skill-form-template/SKILL.md)。
    - 前提：有待寫成樣板的格式，或有使用者要改的範例
+   - 目的：使樣板的格式由 skill-form-template 把關
    - 輸入：
      - Phase 1 的格式
      - 使用者要改的範例
      - 產出這些檔案的目標步驟
    - 交回：寫入目標 skill `templates/` 的骨架檔與範例檔
-   - 目的：使樣板的格式由 skill-form-template 把關
 2. THINK 檢查 Phase 2 Step 1 交回的樣板。
    - 前提：有待寫成樣板的格式，或有使用者要改的範例
    - 對照：
@@ -52,17 +52,17 @@ description: 替已寫好的 SOP 中產出檔案的步驟，抽出、約束或�
    - 目的：使格式只留一份
    - 如果有 RuleFile 或舊的規則檔案只剩已收進樣板的格式描述，就刪除整份檔案。
 2. WRITE 將目標步驟改為點名寫好的骨架檔與範例檔。
+   - 目的：使這一步依照樣板寫出產出檔
    - 依照：
      - 本 skill 的 [`rules/步驟的改寫.md`](rules/步驟的改寫.md)
      - 同一層的 [`../skill-form-sop/rules/SOP-步驟寫法.md`](../skill-form-sop/rules/SOP-步驟寫法.md)
-   - 目的：使這一步依照樣板寫出產出檔
 3. DELEGATE 執行同一層的 [`../skill-form-rule/SKILL.md`](../skill-form-rule/SKILL.md)。
    - 前提：RuleFile 仍留有已收進樣板的格式描述
+   - 目的：使規則的編號與示範，由 skill-form-rule 依照 RuleFile 的格式改好
    - 輸入：
      - 仍留有這些格式描述的 RuleFile
      - 待刪除的格式描述
    - 交回：刪除格式描述後的 RuleFile
-   - 目的：使規則的編號與示範，由 skill-form-rule 依照 RuleFile 的格式改好
 4. THINK 逐條檢查抽出與展開的格式、改寫後的步驟與刪除的格式描述。
    - 對照：
      - 本 skill [`rules/`](rules/) 與 `templates/` 底下的全部檔案

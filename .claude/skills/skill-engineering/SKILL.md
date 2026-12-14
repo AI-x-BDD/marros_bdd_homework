@@ -8,8 +8,8 @@ description: 建立或優化 skill，或畫出 skill 的 SOP 流程圖。要建�
 ## Phase 1 -- 建立或優化好的 skill，或畫好的流程圖
 
 1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill。
-   - 交回：子 skill 的成果
    - 目的：使每種情境只讀它自己的 SOP
+   - 交回：子 skill 的成果
    - 如果要建立一個新的 skill，就執行 [`skills/skill-build-orchestrator/SKILL.md`](skills/skill-build-orchestrator/SKILL.md)，交回建好的 skill、改動方案與流程圖的路徑。
    - 如果要優化一個既有的 skill，就執行 [`skills/skill-optimize-orchestrator/SKILL.md`](skills/skill-optimize-orchestrator/SKILL.md)，交回優化好的 skill、改動方案與流程圖的路徑。
    - 如果要同時建立或優化多個 skill，就執行 [`skills/skill-batch-orchestrator/SKILL.md`](skills/skill-batch-orchestrator/SKILL.md)，交回每個 skill 的分支與成果。

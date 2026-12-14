@@ -8,9 +8,9 @@ description: 將使用者訪談的逐字稿整理成給產品團隊的洞察報�
 ## Phase 1 -- 每場訪談標好出處的中文痛點
 
 1. THINK 標出每一份逐字稿中，受訪者說自己卡住或抱怨的段落。
-   - 依照：本 skill 的 [`rules/痛點的判斷.md`](rules/痛點的判斷.md)
-   - 輸入：`interviews/` 底下的每一份逐字稿
    - 目的：作為報告要歸納的痛點
+   - 輸入：`interviews/` 底下的每一份逐字稿
+   - 依照：本 skill 的 [`rules/痛點的判斷.md`](rules/痛點的判斷.md)
 2. THINK 替每個痛點記下受訪者與逐字稿的行號。
    - 目的：使報告的每個結論都查得到出處
 3. DELEGATE 執行同一層的 [`../translate-doc/SKILL.md`](../translate-doc/SKILL.md)。
@@ -27,9 +27,9 @@ description: 將使用者訪談的逐字稿整理成給產品團隊的洞察報�
 1. THINK 將各場訪談的痛點，依背後相同的問題歸成主題。
    - 目的：使產品團隊看到的是問題，而非零散的抱怨
 2. WRITE 將每個主題與該主題的痛點、出處寫入 `reports/訪談洞察.md`。
+   - 目的：供產品團隊排定下一季的優先順序
    - 樣板：本 skill 的 [`templates/訪談洞察.md`](templates/訪談洞察.md)
    - 範例：本 skill 的 [`templates/訪談洞察.example.md`](templates/訪談洞察.example.md)
-   - 目的：供產品團隊排定下一季的優先順序
 3. THINK 逐條檢查報告。
    - 對照：
      - Phase 1 標出的痛點與出處

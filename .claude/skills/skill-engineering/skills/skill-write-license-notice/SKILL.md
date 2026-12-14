@@ -8,17 +8,17 @@ description: 在 skill 的 SKILL.md 旁寫好授權宣告，列出該 skill 改�
 ## Phase 1 -- 列齊外部來源與自己的做法的授權宣告
 
 1. RESEARCH 尋訪每個外部來源的作者與授權條款。
-   - 輸入：交來的外部來源
    - 目的：作為授權宣告要標示的內容
+   - 輸入：交來的外部來源
 2. WRITE 將每個來源與目標 skill 自己的做法，寫入目標 skill 中與 SKILL.md 同一層的 `授權宣告.md`。
-   - 樣板：本 skill 的 [`templates/授權宣告.md`](templates/授權宣告.md)
-   - 範例：本 skill 的 [`templates/授權宣告.example.md`](templates/授權宣告.example.md)
-   - 輸入：
-     - Phase 1 Step 1 尋訪到的外部來源
-     - 目標 skill 的全部檔案
    - 目的：
      - 使重用或散布目標 skill 的人依照授權標示來源
      - 使讀者分得出哪些內容不出自來源
+   - 輸入：
+     - Phase 1 Step 1 尋訪到的外部來源
+     - 目標 skill 的全部檔案
+   - 樣板：本 skill 的 [`templates/授權宣告.md`](templates/授權宣告.md)
+   - 範例：本 skill 的 [`templates/授權宣告.example.md`](templates/授權宣告.example.md)
    - 如果 `授權宣告.md` 已有該來源的一段，就改寫那一段。
    - 如果前面以外、`授權宣告.md` 已經存在，就依照樣板的結構加入該來源的一段。
 3. THINK 逐條檢查寫好的授權宣告與目標 skill 保留的原文。

@@ -9,6 +9,8 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
 
 1. THINK 逐項找出目標 skill 的 SOP、規則、樣板與腳本中，不符合標準的檔案與位置。
    - 前提：使用者交代自主優化，未說明哪裡不滿意
+   - 目的：將每個問題作為本次要解決的不滿意
+   - 輸入：`git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史中，反覆改到的檔案
    - 對照：
      - 同一層的 [`../skill-form-sop/`](../skill-form-sop/) 底下的 `rules/` 與 `templates/`
      - 同一層的 [`../skill-form-rule/`](../skill-form-rule/) 底下的 `rules/` 與 `templates/`
@@ -17,12 +19,10 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 同一層的 [`../skill-derive-rule/`](../skill-derive-rule/) 底下的 `rules/` 與 `templates/`
      - 同一層的 [`../skill-derive-template/`](../skill-derive-template/) 底下的 `rules/` 與 `templates/`
      - 同一層的 [`../skill-derive-script/`](../skill-derive-script/) 底下的 `rules/` 與 `templates/`
-   - 輸入：`git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史中，反覆改到的檔案
-   - 目的：將每個問題作為本次要解決的不滿意
    - 如果未找到問題，就將檢查過的地方交回給交辦它的 skill，到此結束。
 2. THINK 將使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的不滿意與要找根因的不滿意。
-   - 依照：本 skill 的 [`rules/呈現風格的異動.md`](rules/呈現風格的異動.md)
    - 目的：使只改外觀的不滿意不需做根因分析
+   - 依照：本 skill 的 [`rules/呈現風格的異動.md`](rules/呈現風格的異動.md)
 3. DELEGATE 執行同一層的 [`../skill-analyze-root-cause/SKILL.md`](../skill-analyze-root-cause/SKILL.md)。
    - 前提：有要找根因的不滿意
    - 輸入：
@@ -47,16 +47,16 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
 ## Phase 2 -- 改寫好的 SOP 與改動方案
 
 1. THINK 從根因分析的對策與呈現風格的異動，選定本次先做的改動與改動層級。
-   - 依照：本 skill 的 [`rules/改動的層級.md`](rules/改動的層級.md)
    - 目的：使改動落在根因所在的層級
+   - 依照：本 skill 的 [`rules/改動的層級.md`](rules/改動的層級.md)
 2. DELEGATE 依改到的是規則或樣板，執行同一層對應的 derive skill。
    - 前提：Phase 2 Step 1 選定的改動，改到同一層的 [`../skill-form-sop/`](../skill-form-sop/) 的規則或樣板
+   - 目的：使 skill-form-sop 依照改好的規則撰寫與檢查 SOP
    - 輸入：
      - 改到 skill-form-sop 的改動
      - 點名改到的檔案的 skill-form-sop 步驟
      - 自行替這些改動做出的決定
    - 交回：改好的檔案
-   - 目的：使 skill-form-sop 依照改好的規則撰寫與檢查 SOP
    - 如果改到規則，就執行同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md)。
    - 如果改到樣板，就執行同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)。
 3. THINK 檢查 Phase 2 Step 2 交出與交回的改動。
@@ -67,19 +67,19 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 每一項改動都交回了改好的檔案。
    - 如果有漏交或未交回的改動，就帶著那幾項回到 Phase 2 Step 2。
 4. THINK 擬定目標 skill 的 SOP 要新增、改寫、刪除或搬動的動作、使用者對每個動作的要求，與要刪除的檔案。
-   - 依照：本 skill 的 [`rules/被取代的部分.md`](rules/被取代的部分.md)
-   - 輸入：Phase 2 Step 1 選定的改動與改動層級
    - 目的：
      - 使 skill-form-sop 依照動作改寫 SOP
      - 使 derive skill 依照要求撰寫規則、樣板或腳本
+   - 輸入：Phase 2 Step 1 選定的改動與改動層級
+   - 依照：本 skill 的 [`rules/被取代的部分.md`](rules/被取代的部分.md)
    - 如果是新增或改寫的動作，就寫成最小可執行的動作。
 5. DELEGATE 執行同一層的 [`../skill-form-sop/SKILL.md`](../skill-form-sop/SKILL.md)。
    - 前提：Phase 2 Step 4 擬定了要改的動作
-   - 輸入：Phase 2 Step 4 擬定的動作
-   - 交回：改寫好的目標 skill
    - 目的：
      - 使 Phase 與步驟的切法，由 skill-form-sop 依照自身的規則決定
      - 使 SOP 只寫一次
+   - 輸入：Phase 2 Step 4 擬定的動作
+   - 交回：改寫好的目標 skill
 6. THINK 檢查目標 skill 與它每個子 skill 的 SOP。
    - 前提：Phase 2 Step 4 擬定了要改的動作
    - 對照：Phase 2 Step 4 擬定的動作
@@ -89,19 +89,20 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - Phase 與步驟的切法以 skill-form-sop 寫的為準，不算走樣。
    - 如果有漏改或走樣的動作，就帶著那些動作回到 Phase 2 Step 5。
 7. THINK 替本次新增或改寫的步驟，與點名了要改的規則、樣板或腳本的步驟，選定交給哪幾個 derive skill。
+   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
+   - 輸入：
+     - 使用者對每一步動作的要求
+     - 每一步點名的 RuleFile
    - 依照：
      - 同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 的 description
      - 同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md) 的 description
      - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
-   - 輸入：
-     - 使用者對每一步動作的要求
-     - 每一步點名的 RuleFile
-   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
    - 如果這一步的改動已在 Phase 2 Step 2 交出，就不再選定。
    - 如果前面以外、使用者對這一步的要求只有動作本身，點名的 RuleFile 中也無應寫成樣板或腳本的內容，就不交給 derive skill，要求留在步驟中。
 8. WRITE 將改動方案寫入本次優化專用、repo 以外的暫存資料夾。
-   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
-   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
+   - 目的：
+     - 供使用者看出每項改動解決的是哪個問題
+     - 使對話被壓縮時，後續的步驟仍接得上
    - 輸入：
      - 根因分析的路徑
      - 本次採用的對策
@@ -109,15 +110,15 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - Phase 2 Step 4 擬定要刪除的檔案
      - Phase 2 Step 2 交出的 derive skill
      - Phase 2 Step 7 選定的 derive skill
-   - 目的：
-     - 供使用者看出每項改動解決的是哪個問題
-     - 使對話被壓縮時，後續的步驟仍接得上
+   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
+   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
    - 如果 Phase 1 Step 3 存了根因分析，就將改動方案存進根因分析所在的資料夾。
 
 ## Phase 3 -- 依照改動方案展開好規則、樣板與腳本的 skill
 
 1. DELEGATE 依照改動方案，從每個 Phase 的最後一步往前，執行每一步選定的同一層 derive skill。
    - 前提：改動方案有要新增或修改的規則、樣板或腳本
+   - 目的：使 skill-derive-script 多出的步驟，不會改到尚未交出的步驟編號
    - 輸入：
      - Phase 2 Step 2 尚未交出的步驟
      - 使用者對該步驟的要求
@@ -125,7 +126,6 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
    - 交回：
      - 寫好的檔案
      - 點名這些檔案的步驟
-   - 目的：使 skill-derive-script 多出的步驟，不會改到尚未交出的步驟編號
    - 如果這一步選定了 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md)，就先執行它，再將它改寫後的步驟，連同它未接手的要求，交給其他選定的 derive skill。
    - 如果前面以外、這一步選定了 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 或 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)，就執行選定的那幾個。
 2. THINK 檢查 Phase 3 Step 1 交出與交回的步驟。
@@ -143,11 +143,11 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
 
 1. DELEGATE 執行同一層的 [`../skill-write-license-notice/SKILL.md`](../skill-write-license-notice/SKILL.md)。
    - 前提：本次的改動改寫自外部的規格、標準或文章
+   - 目的：使重用目標 skill 的人知道如何標示來源
    - 輸入：
      - 本次改動改寫自的外部來源
      - 目標 skill 的資料夾
    - 交回：寫好的授權宣告
-   - 目的：使重用目標 skill 的人知道如何標示來源
 2. DELEGATE 執行同一層的 [`../skill-check-references/SKILL.md`](../skill-check-references/SKILL.md)。
    - 輸入：目標 skill 與它每個子 skill 的資料夾
    - 交回：
@@ -156,6 +156,7 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 目標不存在的 Markdown 連結
      - 一個 skill 有多份 SOP 的地方
 3. DELEGATE 執行同一層的 [`../skill-draw-flowchart/SKILL.md`](../skill-draw-flowchart/SKILL.md)。
+   - 目的：供使用者審查改好的 SOP
    - 輸入：
      - 目標 skill 與它每個子 skill 的 SKILL.md
      - 本次優化開始前的 commit
@@ -163,7 +164,6 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
    - 交回：
      - 流程圖的路徑
      - 畫不出來時，改為交回畫不出來的行或做不下去的原因
-   - 目的：供使用者審查改好的 SOP
 4. THINK 逐條檢查改好的目標 skill。
    - 對照：
      - Phase 4 Step 1 交回的授權宣告
