@@ -74,11 +74,11 @@ def check_message(text: str, trailers: list[str], types: list[str]) -> list[str]
     if not header:
         problems.append(f"標頭不是 <type>[(<scope>)][!]: <description>：{lines[0]}")
     elif types and header["type"] not in types:
-        problems.append(f"型別 {header['type']} 不在專案慣用的型別裡：{', '.join(types)}")
+        problems.append(f"型別 {header['type']} 不在專案慣用的型別中：{', '.join(types)}")
     if len(lines) > 1 and lines[1] != "":
-        problems.append(f"標頭和下一段之間沒有空一行：{lines[1]}")
+        problems.append(f"標頭與下一段之間未空一行：{lines[1]}")
     if "\\n" in text:
-        problems.append("訊息裡有字面上的 \\n，換行沒有存進去")
+        problems.append("訊息中有字面上的 \\n，換行未存進去")
 
     rest = paragraphs(lines[1:])
     if not rest:
@@ -86,23 +86,23 @@ def check_message(text: str, trailers: list[str], types: list[str]) -> list[str]
     last = rest[-1]
     if not is_footer_start(last[0]):
         if len(last) > 1 and COLON_FOOTER.match(last[-1]):
-            problems.append(f"footer 前面沒有空一行，和上面的 body 黏在一起：{last[-1]}")
+            problems.append(f"footer 前面未空一行，與上面的 body 相連：{last[-1]}")
         return problems
 
     footers = []
     for line in last:
         if BREAKING.match(line):
             if not line.startswith(("BREAKING CHANGE", "BREAKING-CHANGE")):
-                problems.append(f"BREAKING CHANGE 要大寫：{line}")
+                problems.append(f"BREAKING CHANGE 須大寫：{line}")
             footers.append(line)
         elif (spaced := SPACED_TOKEN.match(line)) is not None:
-            problems.append(f"footer 的 token「{spaced['token']}」有空白，要用 - 連起來：{line}")
+            problems.append(f"footer 的 token「{spaced['token']}」有空白，須以 - 連接：{line}")
             footers.append(line)
         elif FOOTER.match(line):
             footers.append(line)
     if any(GIT_TRAILER.match(line) for line in footers) and len(trailers) < len(footers):
         unknown = [line for line in last if not GIT_LINE.match(line)]
-        problem = f"git 只讀得到最後一段 {len(footers)} 則 footer 裡的 {len(trailers)} 則"
+        problem = f"git 只讀得到最後一段 {len(footers)} 則 footer 中的 {len(trailers)} 則"
         if unknown:
             problem += f"；它不認得的行：{' / '.join(unknown)}"
         problems.append(problem)
@@ -143,9 +143,9 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("message_files", type=Path, nargs="*", help="還沒提交的訊息檔")
-    parser.add_argument("--rev", action="append", default=[], help="已提交的 commit 或範圍，例如 HEAD、main..HEAD；可以給好幾次")
-    parser.add_argument("--types", default="", help="專案慣用的型別，用逗號隔開，照歷史的大小寫；給了才檢查型別")
+    parser.add_argument("message_files", type=Path, nargs="*", help="尚未提交的訊息檔")
+    parser.add_argument("--rev", action="append", default=[], help="已提交的 commit 或範圍，例如 HEAD、main..HEAD；可給多次")
+    parser.add_argument("--types", default="", help="專案慣用的型別，以逗號分隔，依照歷史的大小寫；有給才檢查型別")
     parser.add_argument("--repo", type=Path, default=Path("."), help="git repo 的資料夾")
     parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個問題")
     args = parser.parse_args()
