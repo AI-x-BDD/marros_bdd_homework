@@ -21,7 +21,8 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
    - 依照：
      - 本 skill 的 [`rules/改動的切法.md`](rules/改動的切法.md)
      - 本 skill 的 [`rules/和別人同時開發.md`](rules/和別人同時開發.md)
-   - 如果工作計畫中已經切好增量，就依照工作計畫接著做尚未進主幹的下一個增量。
+   - if：工作計畫中已經切好增量
+     - then：依照工作計畫接著做尚未進主幹的下一個增量。
 3. THINK 找出須先詢問需求方的地方。
    - 目的：需求方尚未決定的做法，不先動手
    - 輸入：
@@ -29,7 +30,8 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
      - Phase 1 Step 1 找到的規定
      - Phase 1 Step 2 的切法
    - 依照：本 skill 的 [`rules/要先問需求方的情況.md`](rules/要先問需求方的情況.md)
-   - 如果有須先詢問需求方的地方，就在開分支、修改檔案之前，將找到的風險與替代做法交回給交辦它的 skill，不附整合紀錄，到此結束。
+   - if：有須先詢問需求方的地方
+     - then：在開分支、修改檔案之前，將找到的風險與替代做法交回給交辦它的 skill，不附整合紀錄，到此結束。
 4. WRITE 將整合的三個檢查點寫入工作計畫，排在寫程式的步驟前後。
    - 前提：工作計畫中尚無整合的檢查點
    - 目的：使幾十步之後要進主幹時，依照工作計畫做，不依賴記憶
@@ -56,12 +58,16 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
    - 依照：本 skill 的 [`rules/建置入口.md`](rules/建置入口.md)
 5. DELEGATE 以 Phase 1 Step 1 找到的完整建置指令，在起點執行一次。
    - 交回：建置的結果
-   - 如果 CI 已經執行完起點的 commit，就改看 CI 的結果。
+   - if：CI 已經執行完起點的 commit
+     - then：改看 CI 的結果。
 6. THINK 檢查起點的建置是綠的。
    - 依照：本 skill 的 [`rules/主幹是紅的時.md`](rules/主幹是紅的時.md)
-   - 如果使主幹變紅的是本 session 進主幹的 commit，就帶著該 commit 與使主幹恢復為綠的做法回到 Phase 2 Step 1。
-   - 如果前面以外、分支上原有的 commit 在同步後建置失敗，就帶著該 commit 與失敗的輸出往下，在 Phase 3 Step 1 修好。
-   - 如果失敗都是別人的 commit 使主幹變紅造成的，就往下只在本機修改。
+   - if：使主幹變紅的是本 session 進主幹的 commit
+     - then：帶著該 commit 與使主幹恢復為綠的做法回到 Phase 2 Step 1。
+   - if：前面以外、分支上原有的 commit 在同步後建置失敗
+     - then：帶著該 commit 與失敗的輸出往下，在 Phase 3 Step 1 修好。
+   - if：失敗都是別人的 commit 使主幹變紅造成的
+     - then：往下只在本機修改。
 
 ## Phase 3 -- 一個增量的 commit 都已寫好、本機完整建置通過的改動
 
@@ -82,9 +88,12 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
 3. THINK 檢查剛寫好的 commit 的完整建置結果。
    - 前提：有新的 commit
    - 依照：本 skill 的 [`rules/建置的結果.md`](rules/建置的結果.md)
-   - 如果建置出現起點未出現的失敗，且有失敗不是看似有誤的測試造成，就帶著這些失敗的輸出回到 Phase 3 Step 1。
-   - 如果前面以外、建置出現起點未出現的失敗，就不再寫下一個 commit，往下將造成失敗的測試留給需求方決定。
-   - 如果建置無起點未出現的失敗、這個增量還有尚未寫的 commit，就回到 Phase 3 Step 1。
+   - if：建置出現起點未出現的失敗，且有失敗不是看似有誤的測試造成
+     - then：帶著這些失敗的輸出回到 Phase 3 Step 1。
+   - if：前面以外、建置出現起點未出現的失敗
+     - then：不再寫下一個 commit，往下將造成失敗的測試留給需求方決定。
+   - if：建置無起點未出現的失敗、這個增量還有尚未寫的 commit
+     - then：回到 Phase 3 Step 1。
 
 ## Phase 4 -- 同步到最新主幹、每個 commit 都建置通過、決定好送審方式、附上整合紀錄的改動
 
@@ -93,11 +102,14 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
    - 依照：本 skill 的 [`rules/和主幹同步.md`](rules/和主幹同步.md)
 2. DELEGATE 以 `git rebase --exec '<Phase 1 Step 1 找到的完整建置指令>' <Phase 4 Step 1 同步到的主幹 commit>`，在要進主幹的每個 commit 上執行完整建置。
    - 交回：每個 commit 的建置結果
-   - 如果 rebase 停在建置失敗的 commit，就執行 `git rebase --abort` 使分支恢復為 rebase 前的狀態，交回該 commit 與失敗的輸出。
+   - if：rebase 停在建置失敗的 commit
+     - then：執行 `git rebase --abort` 使分支恢復為 rebase 前的狀態，交回該 commit 與失敗的輸出。
 3. THINK 檢查要進主幹的每個 commit 在同步後都建置通過。
    - 依照：本 skill 的 [`rules/建置的結果.md`](rules/建置的結果.md)
-   - 如果有失敗是本次的改動造成、且不是看似有誤的測試造成，就帶著該 commit 與失敗的輸出回到 Phase 3 Step 1。
-   - 如果失敗都來自原本就是紅的主幹，或看似有誤的測試，就往下將這些失敗留給需求方決定。
+   - if：有失敗是本次的改動造成、且不是看似有誤的測試造成
+     - then：帶著該 commit 與失敗的輸出回到 Phase 3 Step 1。
+   - if：失敗都來自原本就是紅的主幹，或看似有誤的測試
+     - then：往下將這些失敗留給需求方決定。
 4. THINK 決定進主幹前是否送審，與送審的方式。
    - 目的：使交辦它的 skill 知道接著交給誰
    - 輸入：Phase 3 Step 3 與 Phase 4 Step 3 留給需求方決定的事
@@ -106,8 +118,10 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
    - 目的：使需求方與審查者看得到每一步的結果
    - 樣板：本 skill 的 [`templates/整合紀錄.md`](templates/整合紀錄.md)
    - 範例：本 skill 的 [`templates/整合紀錄.example.md`](templates/整合紀錄.example.md)
-   - 如果本次對話尚無整合紀錄，就複製樣板新增。
-   - 如果本次對話已經有整合紀錄，就依照樣板的結構改寫。
+   - if：本次對話尚無整合紀錄
+     - then：複製樣板新增。
+   - if：本次對話已經有整合紀錄
+     - then：依照樣板的結構改寫。
 6. WRITE 附上 Phase 4 Step 5 的整合紀錄送審。
    - 前提：要送審，且專案規定了送審的方式
    - 目的：使審查者審的是建置過的改動
@@ -117,5 +131,7 @@ description: 交出同步到最新主幹、每個 commit 都建置通過、可�
      - Phase 1 Step 1 找到的推送權限
 7. THINK 逐條檢查要送審或進主幹的改動與整合紀錄。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果有不符合的、本次已經送審，就將不符合的地方、送審的改動與整合紀錄交回給交辦它的 skill，留給需求方決定，到此結束。
-   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。
+   - if：有不符合的、本次已經送審
+     - then：將不符合的地方、送審的改動與整合紀錄交回給交辦它的 skill，留給需求方決定，到此結束。
+   - if：前面以外、有不符合的
+     - then：回到點名那份檔案的步驟。
