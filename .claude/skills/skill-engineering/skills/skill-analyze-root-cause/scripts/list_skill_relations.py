@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替找根因的 Phase 1 Step 2，決定重演的範圍：列出每個 skill 的 SOP 點名和被點名的 skill；SKILL.md 去掉開頭的 description 後和 sops/ 底下的 SOP 都算，同一個 skills 資料夾底下巢狀的 skill 也算。"""
+"""替找根因的 Phase 1 Step 2 決定重演的範圍：列出每個 skill 的 SOP 點名的 skill，與點名它的 skill。SKILL.md 刪除開頭的 description 後計入，sops/ 底下的 SOP 也計入；同一個 skills 資料夾底下巢狀的 skill 也計入。"""
 import argparse
 import enum
 import re
@@ -49,7 +49,7 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("skill_dirs", nargs="+", type=Path, help="要列出點名關係的 skill 資料夾，資料夾裡要有 SKILL.md")
+    parser.add_argument("skill_dirs", nargs="+", type=Path, help="要列出點名關係的 skill 資料夾；資料夾中須有 SKILL.md")
     parser.add_argument("--max-names", type=int, default=20, help="每一行最多列出幾個 skill")
     args = parser.parse_args()
 

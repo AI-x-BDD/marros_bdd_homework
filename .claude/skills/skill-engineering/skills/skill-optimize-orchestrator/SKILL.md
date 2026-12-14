@@ -1,58 +1,181 @@
 ---
 name: skill-optimize-orchestrator
-description: 改好使用者不滿意，或自主檢查找到問題的既有 skill。使用者對某個 skill 不滿意、要改寫或重構它，或交代自主優化它時使用。
+description: 依照使用者的不滿意，或自主優化時找出的問題，改好既有的 skill。使用者對某個 skill 不滿意、要改寫或重構某個 skill，或交代自主優化某個 skill 時使用。
 ---
 
 # SOP
 
-## Phase 1 -- 這次要解決的問題和它們的根因分析
+## Phase 1 -- 本次要解決的問題與它們的根因分析
 
-1. THINK 使用者交代自主優化、沒說哪裡不滿意時，對照同一層的 `../skill-form-sop/`、`../skill-form-rule/`、`../skill-form-template/`、`../skill-form-script/`、`../skill-derive-rule/`、`../skill-derive-template/`、`../skill-derive-script/` 底下的 `rules/` 和 `templates/`，檢查目標 skill 的 SOP、規則、樣板和腳本，連同 `git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史裡反覆改到的檔案，把找到的問題寫成這次要解決的不滿意，每個問題寫明哪一份檔案、哪裡不符合。
-   - 如果沒找到問題，就把檢查過的地方交回給交辦它的 skill，到此結束。
-2. THINK 依照本 skill 的 `rules/呈現風格的異動.md`，把使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的和要找根因的，讓只改外觀的不必跑根因分析。
-3. DELEGATE 有要找根因的不滿意時，執行同一層的 `../skill-analyze-root-cause/SKILL.md`，把目標 skill、Phase 1 Step 2 分出要找根因的不滿意，連同那次的輸入、產出和使用者提的做法，和這次優化專用、repo 以外的暫存資料夾交給它，交回存進那個資料夾的根因分析的路徑，分析要指到 skill 部位、附分層對策、評估過使用者的做法。
-4. THINK 有要找根因的不滿意時，對照 Phase 1 Step 2 分出要找根因的不滿意，檢查每一個都在 Phase 1 Step 3 的根因分析裡、預期照使用者描述的不滿意寫了，讓這次改的是使用者說的問題。
-   - 如果根因分析交回讀不到的資料夾，就把那些資料夾交回給交辦它的 skill，到此結束。
-   - 如果有不滿意沒分析到，或預期和使用者描述的不滿意不同，就帶著那些不滿意回到 Phase 1 Step 3。
+1. THINK 逐項找出目標 skill 的 SOP、規則、樣板與腳本中，不符合標準的檔案與位置。
+   - 前提：使用者交代自主優化，未說明哪裡不滿意
+   - 對照：
+     - 同一層的 [`../skill-form-sop/`](../skill-form-sop/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-form-rule/`](../skill-form-rule/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-form-template/`](../skill-form-template/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-form-script/`](../skill-form-script/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-derive-rule/`](../skill-derive-rule/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-derive-template/`](../skill-derive-template/) 底下的 `rules/` 與 `templates/`
+     - 同一層的 [`../skill-derive-script/`](../skill-derive-script/) 底下的 `rules/` 與 `templates/`
+   - 輸入：`git log --format='%h %s' --name-only -- <目標 skill 的資料夾>` 列出的歷史中，反覆改到的檔案
+   - 目的：將每個問題作為本次要解決的不滿意
+   - 如果未找到問題，就將檢查過的地方交回給交辦它的 skill，到此結束。
+2. THINK 將使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的不滿意與要找根因的不滿意。
+   - 依照：本 skill 的 [`rules/呈現風格的異動.md`](rules/呈現風格的異動.md)
+   - 目的：使只改外觀的不滿意不需做根因分析
+3. DELEGATE 執行同一層的 [`../skill-analyze-root-cause/SKILL.md`](../skill-analyze-root-cause/SKILL.md)。
+   - 前提：有要找根因的不滿意
+   - 輸入：
+     - 目標 skill
+     - Phase 1 Step 2 分出、要找根因的不滿意
+     - 使用者不滿意的該次執行的輸入與產出
+     - 使用者提出的做法
+     - 本次優化專用、repo 以外的暫存資料夾
+   - 交回：存進該暫存資料夾的根因分析的路徑
+     - 根因分析指到 skill 的部位
+     - 根因分析附上分層的對策
+     - 根因分析評估過使用者提出的做法
+4. THINK 檢查 Phase 1 Step 3 交回的根因分析。
+   - 前提：有要找根因的不滿意
+   - 對照：Phase 1 Step 2 分出、要找根因的不滿意
+   - 檢查項目：
+     - 每一個要找根因的不滿意，都寫在根因分析中。
+     - 根因分析的預期，依照使用者描述的不滿意撰寫。
+   - 如果 Phase 1 Step 3 交回讀不到的資料夾，就將那些資料夾交回給交辦它的 skill，到此結束。
+   - 如果前面以外、有不滿意未分析到，或預期與使用者描述的不滿意不同，就帶著那些不滿意回到 Phase 1 Step 3。
 
-## Phase 2 -- 改寫好的 SOP 和改動方案
+## Phase 2 -- 改寫好的 SOP 與改動方案
 
-1. THINK 依照本 skill 的 `rules/改動的層級.md`，從根因分析的對策和呈現風格的異動，選定這次先做的改動和改動層級，讓改動落在根因所在的層級。
-2. DELEGATE Phase 2 Step 1 選定的改動改到 `../skill-form-sop/` 的規則或樣板時，把那些改動和點名那份檔案的 form-sop 步驟，連同自己替它們定的決定，交給同一層的 derive skill，交回改好的檔案，讓 form-sop 照改好的規則寫 SOP、做檢查。
-   - 如果改到規則，就執行同一層的 `../skill-derive-rule/SKILL.md`。
-   - 如果改到樣板，就執行同一層的 `../skill-derive-template/SKILL.md`。
-3. THINK Phase 2 Step 1 選定的改動改到 form-sop 的規則或樣板時，對照那些改動，檢查每一項都交出去、也交回了改好的檔案，讓 form-sop 寫 SOP 之前規則和樣板都改齊了。
-   - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 2 Step 2。
-4. THINK 依照本 skill 的 `rules/被取代的部分.md`，照 Phase 2 Step 1 選定的改動和層級，擬定目標 skill 的 SOP 要新增、改寫、拿掉或搬動的動作、使用者對每個動作的要求，和要刪除的檔案，每個新增或改寫的動作寫成最小可執行的動作，讓 form-sop 照動作改寫 SOP、derive skill 照要求寫規則、樣板或腳本。
-5. DELEGATE Phase 2 Step 4 有要改的動作時，執行同一層的 `../skill-form-sop/SKILL.md`，把那些動作交給它，交回改寫好的目標 skill，讓 Phase 和步驟怎麼切由它照自己的規則決定，SOP 只寫一次。
-6. THINK Phase 2 Step 4 有要改的動作時，對照那些動作，檢查目標 skill 和它每個子 skill 的 SOP 都改到了、意思沒有走樣，Phase 和步驟怎麼切以 form-sop 寫的為準。
+1. THINK 從根因分析的對策與呈現風格的異動，選定本次先做的改動與改動層級。
+   - 依照：本 skill 的 [`rules/改動的層級.md`](rules/改動的層級.md)
+   - 目的：使改動落在根因所在的層級
+2. DELEGATE 依改到的是規則或樣板，執行同一層對應的 derive skill。
+   - 前提：Phase 2 Step 1 選定的改動，改到同一層的 [`../skill-form-sop/`](../skill-form-sop/) 的規則或樣板
+   - 輸入：
+     - 改到 skill-form-sop 的改動
+     - 點名改到的檔案的 skill-form-sop 步驟
+     - 自行替這些改動做出的決定
+   - 交回：改好的檔案
+   - 目的：使 skill-form-sop 依照改好的規則撰寫與檢查 SOP
+   - 如果改到規則，就執行同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md)。
+   - 如果改到樣板，就執行同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)。
+3. THINK 檢查 Phase 2 Step 2 交出與交回的改動。
+   - 前提：Phase 2 Step 1 選定的改動，改到 skill-form-sop 的規則或樣板
+   - 對照：改到 skill-form-sop 規則或樣板的改動
+   - 檢查項目：
+     - 每一項改動都已交出。
+     - 每一項改動都交回了改好的檔案。
+   - 如果有漏交或未交回的改動，就帶著那幾項回到 Phase 2 Step 2。
+4. THINK 擬定目標 skill 的 SOP 要新增、改寫、刪除或搬動的動作、使用者對每個動作的要求，與要刪除的檔案。
+   - 依照：本 skill 的 [`rules/被取代的部分.md`](rules/被取代的部分.md)
+   - 輸入：Phase 2 Step 1 選定的改動與改動層級
+   - 目的：
+     - 使 skill-form-sop 依照動作改寫 SOP
+     - 使 derive skill 依照要求撰寫規則、樣板或腳本
+   - 如果是新增或改寫的動作，就寫成最小可執行的動作。
+5. DELEGATE 執行同一層的 [`../skill-form-sop/SKILL.md`](../skill-form-sop/SKILL.md)。
+   - 前提：Phase 2 Step 4 擬定了要改的動作
+   - 輸入：Phase 2 Step 4 擬定的動作
+   - 交回：改寫好的目標 skill
+   - 目的：
+     - 使 Phase 與步驟的切法，由 skill-form-sop 依照自身的規則決定
+     - 使 SOP 只寫一次
+6. THINK 檢查目標 skill 與它每個子 skill 的 SOP。
+   - 前提：Phase 2 Step 4 擬定了要改的動作
+   - 對照：Phase 2 Step 4 擬定的動作
+   - 檢查項目：
+     - 每個動作都改進了 SOP。
+     - 每個動作的意思都未走樣。
+     - Phase 與步驟的切法以 skill-form-sop 寫的為準，不算走樣。
    - 如果有漏改或走樣的動作，就帶著那些動作回到 Phase 2 Step 5。
-7. THINK 依照同一層的 `../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md`、`../skill-derive-script/SKILL.md` 的 description，替這次新增或改寫的每一步，和點名了要改的規則、樣板或腳本的每一步，依使用者對那一步動作的要求，連同那一步點名的 RuleFile，選定交給哪幾個 derive skill，讓哪幾句寫成規則、樣板或腳本，由 derive skill 照它的抽取規則判斷。
-   - 如果這一步的改動 Phase 2 Step 2 已經交出去，就不再選。
-   - 如果使用者對這一步的要求只有動作本身，點名的 RuleFile 也沒有該寫成樣板或腳本的內容，就不交給 derive skill，留在步驟。
-8. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把根因分析的路徑、這次採用的對策、Phase 2 Step 1 選定的改動層級、Phase 2 Step 4 要刪除的檔案，和 Phase 2 Step 2 交出去、Phase 2 Step 7 選定的 derive skill 寫成一份改動方案，存進這次優化專用、repo 以外的暫存資料夾，讓使用者看出每項改動解的是哪個問題，對話被壓縮時也接得上。
-   - 如果 Phase 1 Step 3 存了根因分析，就存進同一個資料夾。
+7. THINK 替本次新增或改寫的步驟，與點名了要改的規則、樣板或腳本的步驟，選定交給哪幾個 derive skill。
+   - 依照：
+     - 同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 的 description
+     - 同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md) 的 description
+     - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
+   - 輸入：
+     - 使用者對每一步動作的要求
+     - 每一步點名的 RuleFile
+   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
+   - 如果這一步的改動已在 Phase 2 Step 2 交出，就不再選定。
+   - 如果前面以外、使用者對這一步的要求只有動作本身，點名的 RuleFile 中也無應寫成樣板或腳本的內容，就不交給 derive skill，要求留在步驟中。
+8. WRITE 將改動方案寫入本次優化專用、repo 以外的暫存資料夾。
+   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
+   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
+   - 輸入：
+     - 根因分析的路徑
+     - 本次採用的對策
+     - Phase 2 Step 1 選定的改動層級
+     - Phase 2 Step 4 擬定要刪除的檔案
+     - Phase 2 Step 2 交出的 derive skill
+     - Phase 2 Step 7 選定的 derive skill
+   - 目的：
+     - 供使用者看出每項改動解決的是哪個問題
+     - 使對話被壓縮時，後續的步驟仍接得上
+   - 如果 Phase 1 Step 3 存了根因分析，就將改動方案存進根因分析所在的資料夾。
 
-## Phase 3 -- 照改動方案展開好規則、樣板和腳本的 skill
+## Phase 3 -- 依照改動方案展開好規則、樣板與腳本的 skill
 
-1. DELEGATE 方案有要新增或修改的規則、樣板、腳本時，照改動方案，從每個 Phase 的最後一步往前，把 Phase 2 Step 2 還沒交的步驟，連同使用者對那一步的要求和方案裡替它自己定的決定，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
-   - 如果同一步也選了 `../skill-derive-script/SKILL.md`，就先交給它，再把它改寫後的步驟，連同它沒接手的要求，交給其他選定的 derive skill。
-2. THINK 方案有要新增或修改的規則、樣板、腳本時，對照改動方案，檢查每一項都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
-   - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。
-   - 如果有漏交或沒交回的，就帶著那幾項回到 Phase 3 Step 1。
-3. WRITE 刪掉改動方案列為要刪除的規則、樣板和腳本，讓目標 skill 只留新設計用得到的檔案。
+1. DELEGATE 依照改動方案，從每個 Phase 的最後一步往前，執行每一步選定的同一層 derive skill。
+   - 前提：改動方案有要新增或修改的規則、樣板或腳本
+   - 輸入：
+     - Phase 2 Step 2 尚未交出的步驟
+     - 使用者對該步驟的要求
+     - 改動方案中替該步驟自行做出的決定
+   - 交回：
+     - 寫好的檔案
+     - 點名這些檔案的步驟
+   - 目的：使 skill-derive-script 多出的步驟，不會改到尚未交出的步驟編號
+   - 如果這一步選定了 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md)，就先執行它，再將它改寫後的步驟，連同它未接手的要求，交給其他選定的 derive skill。
+   - 如果前面以外、這一步選定了 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 或 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)，就執行選定的那幾個。
+2. THINK 檢查 Phase 3 Step 1 交出與交回的步驟。
+   - 前提：改動方案有要新增或修改的規則、樣板或腳本
+   - 對照：改動方案
+   - 檢查項目：
+     - 每一項都交給了改動方案選定的 derive skill。
+     - 每一項都交回了寫好的檔案。
+   - 如果 derive skill 交回這一步無可寫的內容，就視為已交回，該步驟維持原樣，不回頭。
+   - 如果前面以外、有漏交或未交回的項目，就帶著那幾項回到 Phase 3 Step 1。
+3. WRITE 刪除改動方案列為要刪除的規則、樣板與腳本。
+   - 目的：使目標 skill 只留下新設計用得到的檔案
 
 ## Phase 4 -- 附好授權宣告、引用都對得上、畫好流程圖的 skill
 
-1. DELEGATE 這次的改動改寫自外部的規格、標準或文章時，執行同一層的 `../skill-write-license-notice/SKILL.md`，把那些來源和目標 skill 的資料夾交給它，交回寫好的授權宣告，讓重用目標 skill 的人知道怎麼標示來源。
-2. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把目標 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP 的地方。
-3. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把目標 skill 和它每個子 skill 的 SKILL.md、這次優化開始前的 commit，連同 Phase 2 Step 8 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行、做不下去的原因，讓使用者審查時看的是改好的 SOP。
-4. THINK 連同 Phase 4 Step 1 交回的授權宣告、Phase 4 Step 2 交回的問題和 Phase 4 Step 3 交回的畫不出來的行或原因，對照改動方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查改好的目標 skill。
-   - 如果有改寫自外部來源、卻沒交出去或沒寫進授權宣告的，就帶著那些來源回到 Phase 4 Step 1。
-   - 如果授權宣告交回了規則、樣板或腳本保留的大段原文，就帶著那幾段回到 Phase 2 Step 7，替點名那幾份檔案的步驟選定改寫它們的 derive skill。
-   - 如果授權宣告交回了 SKILL.md 保留的大段原文、流程圖交回畫不出來的行或整份不是 SOP 格式，或引用檢查交回一個 skill 不只一份 SOP 的地方，就帶著那幾處回到 Phase 2 Step 4，列進要改的動作。
-   - 如果有點名了卻不存在的檔案，或沒有步驟點名、方案要留的檔案，就帶著那幾個檔案回到 Phase 2 Step 7。
-   - 如果有沒有步驟點名、方案沒有的檔案，就帶著那幾個檔案回到 Phase 2 Step 4。
-   - 如果引用檢查或流程圖讀不到 SKILL.md，就改傳目標 skill 和它每個子 skill 實際的資料夾，回到 Phase 4 Step 2。
-   - 如果流程圖寫不進暫存資料夾，就把原因交回給交辦它的 skill，到此結束。
-   - 如果有其他不符合的，就回到點名那份檔案的步驟。
+1. DELEGATE 執行同一層的 [`../skill-write-license-notice/SKILL.md`](../skill-write-license-notice/SKILL.md)。
+   - 前提：本次的改動改寫自外部的規格、標準或文章
+   - 輸入：
+     - 本次改動改寫自的外部來源
+     - 目標 skill 的資料夾
+   - 交回：寫好的授權宣告
+   - 目的：使重用目標 skill 的人知道如何標示來源
+2. DELEGATE 執行同一層的 [`../skill-check-references/SKILL.md`](../skill-check-references/SKILL.md)。
+   - 輸入：目標 skill 與它每個子 skill 的資料夾
+   - 交回：
+     - 點名但不存在的檔案
+     - 無步驟點名的檔案
+     - 目標不存在的 Markdown 連結
+     - 一個 skill 有多份 SOP 的地方
+3. DELEGATE 執行同一層的 [`../skill-draw-flowchart/SKILL.md`](../skill-draw-flowchart/SKILL.md)。
+   - 輸入：
+     - 目標 skill 與它每個子 skill 的 SKILL.md
+     - 本次優化開始前的 commit
+     - Phase 2 Step 8 的暫存資料夾中 `流程圖.html` 的路徑
+   - 交回：
+     - 流程圖的路徑
+     - 畫不出來時，改為交回畫不出來的行或做不下去的原因
+   - 目的：供使用者審查改好的 SOP
+4. THINK 逐條檢查改好的目標 skill。
+   - 對照：
+     - Phase 4 Step 1 交回的授權宣告
+     - Phase 4 Step 2 交回的問題
+     - Phase 4 Step 3 交回的畫不出來的行或原因
+     - 改動方案
+     - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
+   - 如果有改寫自外部來源、卻未交出或未寫進授權宣告的內容，就帶著那些來源回到 Phase 4 Step 1。
+   - 如果前面以外、授權宣告交回了規則、樣板或腳本保留的大段原文，就帶著那幾段回到 Phase 2 Step 7，替點名那幾份檔案的步驟選定改寫它們的 derive skill。
+   - 如果前面以外、授權宣告交回了 SKILL.md 保留的大段原文、流程圖交回畫不出來的行或整份不是 SOP 格式，或引用檢查交回一個 skill 有多份 SOP 的地方，就帶著那幾處回到 Phase 2 Step 4，列進要改的動作。
+   - 如果前面以外、有點名但不存在的檔案、目標不存在的 Markdown 連結，或改動方案要留下卻無步驟點名的檔案，就帶著那幾個檔案與連結回到 Phase 2 Step 7。
+   - 如果前面以外、有改動方案未列出、也無步驟點名的檔案，就帶著那幾個檔案回到 Phase 2 Step 4。
+   - 如果前面以外、引用檢查或流程圖讀不到 SKILL.md，就改為傳入目標 skill 與它每個子 skill 實際的資料夾，回到 Phase 4 Step 2。
+   - 如果前面以外、流程圖寫不進暫存資料夾，就將原因交回給交辦它的 skill，到此結束。
+   - 如果前面以外、有不符合的，就回到點名那份檔案的步驟。

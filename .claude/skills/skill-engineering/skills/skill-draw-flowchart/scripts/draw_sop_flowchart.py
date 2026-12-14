@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替畫流程圖的 Phase 1 Step 1，把交來的 SKILL.md 畫成單一 HTML 檔的流程圖：Phase 和步驟的主幹在最左邊往下，if-then 往右開成樹，回頭從右邊繞回去；加上 --base 時，和 SOP 檔在那個 commit 的版本比，新增、改寫的步驟和子情境上色。stdout 只交回圖檔路徑和每份 SOP 的數目，圖不經過呼叫它的 AI。"""
+"""替畫流程圖的 Phase 1 Step 1，將交來的 SKILL.md 畫成單一 HTML 檔的流程圖：Phase 與步驟的主幹在最左側往下，子情境往右展開成樹，回頭從右側繞回；加上 --base 時，與 SOP 檔在該 commit 的版本比較，新增或改寫的步驟與子情境上色。stdout 只交回圖檔的路徑與每份 SOP 的數目，圖不經過執行它的代理。"""
 import argparse
 import difflib
 import enum
@@ -150,14 +150,14 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
             else:
                 phase.steps.append(Step(int(matched.group(1)), matched.group(2).strip(), line_no))
                 if BACK.search(text) or NAMED_BACK.search(text):
-                    found.at(source, name, line_no, "回頭要寫成步驟底下的子情境", text)
+                    found.at(source, name, line_no, "回頭須寫成步驟底下的子情境", text)
         elif matched := CASE.match(text):
             if phase is None or not phase.steps:
                 found.at(source, name, line_no, "不在步驟底下的子情境", text)
                 continue
             case = classify_case(matched, line_no)
             if case is None:
-                found.at(source, name, line_no, "認不出回到哪一步，要寫成回到 Phase X Step Y", text)
+                found.at(source, name, line_no, "認不出回到哪一步，須寫成回到 Phase X Step Y", text)
             elif case == "many":
                 found.at(source, name, line_no, "一行子情境有兩個以上的回頭", text)
             else:
@@ -208,7 +208,7 @@ def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
             problems.add(source, phase.line_no, f"{sop.name} 第 {phase.line_no} 行：重複的 Phase 編號：Phase {phase.number}")
         seen_phases.add(phase.number)
         if not phase.steps:
-            problems.add(source, phase.line_no, f"{sop.name} 第 {phase.line_no} 行：Phase {phase.number} 底下沒有步驟")
+            problems.add(source, phase.line_no, f"{sop.name} 第 {phase.line_no} 行：Phase {phase.number} 底下無步驟")
         numbers: set[int] = set()
         for step in phase.steps:
             if step.number in numbers:
@@ -476,8 +476,8 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,
 <div class="lg-row"><b>線</b>
 <span><i class="lg-trunk"></i>Phase 的主幹</span>
 <span><i class="lg-step"></i>步驟的主幹，往下就是其他情況</span>
-<span><i class="lg-branch"></i>這一步的 if-then</span>
-<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣和標籤同色</span></div>
+<span><i class="lg-branch"></i>這一步的子情境</span>
+<span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣與標籤同色</span></div>
 <div class="lg-row"><b>框</b>
 <span><i class="lg-box lg-optional"></i>虛線框、<span class="pre">青色字</span>：這一步的前提，不成立就整步不做</span></div>
 <div class="lg-row"><b>動詞</b>
@@ -487,7 +487,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,
 <span><span class="verb v-think">THINK</span>延伸思考</span>
 <span><span class="verb v-delegate">DELEGATE</span>委派給腳本或其他 skill</span></div>
 <div class="lg-row"><b>底色</b>
-<span><i class="lg-box"></i>Phase、步驟和情境的卡片</span>
+<span><i class="lg-box"></i>Phase、步驟與子情境的卡片</span>
 @COLORS@<span><code>灰底</code>檔名、路徑和指令</span></div>
 </div>
 @SECTIONS@
@@ -552,9 +552,9 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("sources", nargs="+", type=Path, help="要畫的 SKILL.md；還沒拆開的舊 skill，也可以傳 sops/ 底下的 SOP 檔")
-    parser.add_argument("--output", type=Path, required=True, help="圖檔路徑，放在 skill 的資料夾以外")
-    parser.add_argument("--base", help="commit；和 SOP 檔在這個 commit 的版本比，新增、改寫的步驟和子情境上色")
+    parser.add_argument("sources", nargs="+", type=Path, help="要畫的 SKILL.md；尚未拆開的舊 skill，也可傳入 sops/ 底下的 SOP 檔")
+    parser.add_argument("--output", type=Path, required=True, help="圖檔的路徑，位於 skill 的資料夾以外")
+    parser.add_argument("--base", help="commit；與 SOP 檔在該 commit 的版本比較，新增或改寫的步驟與子情境上色")
     parser.add_argument("--max-problems", type=int, default=30, help="stderr 最多列出幾個畫不出來的問題")
     args = parser.parse_args()
 
@@ -575,7 +575,7 @@ def main() -> ExitCode:
         if args.base:
             old_lines = lines_at(path, args.base)
             if old_lines is None:
-                print(f"{path}: 讀不到 {args.base} 的版本（不是 git 的 repo、沒有 git，或沒有這個 commit）", file=sys.stderr)
+                print(f"{path}: 讀不到 {args.base} 的版本（不是 git 的 repo、未安裝 git，或無此 commit）", file=sys.stderr)
                 return ExitCode.BASE_UNREADABLE
             mark_changes(parse_sop(name, [(number + 1, text) for number, text in enumerate(old_lines)], source, Problems()), sop)
         sops.append(sop)
@@ -610,7 +610,7 @@ def main() -> ExitCode:
         .replace("@SECTIONS@", "\n".join(sections))
     )
     if output.is_dir() or not output.parent.is_dir() or any(output == path.resolve() for path in args.sources):
-        print(f"{output}: 不能寫圖檔（是資料夾、資料夾不存在，或和輸入檔是同一個檔案）", file=sys.stderr)
+        print(f"{output}: 無法寫入圖檔（是資料夾、資料夾不存在，或與輸入檔是同一個檔案）", file=sys.stderr)
         return ExitCode.OUTPUT_UNWRITABLE
     try:
         output.write_text(page, encoding="utf-8")

@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替檢查引用的 Phase 1 Step 1，列出 skill 點名了卻不存在的檔案、沒有步驟點名的檔案、目標不存在的 Markdown 連結，和違反一個 skill 一份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
+"""替檢查引用的 Phase 1 Step 1，列出 skill 點名但不存在的檔案、無步驟點名的檔案、目標不存在的 Markdown 連結，與一個 skill 有多份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
 import argparse
 import enum
 import re
@@ -45,7 +45,7 @@ def structure_problems(skill_dir: Path, name: str, body: str) -> list[str]:
     if (skill_dir / "sops").is_dir():
         found.append(f"{name}/sops/: 一個 skill 只能有一份 SOP，寫在 SKILL.md 的 # SOP")
     if re.search(r"^# 入口\s*$", body, re.M):
-        found.append(f"{name}/SKILL.md: 有入口表；情境不同就拆成子 skill，由外層交辦")
+        found.append(f"{name}/SKILL.md: 有入口表；情境不同時，拆成子 skill，由外層 skill 交辦")
     if len(re.findall(r"^# SOP[ \t]*$", body, re.M)) > 1:
         found.append(f"{name}/SKILL.md: 有兩份以上的 # SOP；一個 skill 只能有一份")
     return found
@@ -111,8 +111,8 @@ def main() -> ExitCode:
         epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("skill_dirs", nargs="+", type=Path, help="要檢查的 skill 資料夾，資料夾裡要有 SKILL.md")
-    parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個不存在或沒有步驟點名的檔案")
+    parser.add_argument("skill_dirs", nargs="+", type=Path, help="要檢查的 skill 資料夾，資料夾中須有 SKILL.md")
+    parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個不存在或無步驟點名的檔案")
     args = parser.parse_args()
 
     problems = []
@@ -129,9 +129,9 @@ def main() -> ExitCode:
         found += structure_problems(skill_dir, name, body)
         found += link_problems(skill_dir, name)
         named_here = named | named_by_siblings(skill_dir)
-        found += [f"{name}/{path}: 沒有步驟點名" for path in part_files(skill_dir) if path not in named_here]
+        found += [f"{name}/{path}: 無步驟點名" for path in part_files(skill_dir) if path not in named_here]
         if not found:
-            print(f"{name}: 點名的檔案都在，每個檔案都有步驟點名，連結的目標都存在")
+            print(f"{name}: 點名的檔案都存在，每個檔案都有步驟點名，連結的目標都存在")
         problems += found
 
     for problem in problems[: args.max_problems]:

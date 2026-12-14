@@ -1,38 +1,101 @@
 ---
 name: skill-build-orchestrator
-description: 照使用者要的流程建好一個新的 skill，SOP、規則、樣板和腳本都寫好、檢查過。要建立新的 skill 時使用。
+description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本都寫好並檢查過的新 skill。要建立新的 skill 時使用。
 ---
 
 # SOP
 
-## Phase 1 -- 寫好的 SOP 和建立方案
+## Phase 1 -- 寫好的 SOP 與改動方案
 
-1. THINK 把使用者要的流程，分成新 skill 要做的動作和使用者對每個動作的要求，每個動作寫成最小可執行的動作，讓 form-sop 照動作寫 SOP、derive skill 照要求寫規則、樣板或腳本。
-2. DELEGATE 執行同一層的 `../skill-form-sop/SKILL.md`，把 Phase 1 Step 1 的動作交給它，交回寫好的新 skill，讓 Phase 和步驟怎麼切由它照自己的規則決定，SOP 只寫一次。
-3. THINK 對照 Phase 1 Step 1 的動作，檢查新 skill 和它每個子 skill 的 SOP 都寫進了每個動作、意思沒有走樣，Phase 和步驟怎麼切以 form-sop 寫的為準。
-   - 如果有漏掉或走樣的動作，就帶著那些動作回到 Phase 1 Step 2。
-4. THINK 依照同一層的 `../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md`、`../skill-derive-script/SKILL.md` 的 description，替寫好的 SOP 的每一步，依使用者對那一步動作的要求，選定交給哪幾個 derive skill，讓哪幾句寫成規則、樣板或腳本，由 derive skill 照它的抽取規則判斷。
-   - 如果使用者對這一步的要求只有動作本身，就不交給 derive skill，留在步驟。
-5. WRITE 參照本 skill 的 `templates/改動方案.example.md`，照 `templates/改動方案.md` 把 Phase 1 Step 4 選定的 derive skill 寫成改動方案，存進 repo 以外、這次建立專用的暫存資料夾，讓使用者審查時看得到每一步交給了誰，對話被壓縮時也接得上。
+1. THINK 將使用者要的流程，分成目標 skill 要做的最小可執行動作，與使用者對每個動作的要求。
+   - 目的：
+     - 使 form-sop 依照動作撰寫 SOP
+     - 使 derive skill 依照要求撰寫規則、樣板或腳本
+2. DELEGATE 執行同一層的 [`../skill-form-sop/SKILL.md`](../skill-form-sop/SKILL.md)。
+   - 輸入：Phase 1 Step 1 的動作
+   - 交回：寫好的目標 skill
+   - 目的：
+     - 使 Phase 與步驟的切法，由 form-sop 依照自身的規則決定
+     - 使 SOP 只寫一次
+3. THINK 檢查目標 skill 與它每個子 skill 的 SOP。
+   - 對照：Phase 1 Step 1 的動作
+   - 檢查項目：
+     - 每個動作都寫進了 SOP。
+     - 每個動作的意思都未走樣。
+       - 例外：Phase 與步驟的切法，以 form-sop 寫的為準。
+   - 如果有漏寫或走樣的動作，就帶著這些動作回到 Phase 1 Step 2。
+4. THINK 依使用者對每個動作的要求，替寫好的 SOP 的每一步選定交給哪幾個 derive skill。
+   - 輸入：
+     - 同一層的 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 的 description
+     - 同一層的 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md) 的 description
+     - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
+   - 目的：使哪幾句寫成規則、樣板或腳本，由 derive skill 依照它的抽取規則判斷
+   - 如果使用者對一個步驟的要求只有動作本身，就將要求留在該步驟，不交給 derive skill。
+5. WRITE 將改動方案寫入 repo 以外、本次建立專用的暫存資料夾。
+   - 樣板：本 skill 的 [`templates/改動方案.md`](templates/改動方案.md)
+   - 範例：本 skill 的 [`templates/改動方案.example.md`](templates/改動方案.example.md)
+   - 輸入：Phase 1 Step 4 選定的 derive skill
+   - 目的：
+     - 供使用者審查時，看到每一步交給了哪幾個 derive skill
+     - 使對話被壓縮後，代理仍接得上
 
-## Phase 2 -- 照改動方案展開好規則、樣板和腳本的新 skill
+## Phase 2 -- 依照改動方案展開好規則、樣板與腳本的目標 skill
 
-1. DELEGATE 照改動方案，從每個 Phase 的最後一步往前，把每個要展開的步驟，連同使用者對那一步的要求和方案裡替它自己定的決定，交給方案選定的同一層 derive skill：`../skill-derive-rule/SKILL.md`、`../skill-derive-template/SKILL.md` 或 `../skill-derive-script/SKILL.md`，交回寫好的檔案，和改為點名它們的步驟，讓 derive-script 多出的步驟不會改到還沒交的步驟編號。
-   - 如果同一步也選了 `../skill-derive-script/SKILL.md`，就先交給它，再把它改寫後的步驟，連同它沒接手的要求，交給其他選定的 derive skill。
-2. THINK 對照改動方案，檢查每個要展開的步驟都交給了方案選定的 derive skill，也交回了寫好的檔案，讓方案裡沒有漏交的步驟。
-   - 如果 derive skill 交回這一步沒有可寫的，就算它交回了，那一步照舊，不回頭。
-   - 如果有漏交或沒交回的，就帶著那些步驟回到 Phase 2 Step 1。
+1. DELEGATE 依改動方案，從每個 Phase 的最後一步往前，執行每個要展開的步驟選定的同一層 derive skill。
+   - 輸入：
+     - 要展開的步驟
+     - 使用者對該步驟的要求
+     - 改動方案中替該步驟自行做出的決定
+   - 交回：
+     - 寫好的檔案
+     - 改為點名這些檔案的步驟
+   - 目的：使 derive-script 多出的步驟，不改動尚未交出的步驟的編號
+   - 如果方案替該步驟選了 derive-script，就先執行 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md)，再將它改寫後的步驟與它未接手的要求，交給該步驟選定的其他 derive skill。
+   - 如果方案替該步驟選了 derive-rule，就執行 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md)。
+   - 如果方案替該步驟選了 derive-template，就執行 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)。
+2. THINK 檢查 Phase 2 Step 1 交回的檔案。
+   - 對照：改動方案
+   - 檢查項目：
+     - 每個要展開的步驟，都交給了方案選定的 derive skill。
+     - 每個選定的 derive skill，都交回了寫好的檔案。
+   - 如果 derive skill 交回某一步無可寫的內容，就視為已交回，該步驟維持原樣，不回頭。
+   - 如果有漏交或未交回的步驟，就帶著這些步驟回到 Phase 2 Step 1。
 
-## Phase 3 -- 照改動方案建好、附好授權宣告、引用都對得上、畫好流程圖的新 skill
+## Phase 3 -- 依照改動方案建立、附上授權宣告、引用都對得上、畫好流程圖的目標 skill
 
-1. DELEGATE 新 skill 的內容改寫自外部的規格、標準或文章時，執行同一層的 `../skill-write-license-notice/SKILL.md`，把那些來源和新 skill 的資料夾交給它，交回寫好的授權宣告，讓重用新 skill 的人知道怎麼標示來源。
-2. DELEGATE 執行同一層的 `../skill-check-references/SKILL.md`，把新 skill 和它每個子 skill 的資料夾交給它，交回點名了卻不存在的檔案、沒有步驟點名的檔案，和一個 skill 不只一份 SOP 的地方。
-3. DELEGATE 執行同一層的 `../skill-draw-flowchart/SKILL.md`，把新 skill 和它每個子 skill 的 SKILL.md，連同 Phase 1 Step 5 的暫存資料夾裡 `流程圖.html` 的路徑交給它，交回流程圖的路徑，或畫不出來的行、做不下去的原因，讓使用者審查時看的是建好的 SOP。
-4. THINK 連同 Phase 3 Step 1 交回的授權宣告、Phase 3 Step 2 交回的問題和 Phase 3 Step 3 交回的畫不出來的行或原因，對照改動方案和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查新 skill。
-   - 如果有改寫自外部來源、卻沒交出去或沒寫進授權宣告的，就帶著那些來源回到 Phase 3 Step 1。
-   - 如果授權宣告交回了規則、樣板或腳本保留的大段原文，就帶著那幾段回到 Phase 2 Step 1。
-   - 如果授權宣告交回了 SKILL.md 保留的大段原文、流程圖交回畫不出來的行或整份不是 SOP 格式，或引用檢查交回一個 skill 不只一份 SOP 的地方，就帶著那幾處回到 Phase 1 Step 2。
-   - 如果有點名了卻不存在的檔案，或沒有步驟點名的檔案，就回到 Phase 2 Step 1。
-   - 如果引用檢查或流程圖讀不到 SKILL.md，就改傳新 skill 和它每個子 skill 實際的資料夾，回到 Phase 3 Step 2。
-   - 如果流程圖寫不進暫存資料夾，就把原因交回給交辦它的 skill，到此結束。
+1. DELEGATE 執行同一層的 [`../skill-write-license-notice/SKILL.md`](../skill-write-license-notice/SKILL.md)。
+   - 前提：目標 skill 的內容改寫自外部的規格、標準或文章
+   - 輸入：
+     - 改寫所依據的外部來源
+     - 目標 skill 的資料夾
+   - 交回：寫好的授權宣告
+   - 目的：使重用目標 skill 的人知道如何標示來源
+2. DELEGATE 執行同一層的 [`../skill-check-references/SKILL.md`](../skill-check-references/SKILL.md)。
+   - 輸入：目標 skill 與它每個子 skill 的資料夾
+   - 交回：
+     - 點名但不存在的檔案
+     - 無步驟點名的檔案
+     - 目標不存在的 Markdown 連結
+     - 一個 skill 有多份 SOP 的地方
+3. DELEGATE 執行同一層的 [`../skill-draw-flowchart/SKILL.md`](../skill-draw-flowchart/SKILL.md)。
+   - 輸入：
+     - 目標 skill 與它每個子 skill 的 SKILL.md
+     - Phase 1 Step 5 的暫存資料夾中 `流程圖.html` 的路徑
+   - 交回：
+     - 流程圖的路徑，或畫不出來的行
+     - 做不下去的原因
+   - 目的：供使用者審查建好的 SOP
+4. THINK 逐條檢查目標 skill。
+   - 對照：
+     - 改動方案
+     - Phase 3 Step 1 交回的授權宣告
+     - Phase 3 Step 2 交回的問題
+     - Phase 3 Step 3 交回的畫不出來的行或做不下去的原因
+     - 本 skill `rules/` 與 [`templates/`](templates/) 底下的全部檔案
+   - 如果目標 skill 有改寫自外部來源的內容，卻未交給 Phase 3 Step 1 或未寫進授權宣告，就帶著這些來源回到 Phase 3 Step 1。
+   - 如果 Phase 3 Step 1 交回了規則、樣板或腳本保留的大段原文，就帶著這幾段回到 Phase 2 Step 1。
+   - 如果 Phase 3 Step 1 交回了 SKILL.md 保留的大段原文、Phase 3 Step 3 交回了畫不出來的行或整份不是 SOP 格式，或 Phase 3 Step 2 交回了一個 skill 有多份 SOP 的地方，就帶著這幾處回到 Phase 1 Step 2。
+   - 如果 Phase 3 Step 2 交回了點名但不存在的檔案、無步驟點名的檔案，或目標不存在的 Markdown 連結，就回到 Phase 2 Step 1。
+   - 如果 Phase 3 Step 2 或 Phase 3 Step 3 交回讀不到 SKILL.md，就改傳目標 skill 與它每個子 skill 實際的資料夾，回到 Phase 3 Step 2。
+   - 如果 Phase 3 Step 3 交回流程圖寫不進暫存資料夾，就將原因交回給交辦它的 skill，到此結束。
    - 如果有其他不符合的，就回到點名那份檔案的步驟。
