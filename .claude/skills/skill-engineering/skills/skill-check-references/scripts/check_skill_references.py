@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替檢查引用的 Phase 1 Step 1，列出 skill 點名了卻不存在的檔案、沒有步驟點名的檔案，和違反一個 skill 一份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
+"""替檢查引用的 Phase 1 Step 1，列出 skill 點名了卻不存在的檔案、沒有步驟點名的檔案、目標不存在的 Markdown 連結，和違反一個 skill 一份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
 import argparse
 import enum
 import re
@@ -14,6 +14,8 @@ NAMED_FILE = re.compile(rf"`({PART_PATH}|\.\./[^`/\s<>{{}}]+/(?:SKILL\.md|{PART_
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 SOP_SECTION = re.compile(r"^# SOP[ \t]*$(.*?)(?=^# |\Z)", re.M | re.S)
 FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+LINKED_DIRS = ("rules",)  # templates/ hold model files whose links point into the skill they model
 
 
 class ExitCode(enum.IntEnum):
@@ -86,6 +88,23 @@ def named_by_siblings(skill_dir: Path) -> set[str]:
     return named
 
 
+def link_problems(skill_dir: Path, name: str) -> list[str]:
+    """Markdown links outside code blocks, in SKILL.md, the files beside it and rules/, whose target is missing."""
+    files = sorted(skill_dir.glob("*.md")) + [p for part in LINKED_DIRS for p in sorted((skill_dir / part).rglob("*.md"))]
+    found = []
+    for path in files:
+        try:
+            text = FENCE.sub("", path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+        for target in LINK.findall(text):
+            if re.match(r"^[a-z]+:|^#", target):
+                continue
+            if not (path.parent / target.split("#")[0]).exists():
+                found.append(f"{name}/{path.relative_to(skill_dir).as_posix()}: 連結的目標不存在 {target}")
+    return found
+
+
 def main() -> ExitCode:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -108,10 +127,11 @@ def main() -> ExitCode:
         named = set(NAMED_FILE.findall(sop_text(body)))
         found = [f"{name}/SKILL.md: 點名了不存在的檔案 {path}" for path in sorted(named) if not (skill_dir / path).is_file()]
         found += structure_problems(skill_dir, name, body)
+        found += link_problems(skill_dir, name)
         named_here = named | named_by_siblings(skill_dir)
         found += [f"{name}/{path}: 沒有步驟點名" for path in part_files(skill_dir) if path not in named_here]
         if not found:
-            print(f"{name}: 點名的檔案都在，每個檔案都有步驟點名")
+            print(f"{name}: 點名的檔案都在，每個檔案都有步驟點名，連結的目標都存在")
         problems += found
 
     for problem in problems[: args.max_problems]:
