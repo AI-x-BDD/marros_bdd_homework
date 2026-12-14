@@ -28,4 +28,5 @@ description: 把還沒推的 commit 在本機壓縮好，交出內容和壓縮�
 
 1. WRITE 參照本 skill 的 `templates/壓縮結果.example.md`，照 `templates/壓縮結果.md` 把 Phase 1 Step 1 的分組和 Phase 2 Step 2 交回的備份分支寫成壓縮結果，存進 Phase 2 Step 1 的暫存資料夾，讓使用者決定推不推之前，看得到每組併了哪些舊 commit、為什麼，和要還原時用的備份分支。
 2. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查壓縮後的 commit 和壓縮結果。
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - 如果分組不符合 `rules/壓縮的分組.md`，就把不符合的地方和壓縮結果交給使用者，到此結束。
+   - 如果壓縮結果不符合 `templates/` 底下的樣板，就回到 Phase 3 Step 1。
