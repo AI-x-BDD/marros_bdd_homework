@@ -263,6 +263,12 @@ flowchart TD
   - 不得自行產出交付物。
   - 不得依照接手 skill 的標準，重做該 skill 做過的檢查。
     - 反例：再判斷一次每一項做得對不對。
+  - 接手 skill 交回做不下去的原因或待決定的事、都交給同一個去向時，以「接手 skill 依照它自己的子情境交回」為條件。
+    - 不得以例子列舉接手 skill 的這些子情境。
+    - 反例：在子情境底下逐一列出各個子 skill 何時交回。
+    - 去向不同時，依照交回的內容，各寫一個子情境。
+      - 例：交回修改建議時，回到前面的步驟。
+      - 例：交回無法解決的原因時，交給使用者。
   - 交給 derive 的前後，不得將同一份產出再交給該 derive 會交給的 form。
     - 例外：要 form 做的是另一件事。
   - 不得替接手的 skill 先做該 skill 依自身標準做的設計。
@@ -281,6 +287,7 @@ flowchart TD
 - 理由：
   - orchestrator 只管組合；產出的標準與設計留在接手的 skill。
   - 交接的檢查只看是否交齊。
+  - 接手 skill 何時交回，寫在它自己的子情境中；orchestrator 再列舉一份，接手 skill 增減子情境時，兩份就對不上。
   - orchestrator 先替接手的 skill 設計，接手的 skill 依自身標準又設計一次，兩份對不上就須重做。
   - 抽取與成形切開，各自的標準只寫在一處。
   - derive 交給 form 寫過的內容，不再寫一次。
@@ -290,6 +297,7 @@ flowchart TD
 - 情境：一個出版書稿的 skill，它是 orchestrator。
   - 符合：交給校對後，只檢查每一章都交回了，就交給排版。
   - 符合：錯字由校對的 skill 依自身的標準檢查。
+  - 符合：校對的 skill 交回做不下去的原因時，以它自己的子情境為條件，交給使用者。
 
 ```markdown
 1. DELEGATE 執行本 skill 的 [`skills/proofread/SKILL.md`](skills/proofread/SKILL.md)。
@@ -297,7 +305,8 @@ flowchart TD
    - 交回：校對好的書稿
 2. THINK 檢查每一章都交回了校對好的版本。
    - 對照：書稿的目錄
-   - 如果有章節未交回，就帶著那幾章回到 Phase 1 Step 1。
+   - 如果校對的 skill 依照它自己的子情境交回、到此結束，就將交回的事交給使用者，到此結束。
+   - 如果前面以外、有章節未交回，就帶著那幾章回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
    - 交回：排好版的 PDF
@@ -308,13 +317,19 @@ flowchart TD
 - 情境：同一個 orchestrator。
   - 違反：收回校對好的書稿後，自行逐字再校一遍。
   - 後果：校對的 skill 已依自身的標準檢查過，這一遍只是多讀一次整本書。
+  - 違反：交回做不下去的原因時，列舉校對的 skill 何時交回。
+  - 後果：校對的 skill 之後新增「缺字型檔」也交回時，列舉中沒有它，就被當成章節未交回，重跑一次校對。
 
 ```markdown
 1. DELEGATE 執行本 skill 的 [`skills/proofread/SKILL.md`](skills/proofread/SKILL.md)。
    - 輸入：書稿
    - 交回：校對好的書稿
 2. THINK 逐字再校一遍校對好的書稿，找出漏改的錯字。
-   - 如果有漏改的錯字，就帶著那幾處回到 Phase 1 Step 1。
+   - 如果校對的 skill 交回做不下去的原因，就將原因交給使用者，到此結束。
+     - 例：原稿缺頁。
+     - 例：原稿不是可讀的檔案。
+     - 例：作者的批註與編輯的修改衝突。
+   - 如果前面以外、有漏改的錯字，就帶著那幾處回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
    - 交回：排好版的 PDF
