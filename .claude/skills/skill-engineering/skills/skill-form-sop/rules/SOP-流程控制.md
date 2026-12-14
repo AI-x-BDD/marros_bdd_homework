@@ -1,13 +1,45 @@
-# Rule 1 - 回頭寫在做判斷的 THINK，並寫明條件和去向
+# 規則的分工
+
+```mermaid
+flowchart TD
+  F["流程的控制"] --> B["回頭"]
+  F --> A["詢問使用者"]
+  F --> D["DELEGATE"]
+  F --> C["檢查"]
+  F --> O["skill 的角色"]
+  B --> B1["一般的回頭"]
+  B --> B2["跨越收不回的動作"]
+  B1 --> R1["Rule 1：寫明條件與去向"]
+  B2 --> R9["Rule 9：不回頭，到此結束"]
+  A --> R2["Rule 2：中途不詢問"]
+  D --> D1["寫法"]
+  D --> D2["執行者"]
+  D1 --> R3["Rule 3：寫明交給誰、交回什麼"]
+  D2 --> R8["Rule 8：由同一個代理執行"]
+  C --> C1["交回之後"]
+  C --> C2["交付之前"]
+  C --> C3["對照的範圍"]
+  C1 --> R5["Rule 5：交回後一定檢查"]
+  C2 --> R4["Rule 4：最後一步是檢查"]
+  C3 --> R6["Rule 6：rules、templates 與依照的檔案"]
+  O --> R7["Rule 7：各角色只做自己的事"]
+```
+
+# Rule 1 - 回頭寫在做判斷的 THINK，並寫明條件與去向
 
 - Level：MUST
-- 要回頭時，在做判斷的 THINK 步驟寫明條件和要回到的步驟。
-- 去向是會讓結果改變的那一步；重寫只會寫出同一份設計時，回到設計的那一步。
-- 理由：沒寫去向，代理不知道從哪裡重做；回到只會照抄設計的步驟，就會一直繞圈。
+- 要回頭時，在做判斷的 THINK 寫成子情境。
+  - 子情境寫明條件與要回到的步驟。
+- 去向是會使結果改變的步驟。
+  - 重寫只會寫出同一份設計時，回到設計的步驟。
+- 理由：
+  - 未寫去向，代理不知道從哪一步重做。
+  - 回到只會依樣抄寫設計的步驟，就會一直繞圈。
 
 ## Good Example
 
-- 一個畫設備狀態圖的 skill 檢查畫好的圖：寫明有走不出去的狀態時，回到列出轉換的那一步。
+- 情境：一個畫設備狀態圖的 skill，檢查畫好的圖。
+  - 符合：寫明有走不出去的狀態時，回到列出轉換的步驟。
 
 ```markdown
 3. THINK 檢查每個狀態都有往外的轉換。
@@ -16,60 +48,89 @@
 
 ## Bad Example
 
-- 同一步只說有問題就修正，沒寫回到哪一步重做。
+- 情境：同一步。
+  - 違反：只寫有問題就修正，未寫回到哪一步。
+  - 後果：代理不知道從哪一步重做，只在圖上補一條轉換，轉換清單仍缺這一條。
 
 ```markdown
 3. THINK 檢查每個狀態都有往外的轉換。
    - 如果有問題，就修正。
 ```
 
-# Rule 2 - SOP 從頭做到交付物，中途不停下來問使用者
+# Rule 2 - SOP 從頭做到交付物，中途不停下來詢問使用者
 
 - Level：MUST
-- SOP 裡沒有要等使用者回覆才往下的步驟；中間產物由代理自己研究、判斷後往下做，使用者看的是最後的交付物。
-- 不把問使用者藏進 THINK 或子情境，例如「如果拿不準，就問使用者」。
-- 理由：中途停下來問，代理就成了等指示的副駕駛，使用者得守在旁邊；中間產物代理研究得出來，使用者看最後的交付物就夠了。
+- SOP 從第一步做到交付物。
+  - Phase 之間的成果，由代理自行研究、判斷後往下做。
+  - 使用者只看最後的交付物。
+- SOP 中無等待使用者回覆才往下的步驟。
+  - 反例：在 THINK 或子情境中寫「如果拿不準，就詢問使用者」。
+- 理由：
+  - 中途停下來詢問，代理就成了等待指示的副駕駛。
+  - 使用者須守在旁邊。
+  - Phase 之間的成果，代理研究得出來；使用者看最後的交付物即可。
 
 ## Good Example
 
-- 一個寫資料庫遷移的 skill，從決定欄位一路做到在測試資料庫套用過，中途不問；欄位是代理照規則決定得了的中間產物。要不要套到正式資料庫由使用者決定，那是另一個子 skill。
+- 情境：一個寫資料庫遷移的 skill。
+  - 符合：從決定欄位一路做到在測試資料庫套用，中途不詢問。
+  - 符合：欄位是代理依照規則決定得了的成果。
+  - 符合：是否套用到正式資料庫由使用者決定，那是另一個子 skill。
 
 ```markdown
-1. THINK 依照本 skill 的 `rules/欄位的設計.md`，決定要加的欄位和預設值，讓舊資料不必回填也讀得出來。
-2. WRITE 把遷移寫成 `migrations/0007_加上會員等級.sql`，交給套用的那一步。
-3. DELEGATE 執行本 skill 的 `scripts/apply_migration.py`，傳入遷移腳本和測試資料庫的連線，交回套用的結果和結束碼。
-4. THINK 依 Phase 1 Step 3 交回的結束碼，檢查遷移在測試資料庫套用成功、舊資料都讀得出來。
+1. THINK 決定要新增的欄位與預設值。
+   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
+   - 目的：使舊資料不需回填也讀得出來
+2. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。
+   - 目的：交給套用的步驟
+3. DELEGATE 執行本 skill 的 [`scripts/apply_migration.py`](scripts/apply_migration.py)。
+   - 輸入：遷移腳本、測試資料庫的連線
+   - 交回：套用的結果、結束碼
+4. THINK 檢查遷移的套用。
+   - 對照：Phase 1 Step 3 交回的結束碼
+   - 檢查項目：
+     - 遷移在測試資料庫套用成功。
+     - 舊資料都讀得出來。
    - 如果套用失敗，就帶著錯誤回到 Phase 1 Step 2。
 ```
 
 ## Bad Example
 
-- 同一個 skill 決定欄位後，在 THINK 裡停下來問；使用者得守著回覆，遷移才寫得下去。
+- 情境：同一個 skill。
+  - 違反：決定欄位後，在 THINK 中停下來詢問。
+  - 後果：使用者須守著回覆，遷移才寫得下去。
 
 ```markdown
-1. THINK 依照本 skill 的 `rules/欄位的設計.md`，決定要加的欄位和預設值，讓舊資料不必回填也讀得出來。
-2. THINK 列出要加的欄位，請使用者確認後才往下。
+1. THINK 決定要新增的欄位與預設值。
+   - 依照：本 skill 的 [`rules/欄位的設計.md`](rules/欄位的設計.md)
+   - 目的：使舊資料不需回填也讀得出來
+2. THINK 列出要新增的欄位，請使用者確認後才往下。
    - 如果使用者要修改，就回到 Phase 1 Step 1。
-3. WRITE 把遷移寫成 `migrations/0007_加上會員等級.sql`，交給套用的那一步。
+3. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。
+   - 目的：交給套用的步驟
 ```
 
-# Rule 3 - DELEGATE 寫明交給誰、要它交回什麼
+# Rule 3 - DELEGATE 寫明交給誰、交回什麼
 
 - Level：MUST
-- 寫出交給哪個 script 或 skill。
-- 寫出要它交回什麼。
+- 主行寫出執行哪個腳本或 skill。
+- 「交回：」寫出要它交回什麼。
 
 ## Good Example
 
-- 一個升級套件的 skill 把跑測試交給 script，並寫明交回失敗的測試清單。
+- 情境：一個升級套件的 skill，將執行測試交給腳本。
+  - 符合：主行寫明腳本，標籤行寫明交回失敗的測試清單。
 
 ```markdown
-3. DELEGATE 交給 `scripts/run_tests.sh` 跑完整測試，交回失敗的測試清單。
+3. DELEGATE 以本 skill 的 [`scripts/run_tests.sh`](scripts/run_tests.sh) 執行完整測試。
+   - 交回：失敗的測試清單
 ```
 
 ## Bad Example
 
-- 同一步沒寫交給哪個 script，也沒寫要交回什麼。
+- 情境：同一步。
+  - 違反：未寫交給哪個腳本，也未寫要它交回什麼。
+  - 後果：代理自行挑了一支只跑單元測試的腳本，整合測試的失敗未被發現。
 
 ```markdown
 3. DELEGATE 交給腳本處理測試。
@@ -78,164 +139,258 @@
 # Rule 4 - 最後一個 Phase 的最後一步，是對照規則或設計檢查交付物的 THINK
 
 - Level：SHOULD
-- 交付前的最後一步是 THINK，對照規則或設計逐條檢查交付物。
+- 交付前的最後一步是 THINK。
+  - 對照規則或設計，逐條檢查交付物。
 - 理由：這是交付前最後一道關卡，使用者拿到的交付物都對照過規則或設計。
 
 ## Good Example
 
-- 一個寫 API 文件的 skill 寫完文件，最後一步對照程式裡的路由檢查。
+- 情境：一個寫 API 文件的 skill。
+  - 符合：寫完文件，最後一步對照程式中的路由檢查。
 
 ```markdown
-3. WRITE 把端點說明寫進 `docs/api.md`。
-4. THINK 對照程式裡的路由，逐條檢查 `docs/api.md`。
+3. WRITE 將端點說明寫入 `docs/api.md`。
+   - 目的：交給呼叫 API 的開發者
+4. THINK 逐條檢查 `docs/api.md`。
+   - 對照：程式中的路由
    - 如果有端點漏寫或參數不符，就回到 Phase 1 Step 3。
 ```
 
 ## Bad Example
 
-- 同一段流程寫完就結束，交付的文件沒有對照過路由。
+- 情境：同一段流程。
+  - 違反：寫完文件就結束。
+  - 後果：交付的文件未對照過路由，漏寫的端點交到開發者手上。
 
 ```markdown
-3. WRITE 把端點說明寫進 `docs/api.md`。
+3. WRITE 將端點說明寫入 `docs/api.md`。
+   - 目的：交給呼叫 API 的開發者
 ```
 
-# Rule 5 - DELEGATE 交回的成果，自己檢查過才往下用
+# Rule 5 - DELEGATE 交回的成果，檢查後才往下使用
 
 - Level：MUST
-- DELEGATE 的下一步是 THINK，對照這個 skill 自己的需求或設計，檢查交回的成果。
-- 接連幾個 DELEGATE 交回的成果彼此不用時，由緊接在後的同一步 THINK 一起檢查。
-- 接手的 skill 自己檢查過，也不省掉這一步。
-- 理由：檢查的責任不外包；交回的成果要往下用、要交給使用者，出錯時負責的是委派的一方。彼此不用的成果放到同一步檢查，沒有哪一個是沒檢查就拿去用的。
+- DELEGATE 的下一步是 THINK，檢查交回的成果。
+  - 對照：本 skill 自己的需求或設計。
+- 接連幾個 DELEGATE 交回的成果彼此不使用時，由緊接在後的同一步 THINK 一起檢查。
+- 接手的 skill 自己檢查過，也不得省略這一步。
+- 理由：
+  - 檢查的責任不外包。
+  - 交回的成果會往下使用，也會交給使用者；出錯時負責的是委派的一方。
+  - 彼此不使用的成果放在同一步檢查，每一個都在檢查後才被使用。
 
 ## Good Example
 
-- 一個寫發布說明的 skill 把英文版和日文版的翻譯各交給翻譯文件的 skill；兩個譯本彼此不用，拿回後由同一步對照中文版一起檢查。
+- 情境：一個寫發布說明的 skill，將英文版與日文版的翻譯各交給翻譯文件的 skill。
+  - 符合：兩個譯本彼此不使用，拿回後由同一步對照中文版一起檢查。
 
 ```markdown
-4. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回英文版。
-5. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回日文版。
-6. THINK 對照中文版，檢查英文版和日文版的每個條目都譯到了。
-   - 如果英文版有漏的，就帶著漏掉的條目回到 Phase 1 Step 4。
-   - 如果日文版有漏的，就帶著漏掉的條目回到 Phase 1 Step 5。
+4. DELEGATE 執行同一層的 [`../translate-doc/SKILL.md`](../translate-doc/SKILL.md)。
+   - 輸入：發布說明
+   - 交回：英文版
+5. DELEGATE 執行同一層的 [`../translate-doc/SKILL.md`](../translate-doc/SKILL.md)。
+   - 輸入：發布說明
+   - 交回：日文版
+6. THINK 檢查英文版與日文版的每個條目都已翻譯。
+   - 對照：中文版
+   - 如果英文版有漏譯，就帶著漏譯的條目回到 Phase 1 Step 4。
+   - 如果前面以外、日文版有漏譯，就帶著漏譯的條目回到 Phase 1 Step 5。
 ```
 
 ## Bad Example
 
-- 同一段流程拿到兩個譯本就往下用；有沒有漏譯，全靠接手的 skill。
+- 情境：同一段流程。
+  - 違反：拿到兩個譯本就往下使用。
+  - 後果：是否漏譯全靠接手的 skill；日文版漏譯的條目直接發布。
 
 ```markdown
-4. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回英文版。
-5. DELEGATE 執行同一層的 `../translate-doc/SKILL.md`，把發布說明交給它，交回日文版。
+4. DELEGATE 執行同一層的 [`../translate-doc/SKILL.md`](../translate-doc/SKILL.md)。
+   - 輸入：發布說明
+   - 交回：英文版
+5. DELEGATE 執行同一層的 [`../translate-doc/SKILL.md`](../translate-doc/SKILL.md)。
+   - 輸入：發布說明
+   - 交回：日文版
 ```
 
-# Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/`、`templates/` 和產出照的其他 skill 檔案
+# Rule 6 - 對照 skill 自己規則的檢查，同時看 `rules/`、`templates/` 與產出依照的其他 skill 檔案
 
 - Level：MUST
-- 檢查步驟要對照這個 skill 自己的規則時，寫成對照 `rules/` 和 `templates/` 底下的全部檔案，不只寫 `rules/`。
-- 這個 skill 還沒有 `templates/` 時，也照樣寫。
-- 步驟照 `SOP-按需載入.md` Rule 2，依照其他 skill 的規則或樣板決定或寫出這個 skill 的產出時，檢查也寫上那幾份；找出問題後交給那個 skill 去改的不算。
-- 理由：產出檔的結構可能從 RuleFile 搬進樣板；只看 `rules/` 的檢查，結構一搬走就不再檢查，也沒有人會發現。產出照的其他 skill 檔案不在這個 skill 的資料夾，只寫 `rules/` 和 `templates/`，它們也就沒人檢查；找出問題後交給其他 skill 去改的，由那個 skill 照它的標準檢查，再寫進這裡就是 Rule 7 說的重做檢查。
+- 檢查步驟對照本 skill 的規則時，「對照：」寫成 `rules/` 與 `templates/` 底下的全部檔案。
+  - 本 skill 尚無 `templates/` 時，也同樣寫上。
+  - 反例：只寫 `rules/`。
+- 步驟依照其他 skill 的規則或樣板產出時，「對照：」也寫上那幾份檔案。
+  - 依據：[`SOP-按需載入.md`](SOP-按需載入.md) Rule 2。
+  - 例外：找出問題後交給該 skill 修改的檔案，不得寫上。
+- 理由：
+  - 產出檔的結構可能從 RuleFile 移入樣板；只看 `rules/` 的檢查，在結構移走後就不再檢查。
+  - 產出依照的其他 skill 檔案，不在本 skill 的資料夾；只寫 `rules/` 與 `templates/`，就無人檢查。
+  - 交給其他 skill 修改的檔案，由該 skill 依自身的標準檢查；寫進這裡，就是 Rule 7 所說的重做檢查。
 
 ## Good Example
 
-- 一個寫面試評估的 skill 的最後一步：同時對照 `rules/` 和 `templates/`，評估表少了一個區塊也檢查得出來。
+- 情境：一個寫面試評估的 skill，最後一步。
+  - 符合：同時對照 `rules/` 與 `templates/`，評估表少了一個區塊也檢查得出來。
 
 ```markdown
-3. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查面試評估。
+3. THINK 逐條檢查面試評估。
+   - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - 如果有不符合的，就回到點名那份檔案的步驟。
 ```
 
 ## Bad Example
 
-- 同一步只對照 `rules/`；評估表的區塊寫在 `templates/面試評估.md`，少了一個區塊也檢查不出來。
+- 情境：同一步。
+  - 違反：只對照 `rules/`。
+  - 後果：評估表的區塊寫在 `templates/面試評估.md`，少了一個區塊也檢查不出來。
 
 ```markdown
-3. THINK 對照本 skill `rules/` 底下的全部 RuleFile，逐條檢查面試評估。
+3. THINK 逐條檢查面試評估。
+   - 對照：本 skill [`rules/`](rules/) 底下的全部 RuleFile
    - 如果有不符合的，就回到點名那份 RuleFile 的步驟。
 ```
 
-# Rule 7 - orchestrator 只組合 skill；抽取和成形分開的工作，由 derive 交給 form；同一個動作只做一次
+# Rule 7 - orchestrator 只組合 skill；抽取與成形分開的工作，由 derive 交給 form；同一個動作只做一次
 
 - Level：MUST
-- orchestrator 是專門組合其他 skill 的 skill：決定交給哪個 skill、交什麼，對照交給接手的 skill 的每一項，檢查每一項都交回了對應的成果。
-  - 接手的 skill 的規則也要求每一項都有對應的成果時，這個交接的檢查照樣做，不算重做檢查。
-  - 不自己產出交付物。
-  - 不照接手的 skill 的標準，重做它做過的檢查，例如再判斷一次每一項做得對不對。
-  - 不在交給 derive 的前後，又把同一份產出交給它會交給的 form，除非要 form 做的是另一件事。
-  - 不替接手的 skill 先做它照自己的標準做的設計，例如先替排版的 skill 定好版面；交給它的是要它做到的事，怎麼做到由它決定。
-- 一件工作分成抽取和成形兩段時，拆成 derive 和 form 一對 skill：
-  - derive 從目標抽取、整理出要寫的內容，交給 form 寫，收回後做自己那一段，例如把步驟改為點名寫好的檔案；不自己寫 form 管的產出，也不重做 form 的檢查。
-  - form 照自己的標準，把交來的內容寫成一種產出，檢查過再交回；不決定要寫什麼內容、寫完交給誰。
-- 工作沒有抽取和成形之分的 skill，不拆成 derive 和 form。
-- 理由：orchestrator 只管組合，產出的標準和設計留在接手的 skill，交接的檢查只看有沒有交齊；orchestrator 先替它設計，它照自己的標準又設計一次，兩份對不上就得重做。抽取和成形切開，各自的標準只寫在一處，derive 交給 form 寫過的，也不再寫一次。
+- orchestrator 是專門組合其他 skill 的 skill。
+  - 決定交給哪個 skill、交付什麼。
+  - 對照交給接手 skill 的每一項，檢查每一項都交回了對應的成果。
+    - 接手 skill 的規則也要求每一項有對應的成果時，這個交接的檢查仍然做，不算重做檢查。
+  - 不得自行產出交付物。
+  - 不得依照接手 skill 的標準，重做該 skill 做過的檢查。
+    - 反例：再判斷一次每一項做得對不對。
+  - 交給 derive 的前後，不得將同一份產出再交給該 derive 會交給的 form。
+    - 例外：要 form 做的是另一件事。
+  - 不得替接手的 skill 先做該 skill 依自身標準做的設計。
+    - 反例：先替排版的 skill 定好版面。
+    - 交給接手 skill 的是要它做到的事；如何做到，由它決定。
+- 一件工作分成抽取與成形兩段時，拆成 derive 與 form 一對 skill。
+  - derive 從目標抽取、整理出要寫的內容，交給 form 撰寫。
+    - 收回後，做自己的那一段。
+      - 例：將步驟改為點名寫好的檔案。
+    - 不得自行撰寫 form 管的產出。
+    - 不得重做 form 的檢查。
+  - form 依照自身的標準，將交來的內容寫成一種產出，檢查後交回。
+    - 不得決定要寫什麼內容。
+    - 不得決定寫完交給誰。
+- 工作不分抽取與成形的 skill，不得拆成 derive 與 form。
+- 理由：
+  - orchestrator 只管組合；產出的標準與設計留在接手的 skill。
+  - 交接的檢查只看是否交齊。
+  - orchestrator 先替接手的 skill 設計，接手的 skill 依自身標準又設計一次，兩份對不上就須重做。
+  - 抽取與成形切開，各自的標準只寫在一處。
+  - derive 交給 form 寫過的內容，不再寫一次。
 
 ## Good Example
 
-- 一個出版書稿的 skill：外層的 orchestrator 交給校對，只檢查每一章都交回了，就交給排版；錯字由校對的 skill 照它的標準檢查。
+- 情境：一個出版書稿的 skill，它是 orchestrator。
+  - 符合：交給校對後，只檢查每一章都交回了，就交給排版。
+  - 符合：錯字由校對的 skill 依自身的標準檢查。
 
 ```markdown
-1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
-2. THINK 對照書稿的目錄，檢查每一章都交回了校對好的版本。
-   - 如果有章節沒交回，就帶著那幾章回到 Phase 1 Step 1。
-3. DELEGATE 執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
+1. DELEGATE 執行本 skill 的 [`skills/proofread/SKILL.md`](skills/proofread/SKILL.md)。
+   - 輸入：書稿
+   - 交回：校對好的書稿
+2. THINK 檢查每一章都交回了校對好的版本。
+   - 對照：書稿的目錄
+   - 如果有章節未交回，就帶著那幾章回到 Phase 1 Step 1。
+3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
+   - 輸入：校對好的書稿
+   - 交回：排好版的 PDF
 ```
 
 ## Bad Example
 
-- 同一個 orchestrator 收回校對好的書稿後，自己逐字再校一遍；校對的 skill 已經照它的標準檢查過，這一遍只是多讀一次整本書。
+- 情境：同一個 orchestrator。
+  - 違反：收回校對好的書稿後，自行逐字再校一遍。
+  - 後果：校對的 skill 已依自身的標準檢查過，這一遍只是多讀一次整本書。
 
 ```markdown
-1. DELEGATE 執行本 skill 的 `skills/proofread/SKILL.md`，把書稿交給它，交回校對好的書稿。
+1. DELEGATE 執行本 skill 的 [`skills/proofread/SKILL.md`](skills/proofread/SKILL.md)。
+   - 輸入：書稿
+   - 交回：校對好的書稿
 2. THINK 逐字再校一遍校對好的書稿，找出漏改的錯字。
    - 如果有漏改的錯字，就帶著那幾處回到 Phase 1 Step 1。
-3. DELEGATE 執行本 skill 的 `skills/typeset/SKILL.md`，把校對好的書稿交給它，交回排好版的 PDF。
+3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
+   - 輸入：校對好的書稿
+   - 交回：排好版的 PDF
 ```
 
-# Rule 8 - 交給其他 skill 時由同一個代理照做，只有好幾件獨立的工作才開子代理
+# Rule 8 - 交給其他 skill 時由同一個代理執行，只有多件獨立的工作才開子代理
 
 - Level：MUST
-- 把工作交給其他 skill 時，DELEGATE 寫「執行本 skill 的 `skills/<名稱>/SKILL.md`」或「執行同一層的 `../<名稱>/SKILL.md`」，不寫「開子代理」。
-- 只有同時處理好幾件各自獨立的工作時才開子代理，一件開一個，各在自己的工作副本上做；開子代理的步驟寫明這個理由。
-- 理由：同一個代理讀那份 SKILL.md，照它的 SOP 做完，再回到交辦它的 skill 的下一步；前面定好的決定接得上，讀過的檔案也不必重讀。子 skill 寫的「本 skill」，指那份 SKILL.md 所在的資料夾，它最後的檢查對照的是自己的 `rules/` 和 `templates/`，不會混到交辦它的 skill 的規則。好幾件獨立的工作各在自己的工作副本上，不會改到同一份檔案。
+- 將工作交給其他 skill 時，主行寫成下列兩種之一：
+  - 「執行本 skill 的 `skills/<名稱>/SKILL.md`」。
+  - 「執行同一層的 `../<名稱>/SKILL.md`」。
+  - 反例：「開子代理執行…」。
+- 同時處理多件各自獨立的工作時，才開子代理。
+  - 一件工作開一個子代理。
+  - 每個子代理在自己的工作副本上做。
+  - 開子代理的步驟寫明這個理由。
+- 理由：
+  - 同一個代理讀該 SKILL.md、依照該 SOP 做完，再回到交辦它的 skill 的下一步。
+  - 前面定好的決定接得上；讀過的檔案不需重讀。
+  - 子 skill 寫的「本 skill」，指該 SKILL.md 所在的資料夾。
+  - 子 skill 最後的檢查對照自己的 `rules/` 與 `templates/`，不會混入交辦它的 skill 的規則。
+  - 多件獨立的工作各在自己的工作副本上，不會改到同一份檔案。
 
 ## Good Example
 
-- 一個準備報稅的 skill，把收據分類交給子 skill：同一個代理讀分類的 SKILL.md 照做，Phase 1 Step 1 定好的扣除項目接得上，分類最後對照的是 `skills/sort-receipts/rules/`。
+- 情境：一個準備報稅的 skill，將收據分類交給子 skill。
+  - 符合：同一個代理讀分類的 SKILL.md 並執行。
+  - 符合：Phase 1 Step 1 定好的扣除項目接得上；分類最後對照的是 `skills/sort-receipts/rules/`。
 
 ```markdown
-2. DELEGATE 執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
+2. DELEGATE 執行本 skill 的 [`skills/sort-receipts/SKILL.md`](skills/sort-receipts/SKILL.md)。
+   - 輸入：今年的收據
+   - 交回：分好類的收據清單
 ```
 
 ## Bad Example
 
-- 同一步寫明開子代理；子代理重讀一遍收據，Phase 1 Step 1 定好的扣除項目，交辦這句話沒寫到，分類時就沒照著分。
+- 情境：同一步。
+  - 違反：寫明開子代理。
+  - 後果：子代理重讀一遍收據；Phase 1 Step 1 定好的扣除項目未寫進輸入，分類時未依照這些扣除項目。
 
 ```markdown
-2. DELEGATE 開子代理執行本 skill 的 `skills/sort-receipts/SKILL.md`，把今年的收據交給它，交回分好類的收據清單。
+2. DELEGATE 開子代理執行本 skill 的 [`skills/sort-receipts/SKILL.md`](skills/sort-receipts/SKILL.md)。
+   - 輸入：今年的收據
+   - 交回：分好類的收據清單
 ```
 
 # Rule 9 - 回頭會重做收不回的動作時，不回頭，到此結束
 
 - Level：MUST
-- 從檢查步驟要回到的步驟到這一步之間，做過收不回的動作時，例如改寫了分支、發布了版本、寄出了信，就不回頭。
-- 改成把問題和已經做出的結果交回給交辦它的 skill，沒有交辦它的 skill 時交給使用者，到此結束。
-- 理由：回頭重做，會把收不回的動作再做一次；已經做的那一次還在，兩次疊在一起，比原本的問題更難收拾。
+- 檢查步驟要回到的步驟與這一步之間，做過收不回的動作時，不得回頭。
+  - 例：改寫了分支、發布了版本、寄出了信。
+- 改為將問題與已做出的結果交回給交辦它的 skill，到此結束。
+  - 無交辦它的 skill 時，交給使用者。
+- 理由：
+  - 回頭重做，會將收不回的動作再做一次。
+  - 已做的那一次仍在，兩次疊在一起，比原本的問題更難收拾。
 
 ## Good Example
 
-- 一個發布套件的 skill，最後的檢查查到版號不符合規則；版本已經發布、收不回，就把問題交給使用者。
+- 情境：一個發布套件的 skill，最後的檢查查到版號不符合規則。
+  - 符合：版本已經發布、收不回，將問題交給使用者。
 
 ```markdown
-3. DELEGATE 執行本 skill 的 `scripts/publish.py`，傳入建好的套件和 Phase 1 Step 1 定的版號，交回發布的結果和結束碼。
-4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查發布的版本。
-   - 如果版號不符合 `rules/版號的規則.md`，就把不符合的地方和發布的版號交給使用者，到此結束。
+3. DELEGATE 執行本 skill 的 [`scripts/publish.py`](scripts/publish.py)。
+   - 輸入：建好的套件、Phase 1 Step 1 定的版號
+   - 交回：發布的結果、結束碼
+4. THINK 逐條檢查發布的版本。
+   - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
+   - 如果版號不符合 [`rules/版號的規則.md`](rules/版號的規則.md)，就將不符合的地方與發布的版號交給使用者，到此結束。
 ```
 
 ## Bad Example
 
-- 同一步不看收不回的動作，照樣回到點名那份檔案的步驟；回到 Phase 1 Step 1 改定版號，再走到 Phase 1 Step 3 又發布一次，套件庫多了一個版本，錯的那個還在。
+- 情境：同一步。
+  - 違反：不看收不回的動作，仍回到點名那份檔案的步驟。
+  - 後果：回到 Phase 1 Step 1 改定版號，走到 Phase 1 Step 3 又發布一次；套件庫多了一個版本，錯的那個仍在。
 
 ```markdown
-4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查發布的版本。
+4. THINK 逐條檢查發布的版本。
+   - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - 如果有不符合的，就回到點名那份檔案的步驟。
 ```
