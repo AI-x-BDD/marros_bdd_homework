@@ -3,7 +3,7 @@
 - Level：MUST
 - 流程只寫在 SKILL.md 的 `# SOP`；一個 skill 只有這一份 SOP，不另開 `sops/`，也不用入口表分派好幾份 SOP。
 - 其他段落不寫流程或步驟。
-- 理由：agent 照 `# SOP` 做事；流程分散在別處，就會漏做或做兩次。只有一份 SOP，這個 skill 的 `rules/`、`templates/` 就都是它要用的，最後的檢查不會讀到別份 SOP 的檔案。
+- 理由：代理照 `# SOP` 做事；流程分散在別處，就會漏做或做兩次。只有一份 SOP，這個 skill 的 `rules/`、`templates/` 就都是它要用的，最後的檢查不會讀到別份 SOP 的檔案。
 
 ## Good Example
 
