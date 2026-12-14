@@ -8,9 +8,9 @@ description: 交出 Mermaid 類別圖，以及依照這張類別圖寫好的程�
 ## Phase 1 -- 涵蓋每項需求的類別圖
 
 1. DELEGATE 執行本 skill 的 [`skills/design-class-diagram/SKILL.md`](skills/design-class-diagram/SKILL.md)。
+   - 目的：使寫程式之前，先定好本次的類別如何組織
    - 輸入：需求
    - 交回：寫好的類別圖檔
-   - 目的：使寫程式之前，先定好本次的類別如何組織
 2. THINK 檢查 Phase 1 Step 1 交回的類別圖。
    - 對照：
      - 需求
@@ -23,12 +23,12 @@ description: 交出 Mermaid 類別圖，以及依照這張類別圖寫好的程�
 ## Phase 2 -- 類別圖，以及與類別圖一致的程式
 
 1. DELEGATE 執行本 skill 的 [`skills/build-from-class-diagram/SKILL.md`](skills/build-from-class-diagram/SKILL.md)。
+   - 目的：使類別圖的設計落實到程式中
    - 輸入：Phase 1 Step 1 交回的類別圖檔
    - 交回：
      - 與類別圖一致的程式
      - 判斷過每一項的比對結果
      - 做不下去時，改為交回原因
-   - 目的：使類別圖的設計落實到程式中
 2. THINK 檢查 Phase 2 Step 1 交回的比對結果。
    - 檢查項目：
      - 比對結果中仍列出的每一項，都寫明了理由。

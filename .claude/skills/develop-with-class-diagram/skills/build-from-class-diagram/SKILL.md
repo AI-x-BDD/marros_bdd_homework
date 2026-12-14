@@ -8,8 +8,8 @@ description: 將 Mermaid 類別圖寫成與它一致的程式，附上判斷過�
 ## Phase 1 -- 與類別圖一致的程式，以及判斷過每一項的比對結果
 
 1. WRITE 依照交來的類別圖，在程式中新增、修改、刪除類別。
-   - 依照：本 skill 的 [`rules/按圖施工.md`](rules/按圖施工.md)
    - 目的：使類別圖的設計落實到程式中
+   - 依照：本 skill 的 [`rules/按圖施工.md`](rules/按圖施工.md)
 2. DELEGATE 執行本 skill 的 [`scripts/check_code_against_diagram.py`](scripts/check_code_against_diagram.py)。
    - 輸入：
      - 交來的類別圖檔
