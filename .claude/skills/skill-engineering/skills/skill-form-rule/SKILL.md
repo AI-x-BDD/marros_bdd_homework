@@ -38,7 +38,9 @@ description: 將使用者或其他 skill 交來的規則，寫成每條都附好
    - 如果外觀 skill 尚無 `詞彙表.md`，就依照樣板新增。
 7. DELEGATE 執行本 skill 的 [`scripts/check_rulefile_structure.py`](scripts/check_rulefile_structure.py)。
    - 輸入：寫好的 RuleFile
-   - 交回：不符合骨架結構的地方、結束碼
+   - 交回：
+     - 不符合骨架結構的地方
+     - 結束碼
 8. THINK 逐條檢查寫好的 RuleFile 與詞彙表。
    - 對照：
      - Phase 1 Step 7 交回的結構問題

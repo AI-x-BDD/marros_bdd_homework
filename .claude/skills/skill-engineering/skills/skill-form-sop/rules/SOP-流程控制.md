@@ -84,8 +84,12 @@ flowchart TD
 2. WRITE 將遷移寫成 `migrations/0007_加上會員等級.sql`。
    - 目的：交給套用的步驟
 3. DELEGATE 執行本 skill 的 [`scripts/apply_migration.py`](scripts/apply_migration.py)。
-   - 輸入：遷移腳本、測試資料庫的連線
-   - 交回：套用的結果、結束碼
+   - 輸入：
+     - 遷移腳本
+     - 測試資料庫的連線
+   - 交回：
+     - 套用的結果
+     - 結束碼
 4. THINK 檢查遷移的套用。
    - 對照：Phase 1 Step 3 交回的結束碼
    - 檢查項目：
@@ -326,7 +330,7 @@ flowchart TD
 - 同時處理多件各自獨立的工作時，才開子代理。
   - 一件工作開一個子代理。
   - 每個子代理在自己的工作副本上做。
-  - 開子代理的步驟寫明這個理由。
+  - 開子代理的步驟，在「目的：」寫明這個理由。
 - 理由：
   - 同一個代理讀該 SKILL.md、依照該 SOP 做完，再回到交辦它的 skill 的下一步。
   - 前面定好的決定接得上；讀過的檔案不需重讀。
@@ -376,8 +380,12 @@ flowchart TD
 
 ```markdown
 3. DELEGATE 執行本 skill 的 [`scripts/publish.py`](scripts/publish.py)。
-   - 輸入：建好的套件、Phase 1 Step 1 定的版號
-   - 交回：發布的結果、結束碼
+   - 輸入：
+     - 建好的套件
+     - Phase 1 Step 1 定的版號
+   - 交回：
+     - 發布的結果
+     - 結束碼
 4. THINK 逐條檢查發布的版本。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - 如果版號不符合 [`rules/版號的規則.md`](rules/版號的規則.md)，就將不符合的地方與發布的版號交給使用者，到此結束。
