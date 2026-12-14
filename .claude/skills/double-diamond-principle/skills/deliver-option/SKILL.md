@@ -12,7 +12,7 @@ description: 把 feature 檔裡選定的方案試做、做成正式的程式，s
 3. THINK 依照同一層的 `../judge-requester-input/rules/回頭的時機.md`，檢查 Phase 1 Step 2 試做的結果行不行得通。
    - 如果選定的方案行不通，就把要另想方案的原因交回給交辦它的 skill，到此結束。
    - 如果行不通是因為問題本身沒弄清楚，就把要重新界定問題的原因交回給交辦它的 skill，到此結束。
-4. DELEGATE 把選定的方案和 feature 檔的 scenario 交給專案自己的開發流程，做成正式的程式，交回每個 scenario 的測試結果。
+4. DELEGATE 把選定的方案和 feature 檔的 scenario 交給專案自己的開發流程，做成正式的程式，scenario 以外的新點子不做，交回每個 scenario 的測試結果。
 5. THINK 對照 feature 檔的 scenario，檢查 Phase 1 Step 4 交回的測試結果。
    - 如果有 scenario 沒有對應的測試、沒跑過或沒通過，就回到 Phase 1 Step 4。
    - 如果做的時候發現 brief 的問題定義錯了或漏了，就把要重新界定問題的原因交回給交辦它的 skill，到此結束。

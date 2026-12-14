@@ -7,19 +7,19 @@ description: 用雙鑽石（Double Diamond：Discover、Define、Develop、Deliv
 
 ## Phase 1 -- 走到要需求方拍板或交付完成的需求，和給需求方的階段檢查
 
-1. DELEGATE 依 Phase 1 Step 2 帶回的原因、發現的結果或缺的地方，沒帶回時依需求方這次的話和這個需求的 feature 檔「階段」，執行本 skill 底下對應的子 skill，把需求的原文、feature 檔、需求方這次的話和帶回的那一項交給它，交回它的成果，讓每個階段只讀它自己的那一份 SOP。
+1. DELEGATE 依 Phase 1 Step 2 帶回的原因、發現的結果或缺的成果，沒帶回時依需求方這次的話和這個需求的 feature 檔「階段」，執行本 skill 底下對應的子 skill，把需求的原文、feature 檔、需求方這次的話和帶回的那一項交給它，交回它的成果，讓每個階段只讀它自己的那一份 SOP。
    - 如果只載入本 skill、還沒給需求，就不交給子 skill，回一句本 skill 已生效，之後在新需求開工前、做到一半發現問題不同或卡住、收到回饋，和要知道做到哪個階段時會用到，到此結束。
    - 如果需求方問需求做到哪個階段，或接著做的需求已經交付完成、沒帶回饋，就執行 `skills/report-stage/SKILL.md`，交回階段檢查。
    - 如果需求已有 feature 檔，需求方這次的話還沒判斷過，就執行 `skills/judge-requester-input/SKILL.md`，交回記好需求方拍板的 feature 檔，或需求方這次的話和要回頭的原因。
-   - 如果帶回要重新界定問題或開新的一輪的原因，或沒帶回、需求還沒有 feature 檔或「階段」是發現或定義，就執行 `skills/discover-problem/SKILL.md`，交回發現的結果、深淺、要問需求方的問題，和要先問時的發現的階段檢查。
-   - 如果帶回不必先問的發現的結果，就執行 `skills/define-problem/SKILL.md`，交回寫好 brief、scenario 和「階段」的 feature 檔和定義的階段檢查，或要重新界定問題的原因。
-   - 如果帶回要另想方案的原因，或沒帶回、「階段」是發展，就執行 `skills/develop-options/SKILL.md`，交回方案和取捨、記好「方案」和「階段」的 feature 檔和發展的階段檢查，或要重新界定問題的原因。
-   - 如果沒帶回、「階段」是交付，就執行 `skills/deliver-option/SKILL.md`，交回每個 scenario 的測試結果、記成交付完成的 feature 檔和交付完成的階段檢查，或要回頭的原因。
-   - 如果帶回缺的地方，就交給交回它的那個子 skill，交回補好的成果。
-2. THINK 依照本 skill 的 `rules/關口的檢查.md`，對照 feature 檔的「階段」，檢查 Phase 1 Step 1 交回的成果過了這一關，讓需求只在過關之後往下一個階段走。
-   - 如果子 skill 交回要回頭的原因，或過了發現這一關、不必先問的發現的結果，就帶著它回到 Phase 1 Step 1。
-   - 如果 judge-requester-input 只交回需求方這次的話，或「階段」往下一關改了，就什麼都不帶，回到 Phase 1 Step 1。
-   - 如果過關要有的東西都齊了，只差需求方回答發現的問題、確認 brief 或選定方案，就把子 skill 交回的階段檢查交給需求方，到此結束。
-   - 如果交付完成，或 report-stage 交回階段檢查，就把階段檢查交給需求方，到此結束。
-   - 如果缺過關要有的東西，或有太早收斂的徵兆，就帶著缺的地方回到 Phase 1 Step 1。
-   - 如果子 skill 交回做不下去的原因，例如讀不到 feature 檔，就把原因和它檢查過的地方交給需求方，到此結束。
+   - 如果帶回要重新界定問題或開新的一輪的原因，或沒帶回、需求還沒有 feature 檔或「階段」是發現或定義，就執行 `skills/discover-problem/SKILL.md`，交回發現的結果、要問需求方的問題，和要先問時的發現的階段檢查。
+   - 如果帶回發現的結果，就執行 `skills/define-problem/SKILL.md`，交回寫好 brief、scenario 和「階段」的 feature 檔，和定義的階段檢查，或要重新界定問題的原因。
+   - 如果帶回要另想方案的原因，或沒帶回、「階段」是發展，就執行 `skills/develop-options/SKILL.md`，交回列好取捨和推薦的方案、記好「階段」的 feature 檔，和發展的階段檢查，或要重新界定問題的原因。
+   - 如果沒帶回、「階段」是交付，就執行 `skills/deliver-option/SKILL.md`，交回 scenario 全數通過、記成交付完成的 feature 檔，和交付完成的階段檢查，或要回頭的原因。
+   - 如果帶回缺的成果，就再執行交回它的那個子 skill，交回補好的成果。
+2. THINK 對照 Phase 1 Step 1 寫的成果，檢查子 skill 都交回了，讓需求只在這一關的成果交齊之後，才往下一個階段走。
+   - 如果缺了 Phase 1 Step 1 寫的成果，就帶著缺的成果回到 Phase 1 Step 1。
+   - 如果子 skill 交回要回頭的原因，就帶著原因回到 Phase 1 Step 1。
+   - 如果 discover-problem 交回發現的結果、沒附發現的階段檢查，就帶著發現的結果回到 Phase 1 Step 1。
+   - 如果 judge-requester-input 只交回需求方這次的話，或「階段」往下一關改成了發展或交付，就什麼都不帶，回到 Phase 1 Step 1。
+   - 如果只等需求方回答發現的問題、確認 brief 或選定方案，就把子 skill 交回的階段檢查交給需求方，到此結束。
+   - 如果 deliver-option 交回交付完成的階段檢查，或 report-stage 交回階段檢查，就把階段檢查交給需求方，到此結束。
