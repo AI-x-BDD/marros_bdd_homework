@@ -5,7 +5,7 @@ description: 照主幹開發（Trunk-Based Development）把程式碼改動小�
 
 # SOP
 
-## Phase 1 -- 整合進主幹或發布好的改動，或交給需求方審查、決定的事和待命的說明
+## Phase 1 -- 整合進主幹或發布好的改動和整合紀錄，或交給需求方審查、決定的事和待命的說明
 
 1. THINK 對照需求方這次的要求，判斷交代了要改什麼沒有，讓還不知道要改什麼時，不跑 git、不改檔案。
    - 如果還沒交代，就用一句話告訴需求方這個 skill 已經生效，會在開工前、進主幹前和進主幹後用到，到此結束。
@@ -22,4 +22,5 @@ description: 照主幹開發（Trunk-Based Development）把程式碼改動小�
    - 如果 reproduce-bug-on-trunk 交回主幹上修好它的 commit，或 merge-into-trunk 交回進了主幹的修正、這次要修的是已發布版本的 bug，就帶著那些 commit 回到 Phase 1 Step 2，帶到發布。
    - 如果 merge-into-trunk 交回同步之後建置失敗的 commit，就帶著它和失敗的輸出回到 Phase 1 Step 2，修好再送審。
    - 如果 merge-into-trunk 交回進了主幹，工作計畫裡還有沒進主幹的增量，就回到 Phase 1 Step 2。
+   - 如果要進主幹的都進了主幹、要發布的都發布了，就把交回的成果和整合紀錄交給需求方，整合紀錄附在回覆最後，到此結束。
    - 如果交回的成果缺了需求方要的部分，或交給了不對的子 skill，就帶著缺的地方回到 Phase 1 Step 2。

@@ -24,6 +24,6 @@ description: 交出照專案的方式進了主幹、主幹是綠的、分支收�
 5. THINK 依照同一層的 `../prepare-change-for-trunk/rules/主幹是紅的時.md`，檢查主幹是綠的。
    - 如果主幹是這次的 commit 弄壞的，就帶著那個 commit 和讓主幹回綠的做法回到 Phase 2 Step 3。
 6. WRITE 依照本 skill 的 `rules/收分支和worktree.md`，收掉合回主幹的短命分支和用完的 worktree，讓下一件事從最新的主幹開新的分支。
-7. WRITE 參照同一層的 `../prepare-change-for-trunk/templates/整合紀錄.example.md`，照 `../prepare-change-for-trunk/templates/整合紀錄.md` 的結構，在交來的整合紀錄補上同步、進主幹和之後的結果，附在回覆最後，讓需求方不必重看整段 session，就確認每一步真的做了。
+7. WRITE 參照同一層的 `../prepare-change-for-trunk/templates/整合紀錄.example.md`，照 `../prepare-change-for-trunk/templates/整合紀錄.md` 的結構，在交來的整合紀錄補上同步、進主幹和之後的結果，讓需求方不必重看整段 session，就確認每一步真的做了。
 8. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，和前面步驟點名的 `../prepare-change-for-trunk/` 底下的檔案，逐條檢查進主幹的改動和整合紀錄。
    - 如果有不符合的，就回到點名那份檔案的步驟。
