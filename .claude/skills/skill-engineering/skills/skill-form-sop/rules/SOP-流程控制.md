@@ -157,9 +157,10 @@
 # Rule 7 - orchestrator 只組合 skill；抽取和成形分開的工作，由 derive 交給 form；同一個動作只做一次
 
 - Level：MUST
-- orchestrator 是專門組合其他 skill 的 skill：決定交給哪個 skill、交什麼，檢查每一項都交出去也交回了。
+- orchestrator 是專門組合其他 skill 的 skill：決定交給哪個 skill、交什麼，對照交給接手的 skill 的每一項，檢查每一項都交回了對應的成果。
+  - 接手的 skill 的規則也要求每一項都有對應的成果時，這個交接的檢查照樣做，不算重做檢查。
   - 不自己產出交付物。
-  - 不照接手的 skill 的標準，重做它做過的檢查。
+  - 不照接手的 skill 的標準，重做它做過的檢查，例如再判斷一次每一項做得對不對。
   - 不在交給 derive 的前後，又把同一份產出交給它會交給的 form，除非要 form 做的是另一件事。
   - 不替接手的 skill 先做它照自己的標準做的設計，例如先替排版的 skill 定好版面；交給它的是要它做到的事，怎麼做到由它決定。
 - 一件工作分成抽取和成形兩段時，拆成 derive 和 form 一對 skill：
