@@ -9,17 +9,17 @@ description: 以一則依照 Conventional Commits 1.0.0 撰寫、存進 git 後�
 
 1. THINK 決定本次的 commit 依照專案的規定或規格撰寫。
    - 前提：本次對話尚未對照過專案的規定
+   - 目的：使訊息的寫法與使用者給的指示一致
    - 依照：同一層的 [`../commit-changes/rules/專案規定的對照.md`](../commit-changes/rules/專案規定的對照.md)
    - 對照：
      - `CLAUDE.md`、`AGENTS.md`、`CONTRIBUTING.md` 與 commitlint 這類設定檔中，專案的規定
      - 規格的標頭語法
-   - 目的：使訊息的寫法與使用者給的指示一致
    - 如果專案的規定與規格衝突、未寫明依照哪一邊，就不提交，將兩邊各自的要求交回給交辦它的 skill，到此結束。
 2. THINK 從歷史歸納出專案慣用的 scope 與寫法。
+   - 目的：作為本次撰寫訊息時依照歷史的依據
    - 輸入：
      - `git log -20 --format='%h %s'` 列出的標頭
      - `git log -3 --format=%B` 列出的全文
-   - 目的：作為本次撰寫訊息時依照歷史的依據
 
 ## Phase 2 -- 放進暫存區、判斷過破壞性變更的撤回的改動
 
@@ -27,20 +27,20 @@ description: 以一則依照 Conventional Commits 1.0.0 撰寫、存進 git 後�
    - 目的：避免 git 以它預設的 `Revert "..."` 訊息提交
    - 如果要撤回多則 commit，就一次傳入每一則的 SHA。
 2. THINK 判斷本次撤回是否為破壞性變更。
-   - 依照：同一層的 [`../commit-changes/rules/破壞性變更.md`](../commit-changes/rules/破壞性變更.md)
-   - 輸入：`git show <SHA>` 列出的訊息與改動
    - 目的：撤回已發布的功能時，使須跟著修改的人看得到
+   - 輸入：`git show <SHA>` 列出的訊息與改動
+   - 依照：同一層的 [`../commit-changes/rules/破壞性變更.md`](../commit-changes/rules/破壞性變更.md)
    - 如果本次撤回是破壞性變更，就決定它的標記方式。
 
 ## Phase 3 -- 提交好、存進 git 的訊息通過格式檢查的撤回 commit
 
 1. WRITE 將撤回 commit 的訊息寫入訊息檔。
+   - 目的：交給 Phase 3 Step 4 以 `git commit -F` 讀取
    - 依照：
      - 同一層的 [`../commit-changes/rules/訊息的寫法.md`](../commit-changes/rules/訊息的寫法.md)
      - 本 skill 的 [`rules/撤回的訊息.md`](rules/撤回的訊息.md)
    - 樣板：同一層的 [`../commit-changes/templates/commit訊息.md`](../commit-changes/templates/commit訊息.md)
    - 範例：同一層的 [`../commit-changes/templates/commit訊息.example.md`](../commit-changes/templates/commit訊息.example.md)
-   - 目的：交給 Phase 3 Step 4 以 `git commit -F` 讀取
 2. DELEGATE 執行同一層的 [`../commit-changes/scripts/check_commit_message.py`](../commit-changes/scripts/check_commit_message.py)。
    - 輸入：訊息檔
    - 交回：

@@ -8,8 +8,8 @@ description: 依照 Conventional Commits 1.0.0 提交、修正訊息或撤回的
 ## Phase 1 -- 依照規格提交、換好訊息或撤回的 commit，尚未要提交時的 commit 慣例，或逐則寫明哪裡不合規格的檢查結果
 
 1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill。
-   - 交回：子 skill 的成果
    - 目的：使每種情境只讀它自己的 SOP
+   - 交回：子 skill 的成果
    - 如果要將改動提交成 commit，或先載入本 skill、尚未要提交，就執行 [`skills/commit-changes/SKILL.md`](skills/commit-changes/SKILL.md)，交回提交好的 commit，或尚未要提交時的 commit 慣例。
      - 例：squash 成一則 commit。
      - 例：其他流程走到提交的那一步。

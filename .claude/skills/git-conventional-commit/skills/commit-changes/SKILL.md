@@ -9,17 +9,17 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
 
 1. THINK 決定本次的 commit 依照專案的規定或規格撰寫。
    - 前提：本次對話尚未對照過專案的規定
+   - 目的：使訊息的寫法與使用者給的指示一致
    - 依照：本 skill 的 [`rules/專案規定的對照.md`](rules/專案規定的對照.md)
    - 對照：
      - `CLAUDE.md`、`AGENTS.md`、`CONTRIBUTING.md` 與 commitlint 這類設定檔中，專案的規定
      - 規格的標頭語法
-   - 目的：使訊息的寫法與使用者給的指示一致
    - 如果專案的規定與規格衝突、未寫明依照哪一邊，就不提交，將兩邊各自的要求交回給交辦它的 skill，到此結束。
 2. THINK 從歷史歸納出專案慣用的型別、scope 與寫法。
+   - 目的：作為本次撰寫訊息時依照歷史的依據
    - 輸入：
      - `git log -20 --format='%h %s'` 列出的標頭
      - `git log -3 --format=%B` 列出的全文
-   - 目的：作為本次撰寫訊息時依照歷史的依據
    - 如果使用者尚未要提交，就將 commit 慣例與提醒交回給交辦它的 skill，到此結束。
      - 例：一開始就載入 git-conventional-commit。
      - commit 慣例包含 Phase 1 Step 1 決定依照的寫法，與這一步歸納的型別、scope 與寫法。
@@ -29,29 +29,29 @@ description: 將改動依照 Conventional Commits 1.0.0 分組，提交成存進
 ## Phase 2 -- 分好組、選好型別、判斷過破壞性變更的 commit 方案
 
 1. THINK 將改動分成一組或多組，每組列出它的檔案。
-   - 依照：本 skill 的 [`rules/commit的拆分.md`](rules/commit的拆分.md)
-   - 輸入：`git diff --staged`、`git status` 與 `git diff` 列出的改動
    - 目的：使每則 commit 只做一種型別的事
+   - 輸入：`git diff --staged`、`git status` 與 `git diff` 列出的改動
+   - 依照：本 skill 的 [`rules/commit的拆分.md`](rules/commit的拆分.md)
    - 如果無任何改動，就將無改動可提交的結果交回給交辦它的 skill，到此結束。
 2. THINK 替每一組選定型別。
-   - 依照：本 skill 的 [`rules/型別的選法.md`](rules/型別的選法.md)
    - 目的：使 CHANGELOG 與版號依照型別算得正確
+   - 依照：本 skill 的 [`rules/型別的選法.md`](rules/型別的選法.md)
 3. THINK 判斷每一組是否為破壞性變更。
-   - 依照：本 skill 的 [`rules/破壞性變更.md`](rules/破壞性變更.md)
    - 目的：使須跟著修改的人看得到破壞性變更
+   - 依照：本 skill 的 [`rules/破壞性變更.md`](rules/破壞性變更.md)
    - 如果這一組是破壞性變更，就決定它的標記方式。
 
 ## Phase 3 -- 每組各提交一則、存進 git 的訊息通過格式檢查的 commit
 
 1. WRITE 以 `git add <檔案>` 將尚未提交的下一組放進暫存區。
-   - 輸入：Phase 2 的 commit 方案
    - 目的：使這則 commit 只帶這一組的改動
+   - 輸入：Phase 2 的 commit 方案
    - 如果暫存區已有其他組的檔案，就先以 `git restore --staged <檔案>` 移出。
 2. WRITE 將這一組的訊息寫入訊息檔。
+   - 目的：交給 Phase 3 Step 5 以 `git commit -F` 讀取
    - 依照：本 skill 的 [`rules/訊息的寫法.md`](rules/訊息的寫法.md)
    - 樣板：本 skill 的 [`templates/commit訊息.md`](templates/commit訊息.md)
    - 範例：本 skill 的 [`templates/commit訊息.example.md`](templates/commit訊息.example.md)
-   - 目的：交給 Phase 3 Step 5 以 `git commit -F` 讀取
 3. DELEGATE 執行本 skill 的 [`scripts/check_commit_message.py`](scripts/check_commit_message.py)。
    - 輸入：
      - 訊息檔

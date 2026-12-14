@@ -8,16 +8,16 @@ description: 將型別或訊息寫錯的 commit，換成依照 Conventional Comm
 ## Phase 1 -- 通過格式檢查的新的訊息
 
 1. THINK 定出寫錯的地方，與正確的型別、破壞性變更的標記。
+   - 目的：作為新的訊息要修正的內容
+   - 輸入：`git show <SHA>` 列出的訊息與改動
    - 依照：
      - 同一層的 [`../commit-changes/rules/型別的選法.md`](../commit-changes/rules/型別的選法.md)
      - 同一層的 [`../commit-changes/rules/破壞性變更.md`](../commit-changes/rules/破壞性變更.md)
-   - 輸入：`git show <SHA>` 列出的訊息與改動
-   - 目的：作為新的訊息要修正的內容
 2. WRITE 將新的訊息寫入訊息檔。
+   - 目的：交給 Phase 3 Step 1 換掉寫錯的訊息
    - 依照：同一層的 [`../commit-changes/rules/訊息的寫法.md`](../commit-changes/rules/訊息的寫法.md)
    - 樣板：同一層的 [`../commit-changes/templates/commit訊息.md`](../commit-changes/templates/commit訊息.md)
    - 範例：同一層的 [`../commit-changes/templates/commit訊息.example.md`](../commit-changes/templates/commit訊息.example.md)
-   - 目的：交給 Phase 3 Step 1 換掉寫錯的訊息
 3. DELEGATE 執行同一層的 [`../commit-changes/scripts/check_commit_message.py`](../commit-changes/scripts/check_commit_message.py)。
    - 輸入：訊息檔
    - 交回：
@@ -34,12 +34,12 @@ description: 將型別或訊息寫錯的 commit，換成依照 Conventional Comm
 ## Phase 2 -- 判斷過能否自行改寫的寫錯的 commit
 
 1. THINK 判斷寫錯的 commit 能否自行改寫。
-   - 依照：本 skill 的 [`rules/改寫歷史的界線.md`](rules/改寫歷史的界線.md)
+   - 目的：使改寫不會換掉他人或使用者手上的 SHA
    - 輸入：
      - `git branch -r --contains <SHA>` 列出的結果
      - `git tag --contains <SHA>` 列出的結果
      - `git log --oneline <SHA>..HEAD` 列出的結果
-   - 目的：使改寫不會換掉他人或使用者手上的 SHA
+   - 依照：本 skill 的 [`rules/改寫歷史的界線.md`](rules/改寫歷史的界線.md)
    - 如果寫錯的 commit 已推上共用的分支或已發布，就不改寫，將哪一則、哪裡寫錯與 Phase 1 的新的訊息交回給交辦它的 skill，到此結束。
    - 如果前面以外、須等使用者同意才能改寫，就將 Phase 1 的新的訊息與改寫後 SHA 會跟著變的 commit 交回給交辦它的 skill，由使用者決定，到此結束。
 

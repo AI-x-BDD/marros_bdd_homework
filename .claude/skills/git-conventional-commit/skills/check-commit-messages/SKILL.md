@@ -17,11 +17,11 @@ description: 逐則寫明已經提交的 commit 的訊息哪裡不合 Convention
    - 對照：Phase 1 Step 1 交回的結束碼
    - 如果結束碼表示讀不到 commit，就將讀不到的 commit 或範圍與原因交回給交辦它的 skill，到此結束。
 3. THINK 將每則 commit 的問題與改法，逐則寫成檢查結果。
+   - 輸入：Phase 1 Step 1 交回的問題
    - 依照：
      - 同一層的 [`../commit-changes/rules/型別的選法.md`](../commit-changes/rules/型別的選法.md)
      - 同一層的 [`../commit-changes/rules/破壞性變更.md`](../commit-changes/rules/破壞性變更.md)
    - 對照：每則 commit 以 `git show <SHA>` 列出的改動
-   - 輸入：Phase 1 Step 1 交回的問題
    - 檢查項目：
      - 型別符合 commit 的改動。
      - 破壞性變更的標記符合 commit 的改動。
