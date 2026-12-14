@@ -22,13 +22,13 @@ flowchart TD
 
 ## Good Example
 
-- 情境：一個物流追蹤服務的分支合回 main 之後。
+- 情境：一個訂餐服務已推上 remote 的分支，合回 main 之後。
   - 符合：刪除本機與 remote 的分支。
 
 ```text
 git switch main
-git branch -d feature/eta-badge
-git push origin --delete feature/eta-badge
+git branch -d feature/menu-filter
+git push origin --delete feature/menu-filter
 ```
 
 ## Bad Example
@@ -37,7 +37,7 @@ git push origin --delete feature/eta-badge
   - 違反：留著分支，下一件事接著在上面做。
 
 ```text
-git switch feature/eta-badge    # 留著，下一件事接著在這條上做
+git switch feature/menu-filter    # 留著，下一件事接著在這條上做
 ```
 
 # Rule 2 - 代理自己開的 worktree，用完或未成功時移除
