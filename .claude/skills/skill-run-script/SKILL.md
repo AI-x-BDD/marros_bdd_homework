@@ -21,6 +21,9 @@ description: 執行 skill 的 `scripts/` 底下的 Python 腳本，交回腳本�
 3. THINK 檢查 Phase 1 Step 2 的執行是否因執行環境失敗。
    - 依照：本 skill 的 [`rules/執行環境的失敗.md`](rules/執行環境的失敗.md)
    - 對照：Phase 1 Step 1 選定的執行方式
-   - 如果 `uv run` 因執行環境失敗，就帶著本次的失敗回到 Phase 1 Step 1。
-   - 如果退路因執行環境失敗，就將試過的每種執行方式的指令與 stderr，作為腳本無法開始執行的原因，交回給交辦它的 skill，到此結束。
-   - 如果腳本已開始執行，就將 Phase 1 Step 2 交回的 stdout、stderr 與結束碼原樣交回給交辦它的 skill。
+   - if：`uv run` 因執行環境失敗
+     - then：帶著本次的失敗回到 Phase 1 Step 1。
+   - if：退路因執行環境失敗
+     - then：將試過的每種執行方式的指令與 stderr，作為腳本無法開始執行的原因，交回給交辦它的 skill，到此結束。
+   - if：腳本已開始執行
+     - then：將 Phase 1 Step 2 交回的 stdout、stderr 與結束碼原樣交回給交辦它的 skill。
