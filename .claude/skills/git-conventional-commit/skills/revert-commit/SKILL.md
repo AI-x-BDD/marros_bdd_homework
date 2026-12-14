@@ -21,9 +21,10 @@ description: 用一則照 Conventional Commits 1.0.0 寫、存進 git 後通過�
 
 1. WRITE 依照同一層的 `../commit-changes/rules/訊息的寫法.md` 和本 skill 的 `rules/撤回的訊息.md`，參照 `../commit-changes/templates/commit訊息.example.md`，複製 `../commit-changes/templates/commit訊息.md` 把撤回的訊息寫進暫存的訊息檔，讓 Phase 3 Step 4 用 `git commit -F` 讀它。
 2. DELEGATE 執行同一層的 `../commit-changes/scripts/check_commit_message.py`，傳入訊息檔，交回訊息不合格式、git 讀不到 trailer 的地方和結束碼。
-3. THINK 連同 Phase 3 Step 2 交回的問題，對照 Phase 2 Step 2、Phase 3 Step 1 點名的規則和樣板，和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查撤回的訊息檔。
+3. THINK 連同 Phase 3 Step 2 交回的問題，對照 Phase 1 Step 1、Phase 2 Step 2、Phase 3 Step 1 點名的規則和樣板，和本 skill `rules/`、`templates/` 底下的全部檔案，逐條檢查撤回的訊息檔。
    - 如果結束碼說讀不到訊息檔，就回到 Phase 3 Step 1 寫出訊息檔。
-   - 如果有不符合的，就回到點名那份檔案的步驟。
+   - 如果不符合 `../commit-changes/rules/破壞性變更.md`，就回到 Phase 2 Step 2。
+   - 如果只不符合其他的規則和樣板，就回到 Phase 3 Step 1。
 4. WRITE 用 `git commit -F <訊息檔>` 提交撤回的改動。
    - 如果是 Phase 3 Step 6 退回來重寫的訊息，就改用 `git commit --amend --only -F <訊息檔>`，只換掉剛提交那則的訊息。
 5. DELEGATE 執行同一層的 `../commit-changes/scripts/check_commit_message.py`，加上 `--rev HEAD`，交回存進 git 的訊息不合格式、git 讀不到 trailer 的地方和結束碼。
