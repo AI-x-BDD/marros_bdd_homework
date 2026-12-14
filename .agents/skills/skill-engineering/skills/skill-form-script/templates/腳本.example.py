@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["openpyxl>=3.1"]
 # ///
-"""替排產線工站的第 2 步，從工站表找出作業時間超過節拍時間的工站。"""
+"""替排產線工站的 Phase 1 Step 2，從工站表找出作業時間超過節拍時間的工站。"""
 import argparse
 import enum
 import sys

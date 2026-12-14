@@ -1,12 +1,12 @@
 # /// script
 # requires-python = ">={{最低支援的 Python 版本}}"
-# dependencies = [{{第三方套件和版本範圍；只用標準函式庫時整行拿掉}}]
+# dependencies = [{{第三方套件與版本範圍；無第三方依賴時刪除此行}}]
 # ///
 """{{這支腳本替哪一步做什麼}}"""
 import argparse
 import enum
 import sys
-{{其他要匯入的模組；用不到時整行拿掉}}
+{{其他要匯入的模組；無其他模組時刪除此行}}
 
 
 class ExitCode(enum.IntEnum):
@@ -23,7 +23,7 @@ def main() -> ExitCode:
     {{參數的定義}}
     args = parser.parse_args()
 
-    {{處理的程式}}
+    {{處理的程式碼}}
     return ExitCode.OK
 
 

@@ -1,40 +1,72 @@
 ---
 name: git-squash-before-push
-description: 推送前把還沒推的 commit 依主題壓縮，並把壓縮後的 SHA 回寫進等著它的紀錄。要問使用者推不推，或使用者要推送 commit 之前，必須使用此 skill。
+description: 在本機壓縮尚未推送的 commit，交出內容與壓縮前相同、建置通過的壓縮後的 commit，與列出分組和備份分支的壓縮結果。一批 commit 完成後、請使用者決定是否推送之前，或使用者要推送 commit 之前，必須使用此 skill。
 ---
 
 # SOP
 
-## Phase 1 -- 使用者確認的壓縮方案
+## Phase 1 -- 尚未推送的 commit 的分組
 
-1. READ 用 `git log --reverse --format='%h %s' --name-status @{upstream}..HEAD` 讀出還沒推的 commit 和它們改到的檔案，作為分組的對象。
-2. THINK 依照本 skill 的 `rules/壓縮的分組.md`，把還沒推的 commit 分組，替要合併的組擬好壓縮後的 commit 訊息，讓推上去的每個 commit 各是一件完整的事。
-3. DELEGATE 執行本 skill 的 `scripts/squash_commits.py`，加上 `--check`，照 Phase 1 Step 2 的分組依序傳入每組的 commit，交回分組檢查通過，或失敗的原因和結束碼。
-4. THINK 檢查分組檢查通過。
-   - 如果結束碼是 `BAD_GROUPS`，就帶著分組不對的地方回到 Phase 1 Step 2。
-   - 如果是 `BASE_NOT_FOUND` 或 `MERGE_COMMIT`，重新分組也解決不了，就先不推，把原因交給使用者。
-5. ASK 參照本 skill 的 `templates/壓縮方案.example.md`，照 `templates/壓縮方案.md` 附上分組，請使用者選照方案壓縮後推、不壓縮直接推，或先不推。
-   - 如果要調整分組，就回到 Phase 1 Step 2。
-   - 如果不壓縮，就改成每個 commit 各自一組。
-   - 如果先不推，就到此結束。
-   - 如果這批 commit 使用者在這次對話已經選過怎麼推，就不再問，照選的往下，把分組列進交給使用者的結果。
+1. THINK 將尚未推送的 commit 分組。
+   - 目的：使每個壓縮後的 commit 各是一件完整的事
+   - 輸入：`git log --reverse --format='%h %s' --name-status @{upstream}..HEAD` 列出的尚未推送的 commit
+   - 依照：本 skill 的 [`rules/壓縮的分組.md`](rules/壓縮的分組.md)
+   - if：目前的分支無上游分支
+     - then：將原因交給使用者，到此結束。
+   - if：每組都只有一個 commit
+     - then：將不需壓縮的判斷交給使用者，到此結束。
 
-## Phase 2 -- 壓縮好、內容和壓縮前一樣、建置通過的 commit
+## Phase 2 -- 內容與壓縮前相同、建置通過的壓縮後的 commit
 
-1. WRITE 把確認的方案裡要合併的組的 commit 訊息，各寫進 repo 以外的暫存檔，留給 Phase 2 Step 2 的腳本當訊息。
-2. DELEGATE 執行本 skill 的 `scripts/squash_commits.py`，照確認的方案依序傳入每組的 commit 和訊息檔，交回壓縮後的 commit 和備份分支的名稱，或失敗的原因。
-3. THINK 對照確認的方案，檢查壓縮後的 commit 照分組排好、訊息照方案。
-   - 如果腳本回報失敗，它已經還原成壓縮前的 commit，就先不推，把原因交給使用者。
-4. DELEGATE 執行專案的完整建置，例如 `make check`，交回結果。
-5. THINK 檢查建置通過。
-   - 如果建置失敗，壓縮不是原因，因為內容和壓縮前一樣，就先不推，把失敗的原因交給使用者。
+1. WRITE 替有兩個以上舊 commit 的每一組，將壓縮後的 commit 訊息寫入 repo 以外的暫存資料夾中的一份訊息檔。
+   - 目的：使壓縮後的 commit 寫出整組做的事
+   - 輸入：Phase 1 Step 1 的分組
+2. DELEGATE 執行本 skill 的 [`scripts/squash_commits.py`](scripts/squash_commits.py)。
+   - 目的：使 commit 依照分組壓縮，內容與壓縮前相同
+   - 輸入：
+     - 每組的舊 commit，依照 Phase 1 Step 1 的分組排列
+     - Phase 2 Step 1 寫的訊息檔，接在有兩個以上舊 commit 的組之後
+   - 交回：
+     - 成功時，壓縮後的 commit 與備份分支的名稱
+     - 失敗時，失敗的原因
+     - 結束碼
+3. THINK 檢查壓縮後的 commit。
+   - 對照：
+     - Phase 2 Step 2 交回的結束碼
+     - Phase 1 Step 1 的分組
+     - Phase 2 Step 1 的訊息檔
+   - 檢查項目：
+     - 壓縮後的 commit 依照分組排列。
+     - 壓縮後的 commit 訊息與訊息檔相同。
+   - if：結束碼是 `BAD_GROUPS`
+     - then：帶著分組錯誤的地方回到 Phase 1 Step 1。
+   - if：結束碼是 `MESSAGE_FILE_NOT_FOUND`
+     - then：帶著找不到的訊息檔回到 Phase 2 Step 1。
+   - if：結束碼是 `BASE_NOT_FOUND`、`MERGE_COMMIT`、`DIRTY_WORKTREE`、`REBASE_FAILED` 或 `CONTENT_CHANGED`
+     - then：將原因交給使用者，到此結束。
+   - if：前面以外、壓縮後的 commit 與分組或訊息檔不符
+     - then：將不符的地方與備份分支交給使用者，到此結束。
+4. DELEGATE 執行專案的完整建置。
+   - 輸入：專案的完整建置指令
+     - 例：`make check`
+   - 交回：建置的結果
+5. THINK 檢查壓縮後的 commit 建置通過。
+   - 對照：Phase 2 Step 4 交回的建置結果
+   - if：建置失敗
+     - then：將失敗的原因與備份分支交給使用者，到此結束。
 
-## Phase 3 -- 回寫好 SHA、推上去的 commit
+## Phase 3 -- 內容與壓縮前相同、建置通過的壓縮後的 commit，與列出分組和備份分支的壓縮結果
 
-1. DELEGATE 執行本 skill 的 `scripts/fill_record_commits.py`，交回填上 SHA 的紀錄，和找不到 commit 的紀錄。
-2. THINK 檢查每條紀錄填的是新增它的那個 commit。
-   - 如果有紀錄找不到 commit，就讓它留著「待回寫」，列進交給使用者的結果。
-3. WRITE 有填上 SHA 的紀錄時，照專案的 commit 規範把它們提交成新的 commit，不併進被它記下的 commit，免得那些 commit 的 SHA 又變。
-4. THINK 對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查要推的 commit 和回寫的紀錄。
-   - 如果有不符合的，就回到點名那份檔案的步驟。
-   - 如果都符合，就推上去，推成功後刪掉備份分支。
+1. WRITE 將壓縮結果寫入 Phase 2 Step 1 的暫存資料夾。
+   - 目的：在使用者決定是否推送之前，列出每組併入的舊 commit、併入的理由，與還原時用的備份分支
+   - 輸入：
+     - Phase 1 Step 1 的分組
+     - Phase 2 Step 2 交回的備份分支
+   - 樣板：本 skill 的 [`templates/壓縮結果.md`](templates/壓縮結果.md)
+   - 範例：本 skill 的 [`templates/壓縮結果.example.md`](templates/壓縮結果.example.md)
+2. THINK 逐條檢查壓縮後的 commit 與壓縮結果。
+   - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
+   - if：分組不符合 [`rules/壓縮的分組.md`](rules/壓縮的分組.md)
+     - then：將不符合的地方與壓縮結果交給使用者，到此結束。
+   - if：前面以外、壓縮結果不符合 [`templates/`](templates/) 底下的樣板
+     - then：回到 Phase 3 Step 1。

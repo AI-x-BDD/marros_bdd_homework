@@ -1,12 +1,29 @@
 ---
 name: skill-engineering
-description: 建立或優化 skill。要建立新的 skill，或使用者對某個 skill 的表現不滿意、要改寫或重構它，或想檢查它的優化預估該不該做時，必須使用此 skill。
+description: 建立或優化 skill，或畫出 skill 的 SOP 流程圖。要建立新的 skill、使用者對某個 skill 的產出不滿意、要改寫或重構某個 skill、交代自主優化某個 skill，或要看某個 skill 的 SOP 流程圖時，必須使用此 skill。
 ---
 
-# 入口
+# SOP
 
-| 使用者要 | 照這份 SOP 做 |
-|---|---|
-| 建立新的 skill | `sops/建立.md` |
-| 優化使用者不滿意的既有 skill | `sops/優化.md` |
-| 依優化預估優化既有的 skill | `sops/依預估優化.md` |
+## Phase 1 -- 建立或優化好的 skill，或畫好的流程圖
+
+1. DELEGATE 依使用者要做的事，執行本 skill 底下對應的子 skill。
+   - 目的：使每種情境只讀它自己的 SOP
+   - 交回：子 skill 的成果
+   - if：要建立一個新的 skill
+     - then：執行 [`skills/skill-build-orchestrator/SKILL.md`](skills/skill-build-orchestrator/SKILL.md)，交回建好的 skill、改動方案與流程圖的路徑。
+   - if：要優化一個既有的 skill
+     - then：執行 [`skills/skill-optimize-orchestrator/SKILL.md`](skills/skill-optimize-orchestrator/SKILL.md)，交回優化好的 skill、改動方案與流程圖的路徑。
+   - if：要同時建立或優化多個 skill
+     - then：執行 [`skills/skill-batch-orchestrator/SKILL.md`](skills/skill-batch-orchestrator/SKILL.md)，交回每個 skill 的分支與成果。
+   - if：只要看某個 skill 的 SOP 流程圖
+     - then：執行 [`skills/skill-draw-flowchart/SKILL.md`](skills/skill-draw-flowchart/SKILL.md)，交回流程圖的路徑。
+2. THINK 檢查 Phase 1 Step 1 交回的成果。
+   - 對照：使用者要做的事
+   - 檢查項目：
+     - 成果是使用者要的那一種。
+     - 成果包含使用者要的每一個部分。
+   - if：子 skill 交回做不下去的原因
+     - then：將原因與它檢查過的地方交給使用者，到此結束。
+   - if：前面以外、交給了不對的子 skill 或成果缺了部分
+     - then：帶著缺的部分回到 Phase 1 Step 1。
