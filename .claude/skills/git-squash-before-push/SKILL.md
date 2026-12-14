@@ -11,8 +11,10 @@ description: 在本機壓縮尚未推送的 commit，交出內容與壓縮前相
    - 目的：使每個壓縮後的 commit 各是一件完整的事
    - 輸入：`git log --reverse --format='%h %s' --name-status @{upstream}..HEAD` 列出的尚未推送的 commit
    - 依照：本 skill 的 [`rules/壓縮的分組.md`](rules/壓縮的分組.md)
-   - 如果目前的分支無上游分支，就將原因交給使用者，到此結束。
-   - 如果每組都只有一個 commit，就將不需壓縮的判斷交給使用者，到此結束。
+   - if：目前的分支無上游分支
+     - then：將原因交給使用者，到此結束。
+   - if：每組都只有一個 commit
+     - then：將不需壓縮的判斷交給使用者，到此結束。
 
 ## Phase 2 -- 內容與壓縮前相同、建置通過的壓縮後的 commit
 
@@ -36,17 +38,22 @@ description: 在本機壓縮尚未推送的 commit，交出內容與壓縮前相
    - 檢查項目：
      - 壓縮後的 commit 依照分組排列。
      - 壓縮後的 commit 訊息與訊息檔相同。
-   - 如果結束碼是 `BAD_GROUPS`，就帶著分組錯誤的地方回到 Phase 1 Step 1。
-   - 如果結束碼是 `MESSAGE_FILE_NOT_FOUND`，就帶著找不到的訊息檔回到 Phase 2 Step 1。
-   - 如果結束碼是 `BASE_NOT_FOUND`、`MERGE_COMMIT`、`DIRTY_WORKTREE`、`REBASE_FAILED` 或 `CONTENT_CHANGED`，就將原因交給使用者，到此結束。
-   - 如果前面以外、壓縮後的 commit 與分組或訊息檔不符，就將不符的地方與備份分支交給使用者，到此結束。
+   - if：結束碼是 `BAD_GROUPS`
+     - then：帶著分組錯誤的地方回到 Phase 1 Step 1。
+   - if：結束碼是 `MESSAGE_FILE_NOT_FOUND`
+     - then：帶著找不到的訊息檔回到 Phase 2 Step 1。
+   - if：結束碼是 `BASE_NOT_FOUND`、`MERGE_COMMIT`、`DIRTY_WORKTREE`、`REBASE_FAILED` 或 `CONTENT_CHANGED`
+     - then：將原因交給使用者，到此結束。
+   - if：前面以外、壓縮後的 commit 與分組或訊息檔不符
+     - then：將不符的地方與備份分支交給使用者，到此結束。
 4. DELEGATE 執行專案的完整建置。
    - 輸入：專案的完整建置指令
      - 例：`make check`
    - 交回：建置的結果
 5. THINK 檢查壓縮後的 commit 建置通過。
    - 對照：Phase 2 Step 4 交回的建置結果
-   - 如果建置失敗，就將失敗的原因與備份分支交給使用者，到此結束。
+   - if：建置失敗
+     - then：將失敗的原因與備份分支交給使用者，到此結束。
 
 ## Phase 3 -- 內容與壓縮前相同、建置通過的壓縮後的 commit，與列出分組和備份分支的壓縮結果
 
@@ -59,5 +66,7 @@ description: 在本機壓縮尚未推送的 commit，交出內容與壓縮前相
    - 範例：本 skill 的 [`templates/壓縮結果.example.md`](templates/壓縮結果.example.md)
 2. THINK 逐條檢查壓縮後的 commit 與壓縮結果。
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
-   - 如果分組不符合 [`rules/壓縮的分組.md`](rules/壓縮的分組.md)，就將不符合的地方與壓縮結果交給使用者，到此結束。
-   - 如果前面以外、壓縮結果不符合 [`templates/`](templates/) 底下的樣板，就回到 Phase 3 Step 1。
+   - if：分組不符合 [`rules/壓縮的分組.md`](rules/壓縮的分組.md)
+     - then：將不符合的地方與壓縮結果交給使用者，到此結束。
+   - if：前面以外、壓縮結果不符合 [`templates/`](templates/) 底下的樣板
+     - then：回到 Phase 3 Step 1。
