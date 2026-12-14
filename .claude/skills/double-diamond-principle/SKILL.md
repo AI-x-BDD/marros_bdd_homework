@@ -8,13 +8,13 @@ description: 以雙鑽石（Double Diamond：Discover、Define、Develop、Deliv
 ## Phase 1 -- 走到須由需求方拍板或交付完成的需求，與交給需求方的階段檢查
 
 1. DELEGATE 依 Phase 1 Step 2 帶回的成果，或依需求方本次的訊息與 feature 檔的「階段」，執行本 skill 底下對應的子 skill。
+   - 目的：使每個階段只讀它自己的那一份 SOP
    - 輸入：
      - 需求原文
      - 需求的 feature 檔
      - 需求方本次的訊息
      - Phase 1 Step 2 帶回的回頭的原因、發現的結果、feature 檔或缺的成果
    - 交回：子 skill 的成果
-   - 目的：使每個階段只讀它自己的那一份 SOP
    - 如果只載入本 skill、尚未交來需求，就不交給子 skill，只回覆本 skill 已生效與使用的時機，到此結束。
      - 使用的時機：新需求開工之前、進行到一半發現問題不同或卡住、收到回饋、要知道需求做到哪個階段。
    - 如果未帶回成果，且需求方問需求做到哪個階段，或「階段」是交付完成、需求方未帶來回饋，就執行 [`skills/report-stage/SKILL.md`](skills/report-stage/SKILL.md)，交回階段檢查。

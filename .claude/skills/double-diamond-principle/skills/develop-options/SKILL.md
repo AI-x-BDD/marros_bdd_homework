@@ -8,29 +8,29 @@ description: 針對 feature 檔中的 brief 擬出有真正取捨的方案並推
 ## Phase 1 -- 列好取捨與推薦的方案、記下「階段」的 feature 檔，與發展的階段檢查
 
 1. THINK 針對 feature 檔中的 brief，擬出方案、各方案的取捨與推薦的方案。
-   - 依照：
-     - 本 skill 的 [`rules/方案的發散.md`](rules/方案的發散.md)
-     - 同一層的 [`../discover-problem/rules/試做的界線.md`](../discover-problem/rules/試做的界線.md)
+   - 目的：使需求方選得出方案
    - 輸入：
      - feature 檔中的 brief
      - 需求方本次的訊息，或要另擬方案的原因
-   - 目的：使需求方選得出方案
+   - 依照：
+     - 本 skill 的 [`rules/方案的發散.md`](rules/方案的發散.md)
+     - 同一層的 [`../discover-problem/rules/試做的界線.md`](../discover-problem/rules/試做的界線.md)
    - 如果 brief 錯了或漏了，就將要重新界定問題的原因交回給交辦它的 skill，到此結束。
 2. THINK 判斷方案選定須交給需求方選，或以告知代替等待。
+   - 目的：決定「方案」與「階段」要記的內容
    - 依照：
      - 同一層的 [`../discover-problem/rules/深淺的判斷.md`](../discover-problem/rules/深淺的判斷.md)
      - 同一層的 [`../define-problem/rules/收斂點的拍板.md`](../define-problem/rules/收斂點的拍板.md)
-   - 目的：決定「方案」與「階段」要記的內容
 3. WRITE 在 feature 檔記下 Phase 1 Step 2 判斷的「方案」與「階段」。
+   - 目的：使下一個 session 依照「階段」接著做
    - 樣板：同一層的 [`../define-problem/templates/feature檔.feature`](../define-problem/templates/feature檔.feature)
    - 範例：同一層的 [`../define-problem/templates/feature檔.example.feature`](../define-problem/templates/feature檔.example.feature)
-   - 目的：使下一個 session 依照「階段」接著做
    - 如果以告知代替等待，或需求方事先選了方案，就寫上選定的「方案」，並將「階段」改成交付。
    - 如果須等需求方選，就刪除「方案」，並將「階段」記成發展。
 4. WRITE 寫出發展的階段檢查。
+   - 目的：使需求方看到每個方案的取捨與推薦的方案
    - 樣板：同一層的 [`../report-stage/templates/階段檢查.md`](../report-stage/templates/階段檢查.md)
    - 範例：同一層的 [`../report-stage/templates/階段檢查.example.md`](../report-stage/templates/階段檢查.example.md)
-   - 目的：使需求方看到每個方案的取捨與推薦的方案
 5. THINK 逐條檢查方案、feature 檔與發展的階段檢查。
    - 對照：
      - 本 skill [`rules/`](rules/) 與 `templates/` 底下的全部檔案

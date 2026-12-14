@@ -8,10 +8,10 @@ description: 依需求的 feature 檔寫出雙鑽石的階段檢查，使需求�
 ## Phase 1 -- 回覆給需求方的階段檢查
 
 1. WRITE 依需求的 feature 檔的「階段」與「待確認的假設」，寫出階段檢查。
+   - 目的：使需求方知道需求走到哪個階段、還缺什麼
+   - 輸入：需求的 feature 檔
    - 樣板：本 skill 的 [`templates/階段檢查.md`](templates/階段檢查.md)
    - 範例：本 skill 的 [`templates/階段檢查.example.md`](templates/階段檢查.example.md)
-   - 輸入：需求的 feature 檔
-   - 目的：使需求方知道需求走到哪個階段、還缺什麼
    - 如果需求尚無 feature 檔，就以發現階段寫。
 2. THINK 逐條檢查階段檢查的階段、已有與還缺。
    - 對照：
