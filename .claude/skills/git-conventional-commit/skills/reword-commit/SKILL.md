@@ -8,7 +8,7 @@ description: 把型別或訊息寫錯的 commit，換成照 Conventional Commits
 ## Phase 1 -- 通過格式檢查的新訊息
 
 1. THINK 依照同一層的 `../commit-changes/rules/型別的選法.md`、`../commit-changes/rules/破壞性變更.md`，從 `git show <SHA>` 列出的訊息和改動找出寫錯的地方，定出正確的型別和破壞性變更的標記。
-2. WRITE 依照同一層的 `../commit-changes/rules/訊息的寫法.md`，參照 `../commit-changes/templates/commit訊息.example.md`，複製 `../commit-changes/templates/commit訊息.md` 把新的訊息寫進暫存的訊息檔，讓 Phase 3 Step 1 用它換掉寫錯的訊息。
+2. WRITE 依照同一層的 `../commit-changes/rules/訊息的寫法.md`，參照 `../commit-changes/templates/commit訊息.example.md`，複製 `../commit-changes/templates/commit訊息.md` 把新的訊息寫進訊息檔，讓 Phase 3 Step 1 用它換掉寫錯的訊息。
 3. DELEGATE 執行同一層的 `../commit-changes/scripts/check_commit_message.py`，傳入訊息檔，交回訊息不合格式、git 讀不到 trailer 的地方和結束碼。
 4. THINK 連同 Phase 1 Step 3 交回的問題，對照 Phase 1 Step 1、2 點名的規則和樣板，逐條檢查新的訊息。
    - 如果結束碼說讀不到訊息檔，就回到 Phase 1 Step 2 寫出訊息檔。

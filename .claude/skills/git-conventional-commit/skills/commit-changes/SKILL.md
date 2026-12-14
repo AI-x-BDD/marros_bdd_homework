@@ -23,7 +23,7 @@ description: 把改動照 Conventional Commits 1.0.0 分組，提交成存進 gi
 
 1. WRITE 依 Phase 2 的分組，用 `git add <檔案>` 把還沒提交的下一組放進暫存區，讓這則 commit 只帶它那一組的改動。
    - 如果暫存區已經有別組的檔案，就先用 `git restore --staged <檔案>` 移出來。
-2. WRITE 依照本 skill 的 `rules/訊息的寫法.md`，參照 `templates/commit訊息.example.md`，複製 `templates/commit訊息.md` 把這一組的訊息寫進暫存的訊息檔，讓 Phase 3 Step 5 用 `git commit -F` 讀它。
+2. WRITE 依照本 skill 的 `rules/訊息的寫法.md`，參照 `templates/commit訊息.example.md`，複製 `templates/commit訊息.md` 把這一組的訊息寫進訊息檔，讓 Phase 3 Step 5 用 `git commit -F` 讀它。
 3. DELEGATE 執行本 skill 的 `scripts/check_commit_message.py`，傳入訊息檔，和 Phase 2 Step 2 選型別時照的那組型別，交回訊息不合格式、git 讀不到 trailer 的地方和結束碼。
 4. THINK 連同 Phase 3 Step 3 交回的問題，對照本 skill `rules/` 和 `templates/` 底下的全部檔案，逐條檢查這一組的訊息檔。
    - 如果結束碼說讀不到訊息檔，就回到 Phase 3 Step 2 寫出訊息檔。
