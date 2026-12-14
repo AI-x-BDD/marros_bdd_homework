@@ -2,5 +2,5 @@
 
 {{這次為什麼改，可以分好幾段；只寫標頭就夠時，連同上面的空行整段拿掉}}
 
-{{破壞性變更的 token，BREAKING CHANGE 或 BREAKING-CHANGE}}: {{使用者要怎麼跟著改，寫成一行；沒有破壞性變更，或只用 ! 標時，整行拿掉}}
+{{破壞性變更的 token，BREAKING CHANGE 或 BREAKING-CHANGE}}: {{要跟著改的人怎麼改，寫成一行；沒有破壞性變更，或只用 ! 標時，整行拿掉}}
 {{footer 的 token}}: {{footer 的值，寫成一行；一則一行，沒有就整行拿掉；這一段的 footer 都拿掉時，連同上面的空行整段拿掉}}

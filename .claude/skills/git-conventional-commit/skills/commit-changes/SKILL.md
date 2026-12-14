@@ -17,7 +17,7 @@ description: 把改動照 Conventional Commits 1.0.0 分組，提交成存進 gi
 1. THINK 依照本 skill 的 `rules/commit的拆分.md`，把 `git diff --staged`、`git status` 和 `git diff` 列出的改動分成一則或好幾則 commit，每組列出它的檔案，讓每則 commit 只做一種型別的事。
    - 如果沒有任何改動，就把沒有改動可提交的結果交回給交辦它的 skill，到此結束。
 2. THINK 依照本 skill 的 `rules/型別的選法.md`，替每一組選型別，讓 CHANGELOG 和版號照型別算得對。
-3. THINK 依照本 skill 的 `rules/破壞性變更.md`，判斷每一組有沒有破壞性變更，有的話定好怎麼標，讓要跟著改的使用者看得到。
+3. THINK 依照本 skill 的 `rules/破壞性變更.md`，判斷每一組有沒有破壞性變更，有的話定好怎麼標，讓要跟著改的人看得到。
 
 ## Phase 3 -- 每組各提交一則、存進 git 的訊息通過格式檢查的 commit
 

@@ -15,7 +15,7 @@ description: 用一則照 Conventional Commits 1.0.0 寫、存進 git 後通過�
 
 1. WRITE 用 `git revert --no-commit <SHA>` 把撤回的改動放進暫存區，不讓 git 用它預設的 `Revert "..."` 訊息提交。
    - 如果要撤回好幾則，就一次傳入每一則的 SHA。
-2. THINK 依照同一層的 `../commit-changes/rules/破壞性變更.md`，從 `git show <SHA>` 列出的訊息和改動，判斷這次撤回是不是破壞性變更、要怎麼標，讓撤掉已發布的功能時，用它的人看得到。
+2. THINK 依照同一層的 `../commit-changes/rules/破壞性變更.md`，從 `git show <SHA>` 列出的訊息和改動，判斷這次撤回是不是破壞性變更、要怎麼標，讓撤掉已發布的功能時，要跟著改的人看得到。
 
 ## Phase 3 -- 提交好、存進 git 的訊息通過格式檢查的撤回 commit
 
