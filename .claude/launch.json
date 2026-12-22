@@ -6,6 +6,15 @@
       "runtimeExecutable": "stock-watch/.venv/bin/python",
       "runtimeArgs": ["-m", "stock_watch", "serve", "--port", "8000"],
       "port": 8000
+    },
+    {
+      "name": "stock-watch-sample",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": [
+        "STOCK_WATCH_DATABASE_URL=postgresql:///stock_watch_sample",
+        "stock-watch/.venv/bin/python", "-m", "stock_watch", "serve", "--port", "8001"
+      ],
+      "port": 8001
     }
   ]
 }

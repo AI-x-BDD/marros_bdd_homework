@@ -15,8 +15,12 @@ from stock_watch.collection import (
     collect_daily_quotes,
     collect_index_bars,
 )
+from stock_watch.invalid_response import InvalidResponseError
 from stock_watch.notifier import MacNotifier
+from stock_watch.open_api_client import FetchError
 from stock_watch.quote_repository import CollectionRun, PostgresQuoteRepository
+from stock_watch.sample_data.finmind_history import fetch_history
+from stock_watch.sample_data.loader import load_sample
 from stock_watch.schedule import install_launch_agent, render_launch_agent
 from stock_watch.schema_migrations import migrate_up
 from stock_watch.tpex import quote_client
@@ -26,6 +30,8 @@ from stock_watch.twse.index_client import TwseIndexClient
 
 TAIPEI = ZoneInfo("Asia/Taipei")
 DEFAULT_DATABASE_URL = "postgresql:///stock_watch"
+# Not configurable: load-sample must never write into the real quotes.
+SAMPLE_DATABASE_URL = "postgresql:///stock_watch_sample"
 _PROJECT_DIRECTORY = Path(__file__).resolve().parents[2]
 _LOG_DIRECTORY = Path.home() / "Library" / "Logs" / "stock-watch"
 _WEB_DIST = _PROJECT_DIRECTORY / "web" / "dist"
@@ -37,6 +43,7 @@ def main(argv: list[str] | None = None, *, notifier: Notifier | None = None) -> 
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("collect", help="collect the latest TPEx daily quotes and TAIEX bars once")
     commands.add_parser("migrate", help="apply pending database migrations")
+    commands.add_parser("load-sample", help="fill the stock_watch_sample database for development")
     commands.add_parser("schedule-plist", help="print the launchd agent that runs collect")
     commands.add_parser("install-schedule", help="install and load the launchd agent")
     serve = commands.add_parser("serve", help="serve the website on 127.0.0.1")
@@ -46,6 +53,8 @@ def main(argv: list[str] | None = None, *, notifier: Notifier | None = None) -> 
     database_url = os.environ.get("STOCK_WATCH_DATABASE_URL", DEFAULT_DATABASE_URL)
     if args.command == "collect":
         return _collect(database_url, notifier or MacNotifier())
+    if args.command == "load-sample":
+        return _load_sample()
     if args.command == "serve":
         return _serve(database_url, args.port)
     if args.command == "migrate":
@@ -101,6 +110,21 @@ def _collect(database_url: str, notifier: Notifier) -> int:
     )
     _report(index, f"{index.row_count} TAIEX days up to {index.data_date}")
     return 0 if quotes.succeeded and index.succeeded else 1
+
+
+def _load_sample() -> int:
+    try:
+        with psycopg.connect(SAMPLE_DATABASE_URL, autocommit=True) as conn:
+            migrate_up(conn)
+        counts = load_sample(
+            PostgresQuoteRepository(SAMPLE_DATABASE_URL), fetch_history, fetched_at=datetime.now(TAIPEI)
+        )
+    except (psycopg.Error, FetchError, InvalidResponseError) as error:
+        print(f"failed: {error}", file=sys.stderr)
+        return 1
+    for code, count in counts.items():
+        print(f"{code} {count}")
+    return 0
 
 
 def _report(run: CollectionRun, stored: str) -> None:

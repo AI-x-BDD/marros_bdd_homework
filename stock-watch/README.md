@@ -60,6 +60,7 @@ brew services start postgresql@17
 |---|---|
 | `.venv/bin/python -m stock_watch collect` | 收一次：先套用資料庫 migration，再抓櫃買 OpenAPI 存進 `stock_daily_quotes`、抓證交所 OpenAPI 的加權指數存進 `index_daily_bars`。兩邊各收各的，任一邊失敗就跳 macOS 通知，結束碼是 1 |
 | `.venv/bin/python -m stock_watch migrate` | 只套用資料庫 migration |
+| `.venv/bin/python -m stock_watch load-sample` | 載入開發用的測試資料到 `stock_watch_sample`，不碰 `stock_watch`；第一次要先 `createdb stock_watch_sample`。用法見 [quickstart](specs/001-stock-kline-chart/quickstart.md) |
 | `.venv/bin/python -m stock_watch schedule-plist` | 印出 launchd 的排程設定，不安裝 |
 | `.venv/bin/python -m stock_watch install-schedule` | 安裝排程：每天 18:00、08:30 各收一次。Mac 睡著時錯過的那次，醒來會補跑；關機就補不到 |
 
