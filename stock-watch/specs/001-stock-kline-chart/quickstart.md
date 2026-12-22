@@ -13,49 +13,40 @@ make check
 
 預期：格式化、靜態檢查、測試與前端建置全部通過。
 
-## 1. 資料
+## 1. 假資料
 
 ```bash
-.venv/bin/python -m stock_watch collect
+/opt/homebrew/opt/postgresql@17/bin/createdb stock_watch_fake
 ```
-
-預期：上市、上櫃與加權指數各印出一行收到的筆數。
 
 ```bash
-.venv/bin/python -m stock_watch backfill --code TAIEX --code 2330 --code 1259
+.venv/bin/python -m tests.fake_market
 ```
 
-預期：
-
-- 三檔都印出筆數，數字不少於 [research.md](./research.md) R3 的表。
-- 再執行一次不加 `--code` 的 `backfill`，會補其他股票；按 Ctrl+C 中斷後重新執行，不會重補已完成的。
-
-## 2. 和看盤 App 核對
+預期：印出 5 個代號各自的筆數，和 [research.md](./research.md) R3 的表相同。再執行一次，筆數不變。
 
 ```bash
-.venv/bin/python -m stock_watch serve
+STOCK_WATCH_DATABASE_URL=postgresql:///stock_watch_fake .venv/bin/python -m stock_watch serve
 ```
 
-打開 <http://127.0.0.1:8000/#/TAIEX>，選 2026-12-18 那一根。預期與下表相差 0.02 以內：
+打開 <http://127.0.0.1:8000/>。
 
-| K | D | DIF | MACD 線 |
-|---|---|---|---|
-| 45.67 | 31.08 | −1255.82 | −1291.13 |
-
-## 3. 使用者故事
+## 2. 使用者故事
 
 | 操作 | 預期 |
 |---|---|
-| 搜尋「台積電」並選定 | 日 K、均線與成交量在同一格，標題有資料截至的日期 |
-| 切換到月 K | 約 388 根 K 棒，三張附圖都重新計算 |
-| 打開 1259，看月 K | 顯示 2011 年以來的月 K，沒有成交的日子不影響 |
+| 搜尋「長歷史」並選定 | 日 K、均線與成交量在同一格，標題有資料截至的日期 |
+| 切換到月 K | 每個月一根 K 棒，三張附圖都重新計算 |
+| 打開 0002 | 12 根日 K，畫面說明 20 根均線的根數不足 |
+| 打開 0003，看週 K | 整週沒有成交的那一週沒有 K 棒，前後兩週相鄰 |
+| 打開 0004 | RSV 以 50 計，圖照常顯示 |
 | 在日 K 把 KD 改成 10 並套用 | 日 K 標示 KD（10），週 K 仍是 KD（9） |
 | 清除瀏覽器資料後重新打開 | 日 K 仍是 KD（10） |
 | 輸入 0 並套用 | 顯示「請輸入 1 到 500 的整數」，圖不變 |
 | 停止後端，再切換股票 | 顯示「無法取得資料」與重試按鈕 |
 | 只用鍵盤完成以上操作 | 都能完成 |
 
-## 4. 時間
+## 3. 時間
 
 在瀏覽器的主控台執行，量測切換週期 100 次的時間：
 
@@ -73,6 +64,8 @@ for (let i = 0; i < 100; i++) {
 }
 times.sort((a, b) => a - b)[94];
 ```
+
+選 0001，資料量最大。
 
 - 圖畫完時，容器的 `data-chart-ready` 是 `true`；開始載入時改成 `false`。
 - 預期：第 95 個數字小於 1,000 毫秒。

@@ -4,12 +4,13 @@
 
 ## Summary
 
-`stock-watch` 已經能看日 K、均線、乖離率、KD 與 MACD。這次在現有的程式上補四件事：
+`stock-watch` 已經能看日 K、均線、乖離率、KD 與 MACD。這次在現有的程式上補三件事：
 
 1. **切換週期**：由日資料合併出週 K 與月 K，指標跟著重新計算。
 2. **調整參數**：三個週期各存一組指標參數，存在資料庫。
 3. **成交量放進 K 線圖**：現在是獨立的一格，改成與 K 線同一格。
-4. **補齊資料**：開始收上市股票與 ETF，並用 FinMind 補回全部歷史。
+
+這個階段用假資料測試，不接真實資料；內容見 [research.md](./research.md) R3。
 
 作法：合併週期與指標計算都放在後端，前端只負責畫圖與操作。理由見 [research.md](./research.md)。
 
@@ -17,10 +18,10 @@
 
 | 規格 | 現況 | 這次要做 |
 |---|---|---|
-| FR-001 選股票 | 可以用代號或名稱搜尋；只有上櫃的 4 碼股票與加權指數 | 加入上市股票與 ETF、上櫃 ETF |
-| FR-002 每日更新 | 遇到除權息日，整批上櫃資料都不存 | 修正；加收上市 |
+| FR-001 選股票 | 已符合 | 不改 |
+| FR-002 收盤後的資料 | 資料庫裡是真實的行情 | 假資料放在另一個資料庫 |
 | FR-003 資料截至哪一天 | 沒有 | 新增 |
-| FR-004 全部歷史 | 個股 7 天、加權指數 35 天 | 用 FinMind 補 |
+| FR-004 全部歷史 | 已經顯示存下的每一天 | 不改；用 9,000 根的假資料驗證 |
 | FR-005 漲跌顏色 | 已符合 | 不改 |
 | FR-006 成交量同一張圖 | 獨立的一格 | 改成同一格 |
 | FR-007 均線 | 固定 5、10、20 | 改成可調 |
@@ -63,14 +64,12 @@
 **Constraints**:
 
 - 只在本機使用，後端只聽 127.0.0.1。
-- FinMind 不註冊時，每小時最多 300 次請求；超過會回 HTTP 402，大量錯誤會封鎖 IP 30 分鐘。
-- FinMind 禁止再散布原始資料，並要求標明出處。
+- 這個階段不連線到任何外部的資料來源，也不需要金鑰。
 
 **Scale/Scope**:
 
-- 股票數量上限 3,000 檔；目前約 2,400 檔。
+- 股票數量上限 3,000 檔；假資料是 4 檔股票與加權指數。
 - 每檔 K 棒上限：日 K 9,000 根、週 K 1,800 根、月 K 420 根。
-- 歷史資料估計約 900 萬筆、2 GB。
 
 ## Constitution Check
 
@@ -88,11 +87,9 @@
 graph TD
   subgraph TOP[外部：操作]
     PAGE[React 頁面]
-    CLI[指令與每日排程]
   end
   subgraph IN[Adapter：入口]
     API[web/app.py]
-    JOBS[collection.py、backfill.py]
   end
   subgraph DOMAIN[領域]
     AGG[合併週期]
@@ -102,26 +99,18 @@ graph TD
   subgraph OUT[Adapter：出口]
     BARQ[K 棒查詢]
     SETREPO[參數儲存]
-    REPO[行情儲存]
-    SRC[交易所與 FinMind 的 client]
   end
   subgraph BOTTOM[外部：資料]
     DB[(PostgreSQL)]
-    WEB[證交所、櫃買、FinMind]
   end
   PAGE --> API
-  CLI --> JOBS
   API --> AGG
   API --> IND
   API --> SET
   API --> BARQ
   API --> SETREPO
-  JOBS --> SRC
-  JOBS --> REPO
   BARQ --> DB
   SETREPO --> DB
-  REPO --> DB
-  SRC --> WEB
 ```
 
 領域的三個部分是純函式，不讀資料庫，也不認識 FastAPI。
@@ -140,8 +129,7 @@ specs/001-stock-kline-chart/
 ├── quickstart.md
 ├── contracts/
 │   ├── chart-api.yaml   # 後端 API
-│   ├── ui.md            # 畫面、狀態與鍵盤操作
-│   └── cli.md           # 收資料的指令
+│   └── ui.md            # 畫面、狀態與鍵盤操作
 ├── checklists/
 └── tasks.md             # 由 /speckit-tasks 產生
 ```
@@ -156,23 +144,12 @@ src/stock_watch/
 │   ├── period.py                       ＋ 日、週、月
 │   ├── bar_aggregation.py              ＋ 日資料合併成週 K、月 K
 │   ├── price_chart.py                  ～ 由 daily_chart.py 改名
-│   └── bar_queries.py                  ～ 合併交易所與歷史資料；股票清單改讀 instruments
+│   └── bar_queries.py                  ～ 跟著 price_chart.py 改名
 ├── indicators/
 │   ├── indicator_settings.py           ＋ 參數、預設值、有效範圍
 │   ├── postgres_indicator_settings.py  ＋ 參數的儲存
 │   └── bar_indicators.py               ～ 由 daily_indicators.py 改名，依參數計算
-├── finmind/
-│   ├── history_client.py               ＋
-│   └── history_parser.py               ＋
-├── twse/
-│   ├── stock_client.py                 ＋ 上市每日行情
-│   └── stock_parser.py                 ＋
-├── tpex/quote_parser.py                ～ 除權息日；加入 ETF
-├── watchlist/postgres_watchlist.py     ～ 自選清單也能加入上市股票
-├── backfill.py                         ＋ 逐檔補歷史，可以中斷後接續
-├── collection.py                       ～ 加入上市
-├── cli.py                              ～ 加入 backfill 指令
-├── migrations/0004_*.sql、0005_*.sql   ＋ 見 data-model.md
+├── migrations/0004_*.sql               ＋ indicator_settings
 └── web/app.py                          ～ chart 與 indicator-settings 端點
 web/src/
 ├── PeriodSwitch.tsx                    ＋
@@ -180,7 +157,9 @@ web/src/
 ├── ChartStatus.tsx                     ＋ 載入中、空資料、錯誤
 ├── CandleChart.tsx                     ～ 成交量同一格、鍵盤操作、顯示範圍
 ├── chartData.ts、api.ts、App.tsx       ～
-tests/                                  後端測試，沿用 unit、integration、features
+tests/
+├── fake_market/                        ＋ 產生假資料，存進 stock_watch_fake
+└── unit、integration、features         沿用
 ```
 
 **Structure Decision**: 沿用 `stock-watch` 現有的結構，不另外開專案。
@@ -189,14 +168,11 @@ tests/                                  後端測試，沿用 unit、integration
 
 每一步做完都能單獨驗收。
 
-1. **準備**：加入 Ruff、Biome 與覆蓋率門檻。
-2. **資料**（FR-002、FR-004）：修正除權息日、收上市、補歷史。
-3. **使用者故事 1**：成交量同一格、三種狀態、資料日期、鍵盤操作。
-4. **使用者故事 2**：切換週期。
-5. **使用者故事 3**：附圖跟著週期計算，說明根數不足。
-6. **使用者故事 4**：調整參數。
-
-資料排在最前面，因為沒有歷史資料時，週 K、月 K 與 MACD 都無法用真實的數字驗收。
+1. **準備**：加入 Ruff、Biome 與覆蓋率門檻，並做出假資料。
+2. **使用者故事 1**：成交量同一格、三種狀態、資料日期、鍵盤操作。
+3. **使用者故事 2**：切換週期。
+4. **使用者故事 3**：附圖跟著週期計算，說明根數不足。
+5. **使用者故事 4**：調整參數。
 
 ## Complexity Tracking
 
