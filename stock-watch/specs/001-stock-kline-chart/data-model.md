@@ -11,7 +11,7 @@
 | 技術指標 | 不存，由 K 棒與參數計算 | 修改 |
 | 參數設定 | `indicator_settings` | 新增 |
 
-真實的行情在資料庫 `stock_watch`，假資料在 `stock_watch_fake`，兩個資料庫的資料表相同。
+每天收到的行情在資料庫 `stock_watch`，測試資料在 `stock_watch_sample`，兩個資料庫的資料表相同。
 
 ## 新增的資料表
 
