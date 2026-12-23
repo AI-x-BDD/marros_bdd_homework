@@ -23,7 +23,7 @@ description: 將需求清單寫成使用者可以審閱的規格，系統的做�
    - 依照：本 skill 的 [`rules/條目的寫法.md`](rules/條目的寫法.md)
    - 樣板：本 skill 的 [`templates/規格.md`](templates/規格.md)
    - 範例：本 skill 的 [`templates/規格.example.md`](templates/規格.example.md)
-   - if：該資料夾已有 `spec.md`
+   - if：該資料夾已有不是這次執行寫出的 `spec.md`
      - then：另開一個資料夾，不改動既有的規格。
 2. WRITE 將歸到技術草稿的需求，寫入與 `spec.md` 同一個資料夾的 `技術草稿.md`。
    - 前提：有歸到技術草稿的需求，或規劃技術時才需要確認的事
