@@ -212,7 +212,7 @@ footer { margin-top: 56px; color: var(--ink-muted); font-size: 13px; border-top:
 <header class="hero">
   <h1>看盤資料：要什麼、從哪來、怎麼算</h1>
   <p class="meta"><span>發現階段的研究結果</span><span>2026-11-30</span><span>只看盤後</span><span>能畫 K 線的商品與指數</span></p>
-  <p class="lead">把你給的三張截圖拆成一項一項的資料，逐項查出臺灣的交易所有沒有提供、要怎麼算出來，拿不到的也記下原因。文字版是 <a href="資料來源研究.md">資料來源研究.md</a>，延後的決策在 <a href="../decisions/決策遞延清單.md">決策遞延清單.md</a>。</p>
+  <p class="lead">把你給的三張截圖拆成一項一項的資料，逐項查出臺灣的交易所有沒有提供、要怎麼算出來，拿不到的也記下原因。文字版是 <a href="資料來源研究.md">資料來源研究.md</a>，延後的決策在 <a href="../decisions/決策紀錄.md">決策紀錄.md</a>。</p>
 </header>
 
 <section class="part" id="findings">
@@ -459,17 +459,17 @@ EMA 平滑係數 = 2 ÷ (n + 1)</pre><p>台股慣用需求指數 P 當輸入，A
 
 <section class="part" id="missing">
   <h2>拿不到和不做的項目</h2>
-  <p class="intro">你說抓不到的資料不用做畫面，但要記錄（使用者，2026-11-30）。這裡就是那份紀錄；標了 D 編號的，在決策遞延清單裡有對應的項目。</p>
+  <p class="intro">你說抓不到的資料不用做畫面，但要記錄（使用者，2026-11-30）。這裡就是那份紀錄；標了 OUT 編號的，在決策紀錄裡有對應的項目。</p>
   <div class="tbl"><table>
     <thead><tr><th>項目</th><th>為什麼</th><th>之後</th></tr></thead>
     <tbody>
-      <tr><td>主力熱門買超、八大行庫、籌碼日報的分點部分</td><td>要券商分點資料。證交所查詢頁有驗證碼而且禁止散布；櫃買的買賣日報表每月 NT$50,000～55,000</td><td>D5</td></tr>
-      <tr><td>產業的三層分類、屬性、#標籤、龍頭</td><td>App 自己的分類與分析</td><td>D6</td></tr>
-      <tr><td>熱門股、週線上、週強勢、營收創新高、投信熱門買超</td><td>可以算，但 App 的規則不明</td><td>D6</td></tr>
+      <tr><td>主力熱門買超、八大行庫、籌碼日報的分點部分</td><td>要券商分點資料。證交所查詢頁有驗證碼而且禁止散布；櫃買的買賣日報表每月 NT$50,000～55,000</td><td>OUT-025</td></tr>
+      <tr><td>產業的三層分類、屬性、#標籤、龍頭</td><td>App 自己的分類與分析</td><td>OUT-026</td></tr>
+      <tr><td>熱門股、週線上、週強勢、營收創新高、投信熱門買超</td><td>可以算，但 App 的規則不明</td><td>OUT-026</td></tr>
       <tr><td>多空、討論、健檢、法人目標</td><td>App 自己的內容，或要付費的分析師資料</td><td>不做</td></tr>
       <tr><td>主動式 ETF 的成分股分組</td><td>交易所沒有持股端點；投信網站有當天的持股</td><td>見<a href="其他資料來源.md">其他資料來源</a></td></tr>
-      <tr><td>即時走勢、1 分 K、日分價量、估量</td><td>只有盤中才有意義</td><td>D2</td></tr>
-      <tr><td>下單</td><td>這階段只做看盤</td><td>D4</td></tr>
+      <tr><td>即時走勢、1 分 K、日分價量、估量</td><td>只有盤中才有意義</td><td>OUT-007</td></tr>
+      <tr><td>下單</td><td>這階段只做看盤</td><td>OUT-008</td></tr>
       <tr><td>興櫃的 K 線</td><td>官方沒有開盤價</td><td>要你決定</td></tr>
       <tr><td>證交所 200 多個指數、櫃買主題指數的 K 線</td><td>官方只有收盤值</td><td>見<a href="其他資料來源.md">其他資料來源</a>的 G7</td></tr>
       <tr><td>選擇權的連續 K 線</td><td>序列多、存續短，大部分序列當天沒成交</td><td>單一序列有成交時才畫</td></tr>
@@ -479,7 +479,7 @@ EMA 平滑係數 = 2 ÷ (n + 1)</pre><p>台股慣用需求指數 P 當輸入，A
 
 <section class="part" id="terms">
   <h2>條款與存取限制</h2>
-  <p class="intro">授權只記重點，等商業化時再研究（D1）。</p>
+  <p class="intro">授權只記重點，等商業化時再研究（OUT-009）。</p>
   <div class="tbl"><table>
     <thead><tr><th>來源</th><th>給什麼</th><th>歷史</th><th>條款</th></tr></thead>
     <tbody>
@@ -538,30 +538,30 @@ const ITEMS = {
   "price":       { screens: ["list", "stock"], name: "股價（盤後就是收盤價）", cls: "raw", verify: "ok", src: "上市 STOCK_DAY_ALL（最新）、STOCK_DAY（歷史）；上櫃 tpex_mainboard_daily_close_quotes", note: "數字是帶千分位的字串，日期是民國年。" },
   "change":      { screens: ["list", "stock"], name: "漲跌", cls: "raw", verify: "ok", src: "同股價的端點", note: "有正負號的字串，例如 +35.00。" },
   "pct":         { screens: ["list", "stock"], name: "漲跌幅", cls: "der", verify: "doc", src: "漲跌 ÷ 前一日收盤 × 100", note: "除權息日官方標「X」（不比價），不給漲跌，要改用除權息參考價當基準。" },
-  "spark":       { screens: ["list"], name: "即時走勢小圖", cls: "out", verify: "", src: "—", note: "盤中才有意義（D2）。盤後可以改成近 N 日收盤的小圖，要你決定。" },
+  "spark":       { screens: ["list"], name: "即時走勢小圖", cls: "out", verify: "", src: "—", note: "盤中才有意義（OUT-007）。盤後可以改成近 N 日收盤的小圖，要你決定。" },
   "taiex":       { screens: ["list"], name: "加權指數與漲跌", cls: "raw", verify: "doc", src: "MI_INDEX、FMTQIK、MI_5MINS_HIST", note: "加權指數有開高低收，從民國 88 年起。" },
   "tx":          { screens: ["list"], name: "台指期與漲跌", cls: "raw", verify: "ok", src: "期交所 DailyMarketReportFut", note: "要挑近月合約、排除價差單；分一般和盤後兩個交易時段。漲跌是對前一日結算價。" },
   "vol-total":   { screens: ["stock"], name: "總量（張）", cls: "der", verify: "ok", src: "成交股數 ÷ 1000", note: "官方總量含零股、盤後定價、鉅額，和 App 的整股量可能略有差異。截圖的 12557 是盤中數字。" },
-  "est-vol":     { screens: ["stock"], name: "估量、縮 36%", cls: "out", verify: "", src: "—", note: "要盤中的分鐘量（D2）。算法記在研究報告第四節。" },
-  "order":       { screens: ["stock"], name: "下單", cls: "out", verify: "", src: "—", note: "這階段只做看盤（D4）。" },
-  "attr":        { screens: ["stock"], name: "屬性「波段價值」", cls: "na", verify: "", src: "—", note: "App 自己的分析（D6）。" },
+  "est-vol":     { screens: ["stock"], name: "估量、縮 36%", cls: "out", verify: "", src: "—", note: "要盤中的分鐘量（OUT-007）。算法記在研究報告第四節。" },
+  "order":       { screens: ["stock"], name: "下單", cls: "out", verify: "", src: "—", note: "這階段只做看盤（OUT-008）。" },
+  "attr":        { screens: ["stock"], name: "屬性「波段價值」", cls: "na", verify: "", src: "—", note: "App 自己的分析（OUT-026）。" },
   "market":      { screens: ["stock"], name: "上市", cls: "raw", verify: "ok", src: "代碼清單的「市場別」", note: "" },
-  "industry":    { screens: ["stock"], name: "產業「電子上游-IC-代工」、龍頭", cls: "na", verify: "", src: "—", note: "官方只有產業別（例如半導體業），三層供應鏈分類是 App 自己的（D6）。" },
+  "industry":    { screens: ["stock"], name: "產業「電子上游-IC-代工」、龍頭", cls: "na", verify: "", src: "—", note: "官方只有產業別（例如半導體業），三層供應鏈分類是 App 自己的（OUT-026）。" },
   "hashtags":    { screens: ["stock"], name: "#題材標籤", cls: "na", verify: "", src: "—", note: "App 自己的分析。" },
   "daytrade":    { screens: ["stock"], name: "可當沖", cls: "raw", verify: "doc", src: "上市 TWTB4U；上櫃 tpex_securities", note: "" },
   "ir-today":    { screens: ["stock"], name: "法說會今天", cls: "der", verify: "ok", src: "公開資訊觀測站的法說會查詢", note: "日期可以是一段區間，例如 2330 是 115/11/30 至 115/12/04；今天落在區間內就顯示。" },
-  "main-force":  { screens: ["stock"], name: "主力熱門買超", cls: "na", verify: "ok", src: "要券商分點資料", note: "分點查詢有驗證碼，查到驗證碼就停了（D5）。「主力」沒有固定定義，例如 Yahoo 用前 15 大券商。" },
-  "hot":         { screens: ["stock"], name: "熱門股", cls: "der", verify: "", src: "可用成交量前 20 名 MI_INDEX20 近似", note: "App 的規則不明（D6）。" },
-  "rev-high":    { screens: ["stock"], name: "營收創新高", cls: "der", verify: "ok", src: "最新月 t187ap05_L；歷史在觀測站；上櫃有現成的營收創新高一覽表", note: "「新高」是歷史新高還是 N 年新高，App 沒說（D6）。" },
-  "above-ma5":   { screens: ["stock"], name: "週線上", cls: "der", verify: "no", src: "收盤價在 5 日均線之上", note: "「週線」在台股慣稱 MA5；App 的規則未查證（D6）。" },
-  "trust-buy":   { screens: ["stock"], name: "投信熱門買超", cls: "der", verify: "", src: "T86 的投信欄排名", note: "門檻不明（D6）。" },
-  "week-strong": { screens: ["stock"], name: "週強勢", cls: "der", verify: "no", src: "可能是週漲幅排名", note: "規則不明（D6）。" },
-  "tab-live":    { screens: ["stock"], name: "分頁「即時」", cls: "out", verify: "", src: "—", note: "盤中（D2）。" },
+  "main-force":  { screens: ["stock"], name: "主力熱門買超", cls: "na", verify: "ok", src: "要券商分點資料", note: "分點查詢有驗證碼，查到驗證碼就停了（OUT-025）。「主力」沒有固定定義，例如 Yahoo 用前 15 大券商。" },
+  "hot":         { screens: ["stock"], name: "熱門股", cls: "der", verify: "", src: "可用成交量前 20 名 MI_INDEX20 近似", note: "App 的規則不明（OUT-026）。" },
+  "rev-high":    { screens: ["stock"], name: "營收創新高", cls: "der", verify: "ok", src: "最新月 t187ap05_L；歷史在觀測站；上櫃有現成的營收創新高一覽表", note: "「新高」是歷史新高還是 N 年新高，App 沒說（OUT-026）。" },
+  "above-ma5":   { screens: ["stock"], name: "週線上", cls: "der", verify: "no", src: "收盤價在 5 日均線之上", note: "「週線」在台股慣稱 MA5；App 的規則未查證（OUT-026）。" },
+  "trust-buy":   { screens: ["stock"], name: "投信熱門買超", cls: "der", verify: "", src: "T86 的投信欄排名", note: "門檻不明（OUT-026）。" },
+  "week-strong": { screens: ["stock"], name: "週強勢", cls: "der", verify: "no", src: "可能是週漲幅排名", note: "規則不明（OUT-026）。" },
+  "tab-live":    { screens: ["stock"], name: "分頁「即時」", cls: "out", verify: "", src: "—", note: "盤中（OUT-007）。" },
   "tab-margin":  { screens: ["stock"], name: "分頁「資券」", cls: "raw", verify: "doc", src: "上市 MI_MARGN；上櫃 tpex_mainboard_margin_balance", note: "融資、融券的買進、賣出、餘額、限額，資券互抵。網站報表從民國 90 年起。" },
-  "tab-chip":    { screens: ["stock"], name: "分頁「籌碼日報」", cls: "der", verify: "", src: "法人＋融資券可做", note: "分點的部分拿不到（D5）。" },
+  "tab-chip":    { screens: ["stock"], name: "分頁「籌碼日報」", cls: "der", verify: "", src: "法人＋融資券可做", note: "分點的部分拿不到（OUT-025）。" },
   "tab-app":     { screens: ["stock"], name: "分頁「多空」「討論」「健檢」「屬性」「法人目標」", cls: "na", verify: "", src: "—", note: "App 自己的內容，或要付費的分析師目標價。" },
   "tab-inst":    { screens: ["stock"], name: "分頁「法人」", cls: "raw", verify: "ok", src: "見法人買賣超那張圖", note: "" },
-  "tf-minute":   { screens: ["stock"], name: "日分價量、1 分 K", cls: "out", verify: "", src: "—", note: "盤中（D2）。上櫃盤後有分價表 tpex_prvol，上市沒找到。" },
+  "tf-minute":   { screens: ["stock"], name: "日分價量、1 分 K", cls: "out", verify: "", src: "—", note: "盤中（OUT-007）。上櫃盤後有分價表 tpex_prvol，上市沒找到。" },
   "tf-day":      { screens: ["stock"], name: "日 K", cls: "raw", verify: "ok", src: "STOCK_DAY", note: "" },
   "tf-week":     { screens: ["stock"], name: "週 K、月 K", cls: "der", verify: "doc", src: "由日 K 合併", note: "官方月報 FMSRFK_ALL 只有高低和均價，沒有開收。" },
   "tf-adj":      { screens: ["stock"], name: "還原日 K", cls: "der", verify: "ok", src: "日 K ＋ 除權息 TWT49U（上櫃 tpex_exright_daily）", note: "TWT49U 不含減資和分割；減資、面額變更、ETF 分割在 TWTAUU、TWTB8U、TWTCAU。這幾份都只在網站報表。" },
@@ -576,7 +576,7 @@ const ITEMS = {
   "kd":          { screens: ["stock"], name: "KD(9)", cls: "der", verify: "doc", src: "RSV 與 ⅔、⅓ 平滑", note: "要較長的歷史暖機，這次沒核對。" },
   "macd":        { screens: ["stock"], name: "MACD", cls: "der", verify: "doc", src: "需求指數的 EMA12 − EMA26", note: "截圖的數值是「–」，無法核對 App 用哪種輸入。" },
   "inst-tabs":   { screens: ["inst"], name: "外資、投信、自營商、三大法人", cls: "raw", verify: "ok", src: "上市 T86（只在網站報表，OpenAPI 沒有）；上櫃 tpex_3insti_daily_trading", note: "從民國 101 年起。外資分成外陸資和外資自營商兩欄，App 的外資有沒有加外資自營商未確認。" },
-  "inst-8banks": { screens: ["inst"], name: "八大行庫", cls: "na", verify: "", src: "要券商分點資料", note: "一般指 8 家公股銀行旗下的券商（社群說法）（D5）。" },
+  "inst-8banks": { screens: ["inst"], name: "八大行庫", cls: "na", verify: "", src: "要券商分點資料", note: "一般指 8 家公股銀行旗下的券商（社群說法）（OUT-025）。" },
   "inst-bars":   { screens: ["inst"], name: "買賣超長條圖", cls: "der", verify: "ok", src: "法人資料，股換成張", note: "" },
   "inst-price":  { screens: ["inst"], name: "疊在上面的股價線", cls: "der", verify: "", src: "收盤價", note: "" },
   "inst-table":  { screens: ["inst"], name: "每日表格（張）", cls: "raw", verify: "ok", src: "T86，股換成張", note: "11/27 的四欄四捨五入後和截圖全部對上。" }

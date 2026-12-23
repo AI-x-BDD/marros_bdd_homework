@@ -60,7 +60,7 @@ brew services start postgresql@17
 |---|---|
 | `.venv/bin/python -m stock_watch collect` | 收一次：先套用資料庫 migration，再抓櫃買 OpenAPI 存進 `stock_daily_quotes`、抓證交所 OpenAPI 的加權指數存進 `index_daily_bars`。兩邊各收各的，任一邊失敗就跳 macOS 通知，結束碼是 1 |
 | `.venv/bin/python -m stock_watch migrate` | 只套用資料庫 migration |
-| `.venv/bin/python -m stock_watch load-sample` | 載入開發用的測試資料到 `stock_watch_sample`，不碰 `stock_watch`；第一次要先 `createdb stock_watch_sample`。用法見 [quickstart](docs/previous/stock-kline-chart/quickstart.md) |
+| `.venv/bin/python -m stock_watch load-sample` | 載入開發用的測試資料到 `stock_watch_sample`，不碰 `stock_watch`；第一次要先 `createdb stock_watch_sample`。有哪些資料、怎麼用，見[接真實資料的研究](docs/data-sources/接真實資料的研究.md)第 8 節 |
 | `.venv/bin/python -m stock_watch schedule-plist` | 印出 launchd 的排程設定，不安裝 |
 | `.venv/bin/python -m stock_watch install-schedule` | 安裝排程：每天 18:00、08:30 各收一次。Mac 睡著時錯過的那次，醒來會補跑；關機就補不到 |
 
@@ -89,7 +89,7 @@ make check
 
 打開 http://127.0.0.1:8000 。上方的搜尋列打代號的開頭或名稱裡的字，例如 `2` 或「台」，就會列出符合的；點一項，或用上下鍵選、Enter 打開。網址後面的 `#/5483` 是目前看的代號，可以直接改。左邊是自選清單：圖上方的「加入自選」把目前這一檔加進去，點清單裡的一檔就打開它的日 K。清單存在資料庫，關掉網站再打開還在。
 
-- 網站只聽 `127.0.0.1`，同一台電腦以外連不到；部署到別處見決策遞延清單的 D3。
+- 網站只聽 `127.0.0.1`，同一台電腦以外連不到；部署到別處見決策紀錄的 OUT-019。
 - 只接受 Host 是 `127.0.0.1` 或 `localhost` 的請求，其他的回 400。這擋住 DNS rebinding：別的網站把自己的網域指到 127.0.0.1，就能用你的瀏覽器改自選清單。
 - 改前端時用 Vite 的開發伺服器，它把 `/api` 轉給上面那個指令：`cd web && npm run dev`，打開 http://127.0.0.1:5173 。
 - `--port` 可以換埠號，預設 8000。

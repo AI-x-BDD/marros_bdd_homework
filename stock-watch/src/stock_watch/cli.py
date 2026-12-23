@@ -147,7 +147,7 @@ def _serve(database_url: str, port: int) -> int:
     static = _WEB_DIST if _WEB_DIST.is_dir() else None
     if static is None:
         print(f"no built frontend at {_WEB_DIST}; serving the API only", file=sys.stderr)
-    # Local only until deployment is decided (D3).
+    # Local only until deployment is decided (OUT-019).
     app = create_app(
         PostgresBarQueries(database_url), watchlist=PostgresWatchlist(database_url), static_directory=static
     )
