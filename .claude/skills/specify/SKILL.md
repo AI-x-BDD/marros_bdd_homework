@@ -26,7 +26,7 @@ description: 將使用者的原話、文件與截圖寫成使用者可以審閱�
    - if：缺了 Phase 1 Step 1 寫明的成果
      - then：帶著缺的成果回到 Phase 1 Step 1。
    - if：前面以外、clarify-request 交回了要問使用者的問題
-     - then：將問題交給使用者，到此結束。
+     - then：將問題交給使用者，需求清單附在問題之後，供下一次執行使用，到此結束。
    - if：前面以外、clarify-request 只交回需求清單
      - then：帶著需求清單回到 Phase 1 Step 1。
    - if：前面以外、write-spec 交回了規格
