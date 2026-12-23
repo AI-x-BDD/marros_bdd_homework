@@ -23,7 +23,7 @@ make check
 .venv/bin/python -m stock_watch load-sample
 ```
 
-預期：印出 7 個代號各自的筆數，和 [research.md](./research.md) R3 的表相同。再執行一次，筆數不變。
+預期：印出 7 個代號各自的筆數，和 [research.md](research.md) R3 的表相同。再執行一次，筆數不變。
 
 ```bash
 STOCK_WATCH_DATABASE_URL=postgresql:///stock_watch_sample .venv/bin/python -m stock_watch serve

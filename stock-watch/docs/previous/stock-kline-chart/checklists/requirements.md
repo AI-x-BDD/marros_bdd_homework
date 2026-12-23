@@ -2,7 +2,7 @@
 
 **Purpose**: 在進入規劃之前，確認規格的完整度與品質
 **Created**: 2026-12-22
-**Feature**: [spec.md](../spec.md)
+**Feature**: [spec.md](../舊規格.md)
 
 ## Content Quality
 

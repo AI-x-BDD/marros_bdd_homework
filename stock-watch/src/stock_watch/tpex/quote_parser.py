@@ -29,7 +29,7 @@ REQUIRED_FIELDS = (
 )
 
 # Common stock (普通股) codes are four digits; ETFs, warrants and preferred
-# shares are longer (see stock-watch/docs/資料來源研究.md, section 3).
+# shares are longer (see stock-watch/docs/data-sources/資料來源研究.md, section 3).
 _COMMON_STOCK_CODE = re.compile(r"\d{4}")
 
 

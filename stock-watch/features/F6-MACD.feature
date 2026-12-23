@@ -4,7 +4,7 @@ Feature: MACD(12,26,9)
   問題：你盤後看日 K 時，用 MACD 看中期趨勢的方向和動能；F5 之後的頁面還沒有 MACD
   受影響的人：你自己，盤後看上櫃個股和加權指數的日 K 的時候
   為什麼現在：上層 brief 的技術面要有 MACD，是第一階段最後一個指標
-  範圍：上層的 brief 是 stock-watch/docs/第一階段需求.md，這裡只寫 F6 自己還沒定的部分
+  範圍：上層的 brief 是 stock-watch/docs/previous/第一階段需求.md，這裡只寫 F6 自己還沒定的部分
   範圍：輸入是需求指數 P = (最高 ＋ 最低 ＋ 2 × 收盤) ÷ 4；拿 App 加權指數 2026-12-14～12-18 的 DIF 核對過：用需求指數，5 天都差不到 0.01；用收盤價，每天差 3～18 點
   範圍：DIF = P 的 EMA12 − P 的 EMA26；MACD = DIF 的 EMA9；OSC = DIF − MACD；EMA 的平滑係數 = 2 ÷ (n ＋ 1)（研究報告第四節，MoneyDJ）
   範圍：上櫃個股和加權指數都算；MACD 一個副圖，放在 KD 下面：DIF、MACD 兩條線，OSC 畫成柱狀，正的紅、負的綠

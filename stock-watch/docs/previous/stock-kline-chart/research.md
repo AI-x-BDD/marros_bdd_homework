@@ -72,7 +72,7 @@
 - **Rationale**: 圖畫在 canvas 上，輔助技術讀不到內容，要用文字另外提供。套件的 `setCrosshairPosition` 可以由程式移動十字線。
 - **Alternatives considered**: 提供一張資料表格代替。幾千列的表格不容易操作。
 
-按鍵的完整清單見 [ui.md](./contracts/ui.md)。
+按鍵的完整清單見 [ui.md](contracts/ui.md)。
 
 ## R7 格式化與靜態檢查
 

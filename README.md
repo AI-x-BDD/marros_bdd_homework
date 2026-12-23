@@ -14,7 +14,7 @@
 | `重點摘要/` | 三個主題的重點摘要：Markdown，圖用 Mermaid；每篇開頭有關鍵字表，結尾附資料來源 |
 | `知識典藏/` | 同一份摘要做成的網頁，從本機直接開 `double-diamond.html` 等三頁，不從網路載入任何東西；`skill-picks.html` 說明哪些內容收進 skill |
 | `docs/` | skill 收錄報告、觀察紀錄 |
-| `stock-watch/` | 用這三個 skill 開發的看盤網站，先做盤後；每個功能的 brief 和 scenario 在 `features/`，完整建置是 `make check` |
+| `stock-watch/` | 用這三個 skill 開發的看盤網站，先做盤後；規格在 `specs/spec.md`，照課程第三章用 Spec-kit 做出來；之前每個功能的 brief 和 scenario 在 `features/`，完整建置是 `make check` |
 | `CLAUDE.md`、`AGENTS.md` | 給 AI agent 的 repo 規範 |
 
 > `.claude/skills/`、`.agents/skills/`、`VERSION` 是《AI x BDD》課程平台抓取與展示 skills 的固定位置，請勿更名、搬移或刪除。

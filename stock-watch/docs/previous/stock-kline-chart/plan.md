@@ -1,6 +1,6 @@
 # Implementation Plan: 個股 K 線圖與技術指標
 
-**Branch**: `001-stock-kline-chart` | **Date**: 2026-12-22 | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-stock-kline-chart` | **Date**: 2026-12-22 | **Spec**: [spec.md](舊規格.md)
 
 ## Summary
 
@@ -10,9 +10,9 @@
 2. **調整參數**：三個週期各存一組指標參數，存在資料庫。
 3. **成交量放進 K 線圖**：現在是獨立的一格，改成與 K 線同一格。
 
-這個階段用一份固定的測試資料，已經可以載入；內容見 [research.md](./research.md) R3。
+這個階段用一份固定的測試資料，已經可以載入；內容見 [research.md](research.md) R3。
 
-作法：合併週期與指標計算都放在後端，前端只負責畫圖與操作。理由見 [research.md](./research.md)。
+作法：合併週期與指標計算都放在後端，前端只負責畫圖與操作。理由見 [research.md](research.md)。
 
 ## 現況與規格的差距
 
@@ -77,7 +77,7 @@
 |---|---|---|---|
 | I 程式碼品質 | 未通過 | 通過 | 專案沒有格式化與靜態檢查工具；加入 Ruff 與 Biome，並接進 `make check` |
 | II 測試 | 通過 | 通過 | 每個驗收情境對應至少一個測試，測試名稱寫情境編號，例如 `US2-4`；加入行覆蓋率 80% 的門檻 |
-| III 體驗一致 | 未通過 | 通過 | 補上載入中、空資料、錯誤三種狀態與鍵盤操作，見 [ui.md](./contracts/ui.md) |
+| III 體驗一致 | 未通過 | 通過 | 補上載入中、空資料、錯誤三種狀態與鍵盤操作，見 [ui.md](contracts/ui.md) |
 | IV 效能可量測 | 通過 | 通過，有一項例外 | 後端有自動化量測；瀏覽器的部分見 Complexity Tracking |
 | V 繁體中文 | 通過 | 通過 | 文件用繁體中文；程式碼與註解用英文 |
 
@@ -177,4 +177,4 @@ tests/
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |---|---|---|
-| 瀏覽器畫圖的時間不放進 `make check`，改用 [quickstart.md](./quickstart.md) 的腳本量測 | 目前沒有瀏覽器測試工具；jsdom 不會真的畫圖，量不到時間 | 只量後端會漏掉畫圖的時間；為了這一項加入整套瀏覽器測試工具，維護成本比量測的價值高 |
+| 瀏覽器畫圖的時間不放進 `make check`，改用 [quickstart.md](quickstart.md) 的腳本量測 | 目前沒有瀏覽器測試工具；jsdom 不會真的畫圖，量不到時間 | 只量後端會漏掉畫圖的時間；為了這一項加入整套瀏覽器測試工具，維護成本比量測的價值高 |
