@@ -13,7 +13,7 @@
 | `VERSION` | template 版本 |
 | `重點摘要/` | 三個主題的重點摘要：Markdown，圖用 Mermaid；每篇開頭有關鍵字表，結尾附資料來源 |
 | `知識典藏/` | 同一份摘要做成的網頁，從本機直接開 `double-diamond.html` 等三頁，不從網路載入任何東西；`skill-picks.html` 說明哪些內容收進 skill |
-| `docs/` | skill 收錄報告、skill-creator 評測紀錄、觀察紀錄 |
+| `docs/` | skill 收錄報告、觀察紀錄 |
 | `stock-watch/` | 用這三個 skill 開發的看盤網站，先做盤後；每個功能的 brief 和 scenario 在 `features/`，完整建置是 `make check` |
 | `CLAUDE.md`、`AGENTS.md` | 給 AI agent 的 repo 規範 |
 

@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>21 項 — ✅ 15 · 📋 4 · ⏳ 1 · ⏸️ 1</summary>
+<summary>23 項 — ✅ 15 · 📋 6 · ⏳ 1 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次
@@ -26,5 +26,7 @@
 - ✅ **SKILL-19** 減輕 skill-engineering 的優化流程：只改呈現風格的異動不找根因，使用者提的做法對照根因評估、不直接照做；方案改了 SOP 才畫流程圖，另開只畫流程圖的入口（`sops/畫流程圖.md`）；skill-analyze-root-cause 補上沒有那次產出可以重演時的做法：寫法的問題對照檔案找部位，產出的問題編一個最小的輸入重演並寫明是編的
 - 📋 **SKILL-20** 另外做一支研究外部做法的 skill：skill-engineering 的優化流程拿掉了每輪都跑的外部研究（等太久），需要對照官方文件、規格或同類 skill 時，改叫用這支
 - ✅ **SKILL-21** 再減輕 skill-engineering 的優化流程：拿掉優化紀錄改看 git 歷史、拿掉每輪的外部研究和交接用的暫存檔，改動方案只放根因分析的路徑和採用的對策、不再抄 SOP 全文；流程圖直接畫寫好的 SOP 檔，用 `--base` 比對舊版上色；derive 整理只在有新內容時跑；git-squash-before-push 沒東西可壓就跳過；skill-run-script 只在 `uv run` 跑不起來時用
+- 📋 **SKILL-22** trunk-based-development 的規則和兩個測試案例對不上，等使用者決定：`進主幹前的審查.md` Rule 3 要等需求方判定做完才合回，`evals/first-feature-in-worktree` 和 `evals/f4-moving-averages` 則是交代任務時就先說好可以合回。先說好算同意的話，在 Rule 3 補一條；不算的話，把兩個測試案例改成停在送審
+- 📋 **SKILL-23** skill 的測試結果和使用紀錄改用工具自動收集，不再手寫 MD。先試 Claude Code 內建的 `claude plugin eval`（每次測完自動存資料檔和網頁報告；還沒用這裡的 skill 跑過）；平常用了哪些 skill，從本機的對話紀錄整理（預設只留 30 天）。做好之後，再決定 `docs/觀察紀錄.md` 要不要拿掉
 
 </details>
