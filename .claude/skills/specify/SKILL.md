@@ -15,7 +15,7 @@ description: 將使用者的原話、文件與截圖寫成使用者可以審閱�
      - 使用者對問題的回答
      - Phase 1 Step 2 帶回的需求清單或缺的成果
    - 交回：子 skill 的成果
-   - if：未帶回成果
+   - if：未帶回成果，包含使用者剛回答了問題
      - then：執行 [`skills/clarify-request/SKILL.md`](skills/clarify-request/SKILL.md)，交回需求清單，與有問題時要問使用者的問題。
    - if：帶回需求清單
      - then：執行 [`skills/write-spec/SKILL.md`](skills/write-spec/SKILL.md)，交回規格，與有內容時的技術草稿與決策紀錄。
