@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>23 項 — ✅ 15 · 📋 6 · ⏳ 1 · ⏸️ 1</summary>
+<summary>24 項 — ✅ 15 · 📋 6 · ⏳ 2 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次
@@ -28,5 +28,6 @@
 - ✅ **SKILL-21** 再減輕 skill-engineering 的優化流程：拿掉優化紀錄改看 git 歷史、拿掉每輪的外部研究和交接用的暫存檔，改動方案只放根因分析的路徑和採用的對策、不再抄 SOP 全文；流程圖直接畫寫好的 SOP 檔，用 `--base` 比對舊版上色；derive 整理只在有新內容時跑；git-squash-before-push 沒東西可壓就跳過；skill-run-script 只在 `uv run` 跑不起來時用
 - 📋 **SKILL-22** trunk-based-development 的規則和兩個測試案例對不上，等使用者決定：`進主幹前的審查.md` Rule 3 要等需求方判定做完才合回，`evals/first-feature-in-worktree` 和 `evals/f4-moving-averages` 則是交代任務時就先說好可以合回。先說好算同意的話，在 Rule 3 補一條；不算的話，把兩個測試案例改成停在送審
 - 📋 **SKILL-23** skill 的測試結果和使用紀錄改用工具自動收集，不再手寫 MD。先試 Claude Code 內建的 `claude plugin eval`（每次測完自動存資料檔和網頁報告；還沒用這裡的 skill 跑過）；平常用了哪些 skill，從本機的對話紀錄整理（預設只留 30 天）。做好之後，再決定 `docs/觀察紀錄.md` 要不要拿掉
+- ⏳ **SKILL-24** 做自己的 specify skill：從審過的看盤規格抽出範本，再反推步驟和規則。用社區包裹和看盤的原話各試跑過，照結果改了規則 · 等使用者看試跑出來的規格，並決定要不要合回主幹
 
 </details>
