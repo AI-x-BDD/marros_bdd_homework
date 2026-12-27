@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>26 項 — ✅ 15 · 📋 6 · ⏳ 4 · ⏸️ 1</summary>
+<summary>27 項 — ✅ 15 · 📋 7 · ⏳ 4 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次
@@ -31,5 +31,6 @@
 - ⏳ **SKILL-24** 做自己的規格 skill「marros-sdd-specify」：從審過的看盤規格抽出範本，再反推步驟和規則。用社區包裹和看盤的原話各試跑過，照結果改了規則 · 等使用者看試跑出來的規格，並決定要不要合回主幹
 - ⏳ **SKILL-25** 做共用的 clarify skill：把「一次問幾題、怎麼排、怎麼寫」從 marros-sdd-specify 搬出來，其他 skill 也能用；找出需求的缺口留在 marros-sdd-specify。單獨用和從 marros-sdd-specify 叫用各試跑過 · 和 SKILL-24 一起合回主幹
 - ⏳ **SKILL-26** skill-engineering 加上「從成品做出 skill」：skill-refine-artifact 先把成品改到使用者滿意，artifact-to-skill-engineering 再反推步驟和規則，交給原本的建立或優化。用一份學習週報試做過新的 skill；拿成品優化既有的 skill 還沒試過 · 等 SKILL-24 合回主幹後，再合這條
+- 📋 **SKILL-27** 把 `marros-sdd-` 開頭的 skill 和它們叫用的 clarify 包成 plugin：等整套流程跑完一輪再做。原則上只留一份，以 plugin 為主（使用者，2026-12-28），不另開 repo。做之前先確認：課程平台固定從 `.claude/skills/` 抓 skill，這個路徑不能搬也不能刪，要怎麼只留一份又不影響交作業；包成 plugin 後名稱會不會自動加前綴，要不要拿掉 `marros-sdd-`
 
 </details>
