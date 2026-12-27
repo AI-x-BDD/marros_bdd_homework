@@ -5,10 +5,10 @@
 <details open>
 <summary>28 項 — ✅ 15 · 📋 7 · ⏳ 5 · ⏸️ 1</summary>
 
-- ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則
-- 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次
+- ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則 · 觸發：下次要用類別圖設計功能時
+- 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次 · 觸發：交作業之前
 - ✅ **SKILL-3** 三支 derive skill（rule、template、script）沒指定目標步驟時怎麼挑：不改 derive，改由 skill-engineering 自主優化時對照 `rules/部位的分派.md` 整份檢查部位，自己挑出該交給 derive 的步驟；部位的分派補上 Rule 2，RuleFile 裡的格式分派給樣板、步驟裡混著的逐項比對分派給腳本
-- 📋 **SKILL-4** skill-form-template 還表達不了格式本身就用到 `{{` 的檔案（Mermaid 六角形、Jinja、GitHub Actions 的 `${{ }}`、Python f-string 的 `{{`），會和填位符號混在一起；skill-form-script 的腳本樣板目前靠範例不用 f-string 的 `{{` 避開
+- 📋 **SKILL-4** skill-form-template 還表達不了格式本身就用到 `{{` 的檔案（Mermaid 六角形、Jinja、GitHub Actions 的 `${{ }}`、Python f-string 的 `{{`），會和填位符號混在一起；skill-form-script 的腳本樣板目前靠範例不用 f-string 的 `{{` 避開 · 觸發：做樣板時，內容要用到 `{{` 而卡住
 - ✅ **SKILL-5** 補一組優化用的 skill：skill-form-optimization 把先不做的優化寫進目標 skill 的 `memo/優化預估.md`，skill-derive-optimization 先評估 skill 現在的發展，再把該做的預估融入優化方案（兩支都未驗證，實測歸 SKILL-2）
 - ✅ **SKILL-6** 補一組腳本用的 skill：skill-form-script 把自動化工作寫成 skill `scripts/` 底下的單檔 Python 腳本，跑過再交付；skill-derive-script 找出步驟裡不必判斷的工作交給腳本，再把步驟改為 DELEGATE（兩支都未驗證，實測歸 SKILL-2；樣板的範例腳本用 `uv run` 和沒有 uv 的退路都跑過）
 - ✅ **SKILL-7** 製作 skill 的 9 支 skill 互相走訪一輪：補上 27 個步驟缺的目的，skill-form-rule 的結構檢查改交給腳本，「跨領域的 skill，示範具體和抽象搭配」從優化預估寫成規則
@@ -22,16 +22,16 @@
 - ✅ **SKILL-15** 照使用者審查的三點再走一次優化入口：主幹開發的短命分支等需求方判定階段做完、審查通過才合回主幹，審查要改的改在同一條分支上；兩天（約 16 小時）當檢視任務大小的標準，先記進優化預估，等深度開發 git 工作流時再整合；git-squash-before-push 只併相鄰的 commit、不搬動順序，`--dry-run` 換成只檢查分組的 `--check`；skill-form-script 規定結束碼用 `ExitCode(enum.IntEnum)`、自訂的失敗從 3 起、失敗時 stderr 最後一行印出名稱，既有的 5 支腳本跟著改。README 拿掉驗證狀態
 - ⏳ **SKILL-16** git-squash-before-push 交給 Dotfiles 用，取代已刪掉的全域「相機壓縮」 · 等 git-squash-before-push 開發完
 - ✅ **SKILL-17** 用 skill-engineering 優化它自己，照使用者審查的幾輪回饋修正：改動方案存成暫存檔，問題和改法寫在同一份方案只問一次；步驟的子情境寫成 if-then 行；優化紀錄改成巢狀摘要；子 skill 由同一個代理照做，只有同時處理好幾個 skill 時才一個 skill 開一個子代理（新增 `sops/多個skill.md`）；依預估優化併進優化入口，自主優化也走優化流程，優化前先研究外部資源；方案附上腳本畫的 HTML 流程圖
-- 📋 **SKILL-18** 平行開子代理，各在自己的分支用 skill-engineering 優化類別圖的三支 skill，和第一堂課要做的三支 skill（雙鑽石、主幹開發、常規提交），完成後逐條分支審查
+- 📋 **SKILL-18** 用 skill-engineering 一支一支優化類別圖的三支 skill，和第一堂課要做的三支 skill（雙鑽石、主幹開發、常規提交） · 觸發：交作業之前
 - ✅ **SKILL-19** 減輕 skill-engineering 的優化流程：只改呈現風格的異動不找根因，使用者提的做法對照根因評估、不直接照做；方案改了 SOP 才畫流程圖，另開只畫流程圖的入口（`sops/畫流程圖.md`）；skill-analyze-root-cause 補上沒有那次產出可以重演時的做法：寫法的問題對照檔案找部位，產出的問題編一個最小的輸入重演並寫明是編的
-- 📋 **SKILL-20** 另外做一支研究外部做法的 skill：skill-engineering 的優化流程拿掉了每輪都跑的外部研究（等太久），需要對照官方文件、規格或同類 skill 時，改叫用這支
+- 📋 **SKILL-20** 另外做一支研究外部做法的 skill：skill-engineering 的優化流程拿掉了每輪都跑的外部研究（等太久），需要對照官方文件、規格或同類 skill 時，改叫用這支 · 觸發：做技術可行性分析的 skill 時
 - ✅ **SKILL-21** 再減輕 skill-engineering 的優化流程：拿掉優化紀錄改看 git 歷史、拿掉每輪的外部研究和交接用的暫存檔，改動方案只放根因分析的路徑和採用的對策、不再抄 SOP 全文；流程圖直接畫寫好的 SOP 檔，用 `--base` 比對舊版上色；derive 整理只在有新內容時跑；git-squash-before-push 沒東西可壓就跳過；skill-run-script 只在 `uv run` 跑不起來時用
-- 📋 **SKILL-22** trunk-based-development 的規則和兩個測試案例對不上，等使用者決定：`進主幹前的審查.md` Rule 3 要等需求方判定做完才合回，`evals/first-feature-in-worktree` 和 `evals/f4-moving-averages` 則是交代任務時就先說好可以合回。先說好算同意的話，在 Rule 3 補一條；不算的話，把兩個測試案例改成停在送審
-- 📋 **SKILL-23** skill 的測試結果和使用紀錄改用工具自動收集，不再手寫 MD。先試 Claude Code 內建的 `claude plugin eval`（每次測完自動存資料檔和網頁報告；還沒用這裡的 skill 跑過）；平常用了哪些 skill，從本機的對話紀錄整理（預設只留 30 天）。做好之後，再決定 `docs/觀察紀錄.md` 要不要拿掉
+- 📋 **SKILL-22** trunk-based-development 的規則和兩個測試案例對不上，等使用者決定：`進主幹前的審查.md` Rule 3 要等需求方判定做完才合回，`evals/first-feature-in-worktree` 和 `evals/f4-moving-averages` 則是交代任務時就先說好可以合回。先說好算同意的話，在 Rule 3 補一條；不算的話，把兩個測試案例改成停在送審 · 觸發：交作業之前，或 trunk-based-development 擋下該合的分支時
+- 📋 **SKILL-23** skill 的測試結果和使用紀錄改用工具自動收集，不再手寫 MD。先試 Claude Code 內建的 `claude plugin eval`（每次測完自動存資料檔和網頁報告；還沒用這裡的 skill 跑過）；平常用了哪些 skill，從本機的對話紀錄整理（預設只留 30 天）。做好之後，再決定 `docs/觀察紀錄.md` 要不要拿掉 · 觸發：`marros-sdd-` 整套流程跑完一輪時
 - ⏳ **SKILL-24** 做自己的規格 skill「marros-sdd-specify」：從審過的看盤規格抽出範本，再反推步驟和規則。用社區包裹和看盤的原話各試跑過，照結果改了規則 · 等使用者看試跑出來的規格，並決定要不要合回主幹
 - ⏳ **SKILL-25** 做共用的 clarify skill：把「一次問幾題、怎麼排、怎麼寫」從 marros-sdd-specify 搬出來，其他 skill 也能用；找出需求的缺口留在 marros-sdd-specify。單獨用和從 marros-sdd-specify 叫用各試跑過 · 和 SKILL-24 一起合回主幹
 - ⏳ **SKILL-26** skill-engineering 加上「從成品做出 skill」：skill-refine-artifact 先把成品改到使用者滿意，artifact-to-skill-engineering 再反推步驟和規則，交給原本的建立或優化。用一份學習週報試做過新的 skill；拿成品優化既有的 skill 還沒試過 · 等 SKILL-24 合回主幹後，再合這條
-- 📋 **SKILL-27** 把 `marros-sdd-` 開頭的 skill 和它們叫用的 clarify 包成 plugin：等整套流程跑完一輪再做。原則上只留一份，以 plugin 為主（使用者，2026-12-28），不另開 repo。做之前先確認：課程平台固定從 `.claude/skills/` 抓 skill，這個路徑不能搬也不能刪，要怎麼只留一份又不影響交作業；包成 plugin 後名稱會不會自動加前綴，要不要拿掉 `marros-sdd-`
+- 📋 **SKILL-27** 把 `marros-sdd-` 開頭的 skill 和它們叫用的 clarify 包成 plugin。原則上只留一份，以 plugin 為主（使用者，2026-12-28），不另開 repo。做之前先確認：課程平台固定從 `.claude/skills/` 抓 skill，這個路徑不能搬也不能刪，要怎麼只留一份又不影響交作業；包成 plugin 後名稱會不會自動加前綴，要不要拿掉 `marros-sdd-` · 觸發：`marros-sdd-` 整套流程跑完一輪時
 - ⏳ **SKILL-28** skill-engineering 的批次處理改成「同一個需求改一群 skill」：先出共同改動方案給使用者審閱，認可後再一支一支改；不再一次建立或優化好幾支互不相關的 skill。用四支虛構的補習班 skill 試跑過；試跑後加的「不重複找根因」還沒跑過 · 等 SKILL-26 合回主幹後，再合這條
 
 </details>
