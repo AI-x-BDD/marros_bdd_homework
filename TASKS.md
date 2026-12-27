@@ -33,7 +33,7 @@
 - ⏳ **SKILL-26** skill-engineering 加上「從成品做出 skill」：skill-refine-artifact 先把成品改到使用者滿意，artifact-to-skill-engineering 再反推步驟和規則，交給原本的建立或優化。用一份學習週報試做過新的 skill；拿成品優化既有的 skill 還沒試過 · 等 SKILL-24 合回主幹後，再合這條
 - 📋 **SKILL-27** 把 `marros-sdd-` 開頭的 skill 和它們叫用的 clarify 包成 plugin。原則上只留一份，以 plugin 為主（使用者，2026-12-28），不另開 repo。做之前先確認：課程平台固定從 `.claude/skills/` 抓 skill，這個路徑不能搬也不能刪，要怎麼只留一份又不影響交作業；包成 plugin 後名稱會不會自動加前綴，要不要拿掉 `marros-sdd-` · 觸發：`marros-sdd-` 整套流程跑完一輪時
 - ⏳ **SKILL-28** skill-engineering 的批次處理改成「同一個需求改一群 skill」：先出共同改動方案給使用者審閱，認可後再一支一支改；不再一次建立或優化好幾支互不相關的 skill。用四支虛構的補習班 skill 試跑過；試跑後加的「不重複找根因」還沒跑過 · 等 SKILL-26 合回主幹後，再合這條
-- ⏳ **SKILL-29** marros-sdd-specify 的規格寫法變精簡：先寫要做到的，再寫細節與少見的狀況，最後寫不可以的；AI 補上的內容改列在決策紀錄的一張表，正文不加括號。用虛構的洗衣機預約試跑過 · 等 SKILL-28 合回主幹後，再合這條
+- ⏳ **SKILL-29** marros-sdd-specify 的規格寫法變精簡：每條需求分成「必須」與「不可以」兩組，沒有可做可不做的；AI 補上的內容改列在決策紀錄的一張表，正文不加括號。用虛構的洗衣機預約試跑過兩次 · 等 SKILL-28 合回主幹後，再合這條
 - 📋 **SKILL-30** 用 SKILL-29 的寫法改寫 `stock-watch/specs/spec.md`：只換寫法，情境和要求一條都不少，逐條對照 · 觸發：使用者說可以改規格時
 
 </details>
