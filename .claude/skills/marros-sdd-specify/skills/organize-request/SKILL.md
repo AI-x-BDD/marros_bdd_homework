@@ -1,5 +1,5 @@
 ---
-name: clarify-request
+name: organize-request
 description: 將需求原文整理成標明出處的需求清單，並選出須由使用者決定的問題。寫規格之前，或使用者回答了問題之後使用。
 ---
 
