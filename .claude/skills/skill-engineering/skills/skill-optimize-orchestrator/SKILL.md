@@ -24,6 +24,8 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
 2. THINK 將使用者描述的不滿意或 Phase 1 Step 1 找出的問題，分成只改呈現風格的不滿意與要找根因的不滿意。
    - 目的：使只改外觀的不滿意不需做根因分析
    - 依照：本 skill 的 [`rules/呈現風格的異動.md`](rules/呈現風格的異動.md)
+   - if：做法由使用者認可的共同改動方案指定
+     - then：兩種都不列，以方案的做法作為本次採用的對策。
 3. DELEGATE 執行同一層的 [`../skill-analyze-root-cause/SKILL.md`](../skill-analyze-root-cause/SKILL.md)。
    - 前提：有要找根因的不滿意
    - 輸入：
@@ -49,7 +51,7 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
 
 ## Phase 2 -- 改寫好的 SOP 與改動方案
 
-1. THINK 從根因分析的對策與呈現風格的異動，選定本次先做的改動與改動層級。
+1. THINK 從根因分析的對策、呈現風格的異動與共同改動方案的做法，選定本次先做的改動與改動層級。
    - 目的：使改動落在根因所在的層級
    - 依照：本 skill 的 [`rules/改動的層級.md`](rules/改動的層級.md)
 2. DELEGATE 依改到的是規則或樣板，執行同一層對應的 derive skill。
@@ -107,6 +109,8 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
    - if：這一步的改動已在 Phase 2 Step 2 交出
      - then：不再選定。
+   - if：前面以外、這一步的文字由共同改動方案指定
+     - then：不交給 derive skill，依照方案的文字。
    - if：前面以外、使用者對這一步的要求只有動作本身，點名的 RuleFile 中也無應寫成樣板或腳本的內容
      - then：不交給 derive skill，要求留在步驟中。
 8. WRITE 將改動方案寫入本次優化專用、repo 以外的暫存資料夾。
