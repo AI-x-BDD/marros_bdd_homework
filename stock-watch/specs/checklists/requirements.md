@@ -2,7 +2,7 @@
 
 **Purpose**: 進入規劃之前，確認規格完整而且品質足夠
 **Created**: 2026-12-22
-**Feature**: [spec.md](../spec.md)
+**Feature**: 全部的規格，見 [README](../README.md)
 
 ## Content Quality（內容品質）
 

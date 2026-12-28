@@ -1,6 +1,6 @@
 # stock-watch
 
-自己的看盤網站，先做盤後。正式的規格是 [specs/spec.md](specs/spec.md)。現在的程式是照以前的[第一階段需求](docs/previous/第一階段需求.md)做的，技術選型見 [0001 技術選型](docs/decisions/0001-技術選型.md)。
+自己的看盤網站，先做盤後。正式的規格在 [specs/](specs/README.md)，一次開發一份。現在的程式是照以前的[第一階段需求](docs/previous/第一階段需求.md)做的，技術選型見 [0001 技術選型](docs/decisions/0001-技術選型.md)。
 
 ## 每個功能的 commit
 
