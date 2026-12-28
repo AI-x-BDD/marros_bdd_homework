@@ -1,6 +1,6 @@
-# Feature Specification: 日 K、週 K、月 K
+# Feature Specification: 日週月 K
 
-**Feature Branch**: `005-chart-period`（只是名稱，尚未建立分支）
+**Feature Branch**: `chart-period`（只是名稱，尚未建立分支）
 
 **Created**: 2026-12-22
 
@@ -16,7 +16,7 @@
 
 使用者切換 K 線的週期。均線、成交量和所有副圖都跟著新週期重新計算。
 
-**Why this priority**: 這是使用者 12 月 22 日明確追加的需求。它建立在「[日 K 線圖](../002-daily-chart/spec.md)」和「[技術指標](../003-indicators/spec.md)」之上。
+**Why this priority**: 這是使用者 12 月 22 日明確追加的需求。它建立在「[日 K 線圖](../日K線圖/spec.md)」和「[技術指標](../技術指標/spec.md)」之上。
 
 **Independent Test**: 用同一檔證券切換三種週期。核對 K 棒的開高低收量，以及指標是否改用新週期的 K 棒計算。
 
@@ -59,7 +59,7 @@
 
 - **FR-003**: 切換週期時，均線、成交量和所有副圖的指標都必須改用新週期的 K 棒重新計算。
 
-也要符合的共用需求：[共用 FR-002](../共用規格.md)、[共用 FR-004](../共用規格.md)。
+也要符合的共用需求：[共用規格的 FR-002](../共用規格.md)、[共用規格的 FR-004](../共用規格.md)。
 
 **Non-Functional Requirements（非功能性需求）**:
 
