@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>30 項 — ✅ 15 · 📋 8 · ⏳ 6 · ⏸️ 1</summary>
+<summary>32 項 — ✅ 21 · 📋 9 · ⏳ 1 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則 · 觸發：下次要用類別圖設計功能時
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次 · 觸發：交作業之前
@@ -28,12 +28,14 @@
 - ✅ **SKILL-21** 再減輕 skill-engineering 的優化流程：拿掉優化紀錄改看 git 歷史、拿掉每輪的外部研究和交接用的暫存檔，改動方案只放根因分析的路徑和採用的對策、不再抄 SOP 全文；流程圖直接畫寫好的 SOP 檔，用 `--base` 比對舊版上色；derive 整理只在有新內容時跑；git-squash-before-push 沒東西可壓就跳過；skill-run-script 只在 `uv run` 跑不起來時用
 - 📋 **SKILL-22** trunk-based-development 的規則和兩個測試案例對不上，等使用者決定：`進主幹前的審查.md` Rule 3 要等需求方判定做完才合回，`evals/first-feature-in-worktree` 和 `evals/f4-moving-averages` 則是交代任務時就先說好可以合回。先說好算同意的話，在 Rule 3 補一條；不算的話，把兩個測試案例改成停在送審 · 觸發：交作業之前，或 trunk-based-development 擋下該合的分支時
 - 📋 **SKILL-23** skill 的測試結果和使用紀錄改用工具自動收集，不再手寫 MD。先試 Claude Code 內建的 `claude plugin eval`（每次測完自動存資料檔和網頁報告；還沒用這裡的 skill 跑過）；平常用了哪些 skill，從本機的對話紀錄整理（預設只留 30 天）。做好之後，再決定 `docs/觀察紀錄.md` 要不要拿掉 · 觸發：`marros-sdd-` 整套流程跑完一輪時
-- ⏳ **SKILL-24** 做自己的規格 skill「marros-sdd-specify」：從審過的看盤規格抽出範本，再反推步驟和規則。用社區包裹和看盤的原話各試跑過，照結果改了規則 · 等使用者看試跑出來的規格，並決定要不要合回主幹
-- ⏳ **SKILL-25** 做共用的 clarify skill：把「一次問幾題、怎麼排、怎麼寫」從 marros-sdd-specify 搬出來，其他 skill 也能用；找出需求的缺口留在 marros-sdd-specify。單獨用和從 marros-sdd-specify 叫用各試跑過 · 和 SKILL-24 一起合回主幹
-- ⏳ **SKILL-26** skill-engineering 加上「從成品做出 skill」：skill-refine-artifact 先把成品改到使用者滿意，artifact-to-skill-engineering 再反推步驟和規則，交給原本的建立或優化。用一份學習週報試做過新的 skill；拿成品優化既有的 skill 還沒試過 · 等 SKILL-24 合回主幹後，再合這條
+- ✅ **SKILL-24** 做自己的規格 skill「marros-sdd-specify」：從審過的看盤規格抽出範本，再反推步驟和規則。用社區包裹和看盤的原話各試跑過，照結果改了規則
+- ✅ **SKILL-25** 做共用的 clarify skill：把「一次問幾題、怎麼排、怎麼寫」從 marros-sdd-specify 搬出來，其他 skill 也能用；找出需求的缺口留在 marros-sdd-specify。單獨用和從 marros-sdd-specify 叫用各試跑過
+- ✅ **SKILL-26** skill-engineering 加上「從成品做出 skill」：skill-refine-artifact 先把成品改到使用者滿意，artifact-to-skill-engineering 再反推步驟和規則，交給原本的建立或優化。用一份學習週報試做過新的 skill；拿成品優化既有的 skill 還沒試過
 - 📋 **SKILL-27** 把 `marros-sdd-` 開頭的 skill 和它們叫用的 clarify 包成 plugin。原則上只留一份，以 plugin 為主（使用者，2026-12-28），不另開 repo。做之前先確認：課程平台固定從 `.claude/skills/` 抓 skill，這個路徑不能搬也不能刪，要怎麼只留一份又不影響交作業；包成 plugin 後名稱會不會自動加前綴，要不要拿掉 `marros-sdd-`。包的時候要把哪支 skill 依賴哪支寫進 README，或獨立成一個檔案；現在只有 marros-sdd-specify 依賴 clarify，已經寫在它的 SKILL.md 最上面 · 觸發：`marros-sdd-` 整套流程跑完一輪時
-- ⏳ **SKILL-28** skill-engineering 的批次處理改成「同一個需求改一群 skill」：先出共同改動方案給使用者審閱，認可後再一支一支改；不再一次建立或優化好幾支互不相關的 skill。用四支虛構的補習班 skill 試跑過；試跑後加的「不重複找根因」還沒跑過 · 等 SKILL-26 合回主幹後，再合這條
-- ⏳ **SKILL-29** marros-sdd-specify 的規格寫法變精簡：每條需求分成「必須」與「不可」兩組，沒有可做可不做的；AI 的假設列在規格最後一節的一張表，正文不加括號，使用者同意一條就刪一條。使用者提到的技術只在技術草稿記摘要和提醒，不在寫規格時討論。公式和規定寫進整個專案共用的領域草稿，每一條標明確認過了沒有。用虛構的洗衣機預約試跑過兩次，交誼廳登記和羽球社借球拍各試跑過一次 · 等 SKILL-28 合回主幹後，再合這條
-- 📋 **SKILL-30** 用 SKILL-29 的寫法改寫 `stock-watch/specs/` 的規格，一份一份改：只換寫法，情境和要求一條都不少，逐條對照 · 觸發：使用者說可以改規格時
+- ✅ **SKILL-28** skill-engineering 的批次處理改成「同一個需求改一群 skill」：先出共同改動方案給使用者審閱，認可後再一支一支改；不再一次建立或優化好幾支互不相關的 skill。用四支虛構的補習班 skill 試跑過；試跑後加的「不重複找根因」還沒跑過
+- ✅ **SKILL-29** marros-sdd-specify 的規格寫法變精簡：每條需求分成「必須」與「不可」兩組，沒有可做可不做的；AI 的假設列在規格最後一節的一張表，正文不加括號，使用者同意一條就刪一條。使用者提到的技術只在技術草稿記摘要和提醒，不在寫規格時討論。公式和規定寫進整個專案共用的領域草稿，每一條標明確認過了沒有。用虛構的洗衣機預約試跑過兩次，交誼廳登記和羽球社借球拍各試跑過一次
+- ✅ **SKILL-30** 用 SKILL-29 的寫法改寫 `stock-watch/specs/` 的規格，一份一份改：只換寫法，情境和要求一條都不少，逐條對照
+- 📋 **SKILL-31** skill-engineering 加上依賴的宣告：會叫用外面另一支 skill 時，在 `SKILL.md` 最上面用 `compatibility` 寫明需要哪一支，照 marros-sdd-specify 現在的寫法 · 觸發：使用者決定找不到需要的 skill 時，要不要停下來說清楚
+- 📋 **SKILL-32** marros-sdd-specify 遇到太大的需求時，先問使用者怎麼切，一份規格大約 3 個故事以內。看盤的規格一開始寫了 12 個故事，使用者看得很累，才切成 10 份 · 觸發：下次用它寫新的規格之前
 
 </details>
