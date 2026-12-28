@@ -14,8 +14,10 @@ flowchart TD
   A --> R2["Rule 2：中途不詢問"]
   D --> D1["寫法"]
   D --> D2["執行者"]
+  D --> D3["需要外面的 skill"]
   D1 --> R3["Rule 3：寫明交給誰、交回什麼"]
   D2 --> R8["Rule 8：由同一個代理執行"]
+  D3 --> R10["Rule 10：寫明是哪一支，不在就停下來"]
   C --> C1["交回之後"]
   C --> C2["交付之前"]
   C --> C3["對照的範圍"]
@@ -431,4 +433,68 @@ flowchart TD
    - 對照：本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - if：有不符合的
      - then：回到點名那份檔案的步驟。
+```
+
+# Rule 10 - 需要外面的 skill 時，在最上面寫明是哪一支，動手之前確認它在，不在就停下來
+
+- Level：MUST
+- 外觀 skill 的 SKILL.md 最上面，以 `compatibility` 寫明需要哪一支外面的 skill、用它做什麼。
+  - 子 skill 用到的，也寫在外觀 skill。
+  - 不超過 500 字。
+  - 不需要外面的 skill 時，不寫這一行。
+- 動手之前，檢查外面的 skill 讀得到。
+  - 每一次執行都可能用到時，寫在外觀 skill 的第一步。
+  - 只有某個子 skill 會用到時，寫在該子 skill 的第一步。
+    - 其他的情境不受影響，照常執行。
+- 讀不到時，寫出下列三件事，到此結束。
+  - 外觀 skill 交給使用者；子 skill 交回給交辦它的 skill，由它交給使用者。
+  - 三件事：缺了哪一支、應放在哪個資料夾、從哪裡取得。
+- 不得自行代替缺的那一支做它的工作。
+- 理由：
+  - 使用者可能只裝了其中一支；做到一半才停，前面的工作都要重做。
+  - 代理自行代替時，每次的結果都不同，使用者也不知道少了一支。
+
+## Good Example
+
+- 情境：一個將菜單寫成購物清單的 skill，食材的份量交給外面的 convert-units 換算。
+  - 符合：最上面寫明需要 convert-units；每一次都要換算，所以外觀 skill 的第一步就確認它在。
+
+```markdown
+---
+name: plan-groceries
+description: 將一週的菜單寫成購物清單。拿到菜單，要出門採買時使用。
+compatibility: 必須與 convert-units 放在同一個 skills 資料夾；食材的份量由 convert-units 換算。
+---
+
+# SOP
+
+## Phase 1 -- 可以照著買的購物清單
+
+1. THINK 檢查需要的外面的 skill 都在。
+   - 對照：本 skill 最上面的 `compatibility`
+   - 檢查項目：
+     - 同一層的 [`../convert-units/SKILL.md`](../convert-units/SKILL.md) 讀得到。
+   - if：有讀不到的
+     - then：告訴使用者缺了哪一支、應放在哪個資料夾、從哪裡取得，到此結束。
+```
+
+## Bad Example
+
+- 情境：同一個 skill。
+  - 違反：未寫 `compatibility`，也未先確認，直接交給 convert-units。
+  - 後果：使用者只裝了 plan-groceries；代理自行換算，這次將一杯麵粉算成 100 公克，下次算成 150 公克，買回來的份量不夠。
+
+```markdown
+---
+name: plan-groceries
+description: 將一週的菜單寫成購物清單。拿到菜單，要出門採買時使用。
+---
+
+# SOP
+
+## Phase 1 -- 可以照著買的購物清單
+
+1. DELEGATE 執行同一層的 [`../convert-units/SKILL.md`](../convert-units/SKILL.md)。
+   - 輸入：菜單上的食材與份量
+   - 交回：換算好的份量
 ```

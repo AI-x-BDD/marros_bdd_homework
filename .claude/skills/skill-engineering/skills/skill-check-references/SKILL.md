@@ -1,6 +1,6 @@
 ---
 name: skill-check-references
-description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案，與一個 skill 有多份 SOP 的地方。建立或優化 skill 之後，要檢查它的引用時使用。
+description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案、用到卻未寫明的外面的 skill，與一個 skill 有多份 SOP 的地方。建立或優化 skill 之後，要檢查它的引用時使用。
 ---
 
 # SOP
@@ -13,6 +13,7 @@ description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案
      - 點名但不存在的檔案
      - 無步驟點名的檔案
      - 目標不存在的 Markdown 連結
+     - 用到、但 `compatibility` 未寫明的外面的 skill
      - 一個 skill 有多份 SOP 的地方
      - 結束碼
 2. THINK 檢查目標 skill 的引用。
@@ -24,6 +25,7 @@ description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案
      - 點名的檔案都存在。
      - 每個檔案都有步驟點名。
      - 每個 Markdown 連結的目標都存在。
+     - 用到的外面的 skill，都寫在外觀 skill 的 `compatibility`。
      - 每個 skill 只有一份 SOP。
    - if：結束碼表示讀不到 SKILL.md
      - then：將讀不到的資料夾交回給交辦它的 skill，到此結束。

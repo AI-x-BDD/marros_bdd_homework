@@ -1,6 +1,7 @@
 ---
 name: {{skill 的資料夾名稱；放在其他 skill 底下的 orchestrator，結尾加 -orchestrator}}
 description: {{這個 skill 交出什麼，一句話；如何做留給 SOP，不寫步驟、Phase 與子 skill}}。{{什麼情況使用它}}。
+compatibility: {{需要哪一支外面的 skill、放在哪裡、用它做什麼；不需要外面的 skill，或這是子 skill 時，刪除此行}}
 ---
 
 # SOP

@@ -1,9 +1,10 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替檢查引用的 Phase 1 Step 1，列出 skill 點名但不存在的檔案、無步驟點名的檔案、目標不存在的 Markdown 連結，與一個 skill 有多份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
+"""替檢查引用的 Phase 1 Step 1，列出 skill 點名但不存在的檔案、無步驟點名的檔案、目標不存在的 Markdown 連結、用到卻未寫明的外面的 skill，與一個 skill 有多份 SOP 的地方；skills/ 底下的子 skill 只看它的 SKILL.md。"""
 import argparse
 import enum
+import os
 import re
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.S)
 SOP_SECTION = re.compile(r"^# SOP[ \t]*$(.*?)(?=^# |\Z)", re.M | re.S)
 FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+COMPATIBILITY = re.compile(r"^compatibility:(.*(?:\n[ \t]+.*)*)", re.M)
 LINKED_DIRS = ("rules",)  # templates/ hold model files whose links point into the skill they model
 
 
@@ -105,6 +107,37 @@ def link_problems(skill_dir: Path, name: str) -> list[str]:
     return found
 
 
+def is_facade(skill_dir: Path) -> bool:
+    """Whether no other skill holds this one in its skills/ folder."""
+    parent = skill_dir.resolve().parent
+    return not (parent.name == "skills" and (parent.parent / "SKILL.md").is_file())
+
+
+def undeclared_skills(skill_dir: Path, name: str, frontmatter: str) -> list[str]:
+    """Skills outside this one that its SKILL.md files or rules link to, but its compatibility line does not name.
+
+    Whoever installs a skill reads only the outermost SKILL.md, so what a sub-skill needs is declared there.
+    """
+    if not is_facade(skill_dir):
+        return []
+    top = skill_dir.resolve()
+    declared = COMPATIBILITY.search(frontmatter)
+    words = set(re.findall(r"[A-Za-z0-9_-]+", declared.group(1))) if declared else set()
+    users: dict[str, str] = {}
+    for path in sorted(top.rglob("SKILL.md")) + sorted(top.rglob("rules/**/*.md")):
+        try:
+            text = FENCE.sub("", path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+        for target in LINK.findall(text):
+            if re.match(r"^[a-z]+:|^#", target):
+                continue
+            linked = Path(os.path.normpath(path.parent / target.split("#")[0]))
+            if linked.is_relative_to(top.parent) and not linked.is_relative_to(top):
+                users.setdefault(linked.relative_to(top.parent).parts[0], path.relative_to(top).as_posix())
+    return [f"{name}/SKILL.md: {user} 用到外面的 {other}，最上面的 compatibility 未寫明" for other, user in sorted(users.items()) if other not in words]
+
+
 def main() -> ExitCode:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -118,7 +151,7 @@ def main() -> ExitCode:
     problems = []
     for skill_dir in args.skill_dirs:
         try:
-            _, body = skill_body(skill_dir)
+            frontmatter, body = skill_body(skill_dir)
         except (OSError, UnicodeDecodeError) as error:
             reason = error.strerror if isinstance(error, OSError) else "不是 UTF-8"
             print(f"{skill_dir}: 讀不到 SKILL.md（{reason}）", file=sys.stderr)
@@ -128,10 +161,11 @@ def main() -> ExitCode:
         found = [f"{name}/SKILL.md: 點名了不存在的檔案 {path}" for path in sorted(named) if not (skill_dir / path).is_file()]
         found += structure_problems(skill_dir, name, body)
         found += link_problems(skill_dir, name)
+        found += undeclared_skills(skill_dir, name, frontmatter)
         named_here = named | named_by_siblings(skill_dir)
         found += [f"{name}/{path}: 無步驟點名" for path in part_files(skill_dir) if path not in named_here]
         if not found:
-            print(f"{name}: 點名的檔案都存在，每個檔案都有步驟點名，連結的目標都存在")
+            print(f"{name}: 點名的檔案都存在，每個檔案都有步驟點名，連結的目標都存在，用到的外面的 skill 都已寫明")
         problems += found
 
     for problem in problems[: args.max_problems]:

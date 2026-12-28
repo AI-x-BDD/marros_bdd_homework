@@ -1,6 +1,7 @@
 ---
 name: skill-engineering
 description: 建立或優化 skill，或畫出 skill 的 SOP 流程圖。要建立新的 skill、要從一份滿意的產出檔做出 skill、使用者對某個 skill 的產出不滿意、同一個需求要改動好幾支 skill、要改寫或重構某個 skill、交代自主優化某個 skill，或要看某個 skill 的 SOP 流程圖時，必須使用此 skill。
+compatibility: 同一個需求要改動兩支以上的 skill 時，必須與 clarify 放在同一個 skills 資料夾；待使用者決定的事，依照 clarify 的寫法。其他情況不需要。
 ---
 
 # SOP
