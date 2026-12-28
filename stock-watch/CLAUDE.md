@@ -12,10 +12,12 @@ Spec-kit 的 plan 只會讀規格和專案憲法，不會自己讀下面這些�
 
 | 要做的事 | 先讀 |
 |---|---|
-| 改規格 | [決策紀錄](docs/decisions/決策紀錄.md)的第 2 節和第 3 節 |
-| 寫 plan 或做技術評估 | [技術草稿](specs/技術草稿.md)、[技術選型](docs/decisions/0001-技術選型.md)、[網站前後端](docs/decisions/0002-網站前後端.md) |
+| 寫或改規格 | [決策紀錄](docs/decisions/決策紀錄.md)的第 2 節和第 3 節、[領域草稿](specs/領域草稿.md) |
+| 寫 plan 或做技術評估 | [技術草稿](specs/技術草稿.md)、[領域草稿](specs/領域草稿.md)、[技術選型](docs/decisions/0001-技術選型.md)、[網站前後端](docs/decisions/0002-網站前後端.md) |
 | 接資料、改抓資料的程式 | [接真實資料的研究](docs/data-sources/接真實資料的研究.md)。不夠再看 `docs/data-sources/` 的其他幾份 |
-| 寫或改指標 | [技術草稿](specs/技術草稿.md)第 9 節、[資料來源研究](docs/data-sources/資料來源研究.md)第四節的公式、[沒有成交那天的指標作法研究](docs/indicators/沒有成交那天的指標作法研究.md) |
+| 寫或改指標 | [領域草稿](specs/領域草稿.md)、[資料來源研究](docs/data-sources/資料來源研究.md)第四節的公式、[沒有成交那天的指標作法研究](docs/indicators/沒有成交那天的指標作法研究.md) |
 | 改現有的程式 | `features/` 裡對應的檔案、[審查報告](docs/previous/程式與測試審查報告.md)的「最該先處理的事」 |
 
 plan 寫完以後，拿技術草稿的每一個 T 和 Q 逐條核對。每一條都要在 plan 裡找得到，或寫明為什麼這次不做。
+
+領域草稿的一條比對過、也寫進自動測試以後，就刪掉那一條。全部刪完，檔案也刪掉。
