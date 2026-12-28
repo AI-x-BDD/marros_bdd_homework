@@ -19,7 +19,7 @@ description: 將需求清單寫成使用者可以審閱的規格，算法、系�
 
 1. WRITE 將歸到規格的需求寫成 `spec.md`。
    - 目的：交給使用者審閱
-   - 輸入：存放的資料夾：使用者指定的資料夾；未指定時，專案的 `specs/<規格的中文名稱，不含空格與編號>/`
+   - 輸入：存放的資料夾：使用者指定的資料夾；未指定時，專案的 `specs/<規格的中文名稱，不含空格與編號>/`。`specs/` 已依模組分資料夾時，放在所屬的模組底下
    - 依照：本 skill 的 [`rules/條目的寫法.md`](rules/條目的寫法.md)
    - 樣板：本 skill 的 [`templates/規格.md`](templates/規格.md)
    - 範例：本 skill 的 [`templates/規格.example.md`](templates/規格.example.md)
