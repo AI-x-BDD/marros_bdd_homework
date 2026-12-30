@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替寫 research.md 的 Phase 1 Step 3，檢查總表與內文、連結、填位符號，與技術草稿的每一條是否都有去處。"""
+"""替寫 research.md 的 Phase 1 Step 3，檢查總表與內文、連結、填位符號，規格的每一條需求是否都有決定，與技術草稿的每一條是否都有去處。"""
 import argparse
 import enum
 import re
@@ -15,8 +15,10 @@ HEADING = re.compile(r"^#{1,6} (.+)$", re.M)
 FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 DRAFT_ITEM = re.compile(r"^- \*\*([TQ]-\d{3})\*\*", re.M)
-ITEM_RANGE = re.compile(r"([TQ])-(\d{3}) 到 \1-(\d{3})")
-PARTS = ("**Decision**", "**Rationale**", "**Alternatives considered**")
+REQUIREMENT = re.compile(r"^- \*\*((?:FR|NFR)-\d{3})\*\*", re.M)
+OWN_ITEM = re.compile(r"(?:FR|NFR)-\d{3}(?: 到 (?:FR|NFR)-\d{3})?")  # another spec's item carries the name of that spec
+ITEM_RANGE = re.compile(r"\b([A-Z]+)-(\d{3}) 到 \1-(\d{3})")
+PARTS = ("**對應的需求**", "**Decision**", "**Rationale**", "**Alternatives considered**")
 DRAFT_SECTION = "## 技術草稿的核對"
 
 
@@ -80,15 +82,27 @@ def link_problems(path: Path, text: str, written_later: set[str]) -> list[str]:
     return found
 
 
+def mentioned(text: str) -> set[str]:
+    """Every numbered item the text names, the ones inside a range included."""
+    found = set(re.findall(r"\b[A-Z]+-\d{3}", text))
+    for kind, first, last in ITEM_RANGE.findall(text):
+        found |= {f"{kind}-{number:03d}" for number in range(int(first), int(last) + 1)}
+    return found
+
+
+def requirement_problems(spec: str, text: str) -> list[str]:
+    """Every requirement of the spec must be named in the decision that makes it work."""
+    entries = [entry.strip() for line in text.splitlines() if line.startswith("- **對應的需求**: ") for entry in re.split("[、，,]", line.partition(": ")[2])]
+    covered = mentioned("\n".join(entry for entry in entries if OWN_ITEM.fullmatch(entry)))
+    return [f"規格的 {item} 沒有對應的決定" for item in dict.fromkeys(REQUIREMENT.findall(spec)) if item not in covered]
+
+
 def draft_problems(draft: str, text: str) -> list[str]:
     """Every T and Q of the draft is either used here or said to belong elsewhere."""
     start = text.find(DRAFT_SECTION)
     if start < 0:
         return [f"專案有技術草稿，research.md 缺少「{DRAFT_SECTION[3:]}」"]
-    listed = section_text(text, start)
-    handled = set(re.findall(r"[TQ]-\d{3}", listed))
-    for kind, first, last in ITEM_RANGE.findall(listed):
-        handled |= {f"{kind}-{number:03d}" for number in range(int(first), int(last) + 1)}
+    handled = mentioned(section_text(text, start))
     items = DRAFT_ITEM.findall(draft)
     if not items:
         return ["技術草稿中找不到「- **T-001**」這種編號，無法核對"]
@@ -102,13 +116,14 @@ def main() -> ExitCode:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("research", type=Path, help="寫好的 research.md")
+    parser.add_argument("spec", type=Path, help="同一個資料夾的 spec.md")
     parser.add_argument("--techstack", type=Path, help="整個專案共用的 techstack.md；尚未建立時省略，連到它的連結就不檢查")
     parser.add_argument("--draft", type=Path, help="專案既有的技術草稿")
     parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個不符合的地方")
     args = parser.parse_args()
 
     texts = {}
-    for path in filter(None, (args.research, args.techstack, args.draft)):
+    for path in filter(None, (args.research, args.spec, args.techstack, args.draft)):
         try:
             texts[path] = path.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as error:
@@ -117,7 +132,7 @@ def main() -> ExitCode:
 
     # A project without techstack.md gets one only after the user has answered the questions.
     written_later = {"research.html"} if args.techstack else {"research.html", "techstack.md"}
-    problems = decision_problems(texts[args.research])
+    problems = decision_problems(texts[args.research]) + requirement_problems(texts[args.spec], texts[args.research])
     for path in filter(None, (args.research, args.techstack)):
         problems += [f"{path.name}: 留有填位符號 {mark}" for mark in re.findall(r"\{\{[^}]{0,20}", texts[path])]
         problems += link_problems(path, texts[path], written_later)

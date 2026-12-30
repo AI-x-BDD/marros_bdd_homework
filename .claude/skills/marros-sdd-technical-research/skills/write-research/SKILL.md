@@ -34,8 +34,9 @@ description: 將決定清單寫成給代理讀取的 research.md，無要問使�
 3. DELEGATE 執行本 skill 的 [`scripts/check_research.py`](scripts/check_research.py)。
    - 輸入：
      - `research.md`
-     - `techstack.md`；尚無時省略
-     - 專案既有的技術草稿；無時省略
+     - 規格
+     - `techstack.md`，以 `--techstack` 交付；尚無時省略
+     - 專案既有的技術草稿，以 `--draft` 交付；無時省略
    - 交回：
      - 不符合的地方
      - 結束碼
