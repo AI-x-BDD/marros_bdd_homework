@@ -41,6 +41,7 @@ li span{color:#c2c2c2;font-size:16px;line-height:1.5;display:block}
 .flow .value:last-of-type::after{content:none}
 .under{padding:12px 14px 0 12px;display:grid;gap:12px;align-content:start}
 .around{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:44px;align-items:start}
+.strip+.around{margin-top:26px}
 .side.left li{flex-direction:row-reverse}
 .side.left li div{flex:1}
 .picture{position:relative}
@@ -214,7 +215,7 @@ function wire() {
   for (const note of map.querySelectorAll("[data-to]")) {
     const from = middle(source(note)), to = middle(note);
     const picture = note.closest(".around")?.querySelector(".picture").getBoundingClientRect();
-    const lane = picture ? (to[0] < from[0] ? (picture.left - frame.x) / scale - 22 : (picture.right - frame.x) / scale + 22) : (from[0] + to[0]) / 2;
+    const lane = picture ? (to[0] < from[0] ? (picture.left - frame.x) / scale - 22 : (picture.right - frame.x) / scale + 22) : note.closest(".under") ? to[0] : (from[0] + to[0]) / 2;
     const line = document.createElementNS(svg.namespaceURI, "path");
     line.setAttribute("d", Math.abs(from[1] - to[1]) <= SLOPE ? `M${from} L${to}` : elbow([from, [lane, from[1]], [lane, to[1]], to]));
     if (!note.classList.contains("back")) line.setAttribute("class", "web");
