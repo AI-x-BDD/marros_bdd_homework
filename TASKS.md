@@ -40,5 +40,6 @@
 - ✅ **SKILL-33** skill-engineering 的分支改用 `if`、`else if`、`else`，可以往內再分一層，不再每一條都寫「前面以外」（使用者，2026-12-30）。流程圖認得新舊兩種寫法；它自己的流程和 marros-sdd-technical-research 已經改完，用程式比對過，結果和順序都沒有改變
 - 📋 **SKILL-34** 其他 skill 的分支還是「前面以外」的舊寫法：clarify、double-diamond-principle、git-conventional-commit、git-squash-before-push、marros-sdd-specify、trunk-based-development · 觸發：下次改到其中一支 skill 時
 - 📋 **SKILL-35** 做抽領域規則的 skill（使用者，2026-12-30）：公式和市場的規定一個主題一份，一直留著，附上標準答案，網頁、後端和以後的 app 都照它檢驗。現在的 `stock-watch/specs/領域草稿.md` 是比對過就刪掉，做的時候一起決定兩者怎麼接 · 觸發：marros-sdd-technical-research 合回 `main` 時
+- ✅ **SKILL-36** marros-sdd-technical-research 畫的頁面，編號由上到下遞增，標題用書面語：畫好第一次之後由腳本重編，`research.html`、`research.md` 和 `techstack.md` 一起改；之後新的決定接在最後，看過的編號不再變。用日 K 線圖的 15 個決定重編過一次，三份檔案的連結都對得上
 
 </details>
