@@ -15,7 +15,8 @@ from pathlib import Path
 FENCE_OPEN = re.compile(r"^(`{3,})(.*)$")
 PHASE = re.compile(r"^## Phase (\d+) -- (.+)$")
 STEP = re.compile(r"^(\d+)\. (.+)$")
-CASE = re.compile(r"^(?P<indent>[ \t]+)- if：(?P<cond>.+)$")
+CASE = re.compile(r"^(?P<indent>[ \t]+)- (?:(?P<word>if|else if)：(?P<cond>.+)|(?P<last>else))\s*$")
+MAX_DEPTH = 2  # a case may split once more; a third level means the step does too much
 THEN = re.compile(r"^(?P<indent>[ \t]+)- then：(?P<result>.+)$")
 OLD_CASE = re.compile(r"^[ \t]+- 如果.+，就")  # the one-line form SOPs used before if/then
 BACK = re.compile(r"回到 Phase (\d+) Step (\d+)")
@@ -44,10 +45,21 @@ class Case:
     line_no: int
     condition: str
     result: str
-    kind: str  # back | named | end | action
+    kind: str  # back | named | end | action | group, which has no result of its own but a further set of cases
     target: tuple[int, int] | None = None
     extra: bool = False
     change: str = ""  # 新增 | 改寫 against --base
+    word: str = "if"  # if | else if | else
+    indent: int = 0
+    cases: list["Case"] = field(default_factory=list)
+
+    @property
+    def head(self) -> str:
+        return f"{self.word}：{self.condition}" if self.condition else self.word
+
+    @property
+    def text(self) -> str:
+        return f"{self.head} then：{self.result}。" if self.result else self.head
 
 
 @dataclass
@@ -74,6 +86,11 @@ class Sop:
     name: str
     phases: list[Phase] = field(default_factory=list)
     entry_table: bool = False
+
+
+def all_cases(owner: Step | Case) -> list[Case]:
+    """Every case under a step, a split case before the ones inside it."""
+    return [found for case in owner.cases for found in (case, *all_cases(case))]
 
 
 class Problems:
@@ -141,28 +158,30 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
     found = Problems()
     phase: Phase | None = None
     last_label, after_case = -1, False  # where the current step's labels have reached
-    pending: tuple[int, str, str, int] | None = None  # an if line waiting for its then line: line number, text, condition, indent
+    pending: tuple[Case, str, int] | None = None  # a condition waiting for its then line or a further set of cases: case, text, indent
+    opened: list[tuple[int, Case]] = []  # the split cases the current line is inside of, with their indents
     for line_no, text in region:
         if not text.strip():
             continue
         text = LINK.sub(r"\1", text)  # draw a Markdown link as its text
         if pending and (then := THEN.match(text)):
-            if_line, _, condition, indent = pending
+            case, _, indent = pending
             pending = None
             result = then.group("result").strip()
             if len(then.group("indent")) <= indent:
-                found.at(source, name, line_no, "then 須寫在 if 的下一層", text)
+                found.at(source, name, line_no, "then 須寫在條件的下一層", text)
             elif not result.endswith("。"):
                 found.at(source, name, line_no, "then 行須以句號結束", text)
-            elif (case := classify_case(condition, result[:-1], if_line)) is None:
-                found.at(source, name, line_no, "認不出回到哪一步，須寫成回到 Phase X Step Y", text)
-            elif case == "many":
-                found.at(source, name, line_no, "一個子情境有兩個以上的回頭", text)
-            else:
-                phase.steps[-1].cases.append(case)
+            elif reason := settle_case(case, result[:-1]):
+                found.at(source, name, line_no, reason, text)
             continue
+        matched = CASE.match(text)
+        if pending and matched and matched.group("word") == "if" and len(matched.group("indent")) > pending[2]:
+            pending[0].kind = "group"
+            opened.append((pending[2], pending[0]))
+            pending = None
         if pending:
-            found.at(source, name, pending[0], "if 的下一行須是 then", pending[1])
+            found.at(source, name, pending[0].line_no, "條件的下一行須是 then，或往內縮一層的 if", pending[1])
             pending = None
         if matched := PHASE.match(text):
             phase = Phase(int(matched.group(1)), matched.group(2).strip(), line_no)
@@ -172,7 +191,7 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "在 Phase 標題之前的步驟", text)
             else:
                 phase.steps.append(Step(int(matched.group(1)), matched.group(2).strip(), line_no))
-                last_label, after_case = -1, False
+                last_label, after_case, opened = -1, False, []
                 if BACK.search(text) or NAMED_BACK.search(text):
                     found.at(source, name, line_no, "回頭須寫成步驟底下的子情境", text)
         elif matched := CASE.match(text):
@@ -180,12 +199,23 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
                 found.at(source, name, line_no, "不在步驟底下的子情境", text)
                 continue
             after_case = True
-            condition = matched.group("cond").strip()
+            indent, word, condition = len(matched.group("indent")), matched.group("word") or "else", (matched.group("cond") or "").strip()
+            while opened and opened[-1][0] >= indent:
+                opened.pop()
+            siblings = opened[-1][1].cases if opened else phase.steps[-1].cases
             if condition.endswith(("，", "。")):
-                found.at(source, name, line_no, "if 行的結尾不加標點", text)
-            pending = (line_no, text, condition.rstrip("，。"), len(matched.group("indent")))
+                found.at(source, name, line_no, "條件行的結尾不加標點", text)
+            if siblings and siblings[-1].indent != indent:
+                found.at(source, name, line_no, "縮排與同一組的其他條件不同", text)
+            elif word != "if" and (not siblings or siblings[-1].word == "else"):
+                found.at(source, name, line_no, f"{word} 的前面須有同一層的 if", text)
+            if len(opened) >= MAX_DEPTH:
+                found.at(source, name, line_no, f"子情境最多 {MAX_DEPTH} 層", text)
+            case = Case(line_no, condition.rstrip("，。"), "", "action", word=word, indent=indent)
+            siblings.append(case)
+            pending = (case, text, indent)
         elif THEN.match(text):
-            found.at(source, name, line_no, "then 須寫在 if 的下一行", text)
+            found.at(source, name, line_no, "then 須寫在條件的下一行", text)
         elif OLD_CASE.match(text):
             found.at(source, name, line_no, "子情境須寫成「if：」與下一層的「then：」", text)
         elif matched := LABEL.match(text):
@@ -208,7 +238,7 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
             found.at(source, name, line_no, "認不出的行", text)
 
     if pending:
-        found.at(source, name, pending[0], "if 的下一行須是 then", pending[1])
+        found.at(source, name, pending[0].line_no, "條件的下一行須是 then，或往內縮一層的 if", pending[1])
     if not sop.phases or not any(p.steps for p in sop.phases):
         first = numbered[0][0] if numbered else 0
         problems.add(source, first, f"{name}：整份認不出 Phase 或步驟")
@@ -218,20 +248,22 @@ def parse_sop(name: str, numbered: list[tuple[int, str]], source: int, problems:
     return sop
 
 
-def classify_case(condition: str, result: str, line_no: int) -> Case | str | None:
+def settle_case(case: Case, result: str) -> str | None:
+    """Fill in where the case goes; returns why it cannot be drawn."""
     backs = BACK.findall(result)
     if len(backs) > 1:
-        return "many"
+        return "一個子情境有兩個以上的回頭"
+    case.result = result
     if backs:
-        target = (int(backs[0][0]), int(backs[0][1]))
-        bare = f"回到 Phase {target[0]} Step {target[1]}"
-        return Case(line_no, condition, result, "back", target, result != bare)
-    if named := NAMED_BACK.search(result):
-        return Case(line_no, condition, result, "named", extra=result != named.group(0))
-    if re.search(r"(?<![改退送交放])回到(?!的)", result):
-        return None
-    kind = "end" if any(phrase in result for phrase in END_PHRASES) else "action"
-    return Case(line_no, condition, result, kind)
+        case.kind, case.target = "back", (int(backs[0][0]), int(backs[0][1]))
+        case.extra = result != f"回到 Phase {case.target[0]} Step {case.target[1]}"
+    elif named := NAMED_BACK.search(result):
+        case.kind, case.extra = "named", result != named.group(0)
+    elif re.search(r"(?<![改退送交放])回到(?!的)", result):
+        return "認不出回到哪一步，須寫成回到 Phase X Step Y"
+    elif any(phrase in result for phrase in END_PHRASES):
+        case.kind = "end"
+    return None
 
 
 def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
@@ -251,12 +283,12 @@ def check_numbers(sop: Sop, source: int, problems: Problems) -> None:
             steps.add((phase.number, step.number))
     for phase in sop.phases:
         for step in phase.steps:
-            for case in step.cases:
+            for case in all_cases(step):
                 if case.kind == "back" and case.target not in steps:
                     problems.add(
                         source,
                         case.line_no,
-                        f"{sop.name} 第 {case.line_no} 行：回到的 Phase {case.target[0]} Step {case.target[1]} 不存在：if：{case.condition} then：{case.result}。",
+                        f"{sop.name} 第 {case.line_no} 行：回到的 Phase {case.target[0]} Step {case.target[1]} 不存在：{case.text}",
                     )
 
 
@@ -281,7 +313,7 @@ def mark_changes(old: Sop, new: Sop) -> None:
         for phase in sop.phases:
             for step in phase.steps:
                 found.append((step, ("step", step.text)))
-                found += [(case, ("case", f"if：{case.condition} then：{case.result}。")) for case in step.cases]
+                found += [(case, ("case", case.text)) for case in all_cases(step)]
         return found
 
     before = [key for _, key in items(old)]
@@ -339,7 +371,7 @@ def back_spans(sop: Sop) -> list[tuple[int, int, int]]:
     spans = []
     for phase in sop.phases:
         for step in phase.steps:
-            for case in step.cases:
+            for case in all_cases(step):
                 if case.kind == "back":
                     low, high = sorted((order[(phase.number, step.number)], order[case.target]))
                     spans.append((low, high, id(case)))
@@ -390,6 +422,28 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
     ids: set[str] = set()
     targets: list[str] = []
     out: list[str] = []
+
+    def draw_cases(cases: list[Case]) -> None:
+        if not cases:
+            return
+        out.append('<div class="tree">')
+        for case in cases:
+            attrs, tag = "", ""
+            if case.kind == "back":
+                target = f"{prefix}P{case.target[0]}S{case.target[1]}"
+                targets.append(target)
+                color = colors[id(case)]
+                attrs = f' data-target="{target}" data-lane="{lanes[id(case)]}" data-color="{color}" style="--c:{BACK_COLORS[color]}"'
+                tag = '<span class="tag back">↩ 回頭</span>'
+            elif case.kind == "named":
+                tag = '<span class="tag named">去向執行時才知道</span>'
+            elif case.kind == "end":
+                tag = '<span class="tag end">■ 結束</span>'
+            result = f'<div class="res">then：{fmt(case.result)}。{tag}</div>' if case.result else ""
+            out.append(f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change))}"{attrs}><div class="cond">{fmt(case.head)}</div>{result}</div>')
+            draw_cases(case.cases)
+        out.append("</div>")
+
     for phase in sop.phases:
         narrative = f'<div class="narr">{fmt(phase.narrative)}</div>' if phase.narrative else ""
         out.append(f'<div class="phase"><div class="phase-head">Phase {phase.number} -- {fmt(phase.title)}{narrative}</div><div class="steps">')
@@ -397,25 +451,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
             sid = f"{prefix}P{phase.number}S{step.number}"
             ids.add(sid)
             out.append(f'<div class="block"><div class="{classes("step", "optional" if step.pre or precondition(step.text) else None, MARK_CLASS.get(step.change))}" id="{sid}"><span class="no">Step {step.number}</span>{step_html(step.text, step.pre)}</div>')
-            if step.cases:
-                out.append('<div class="tree">')
-                for case in step.cases:
-                    attrs, tag = "", ""
-                    if case.kind == "back":
-                        target = f"{prefix}P{case.target[0]}S{case.target[1]}"
-                        targets.append(target)
-                        color = colors[id(case)]
-                        attrs = f' data-target="{target}" data-lane="{lanes[id(case)]}" data-color="{color}" style="--c:{BACK_COLORS[color]}"'
-                        tag = '<span class="tag back">↩ 回頭</span>'
-                    elif case.kind == "named":
-                        tag = '<span class="tag named">去向執行時才知道</span>'
-                    elif case.kind == "end":
-                        tag = '<span class="tag end">■ 結束</span>'
-                    out.append(
-                        f'<div class="{classes("case", case.kind, MARK_CLASS.get(case.change))}"{attrs}>'
-                        f'<div class="cond">if：{fmt(case.condition)}</div><div class="res">then：{fmt(case.result)}。{tag}</div></div>'
-                    )
-                out.append("</div>")
+            draw_cases(step.cases)
             out.append("</div>")
         out.append("</div></div>")
     out.append(f'<div class="done" id="{prefix}DONE">結束</div>')
@@ -424,7 +460,7 @@ def render(index: int, sop: Sop) -> tuple[str, int, int]:
     steps = len(re.findall(r'<div class="step(?: [a-z]+)*" id=', body))
     cases = len(re.findall(r'<div class="case [a-z]+', body))
     assert steps == sum(len(phase.steps) for phase in sop.phases), f"{sop.name}: drew {steps} steps"
-    assert cases == sum(len(step.cases) for phase in sop.phases for step in phase.steps), f"{sop.name}: drew {cases} sub-cases"
+    assert cases == sum(len(all_cases(step)) for phase in sop.phases for step in phase.steps), f"{sop.name}: drew {cases} sub-cases"
     missing = set(targets) - ids
     assert not missing, f"{sop.name}: back-jumps reach missing steps {sorted(missing)}"
     canvas = f'<div class="canvas"><svg class="wires"></svg><div class="flow" style="padding-right:{lane_count * 16 + 48}px">{body}</div></div>'
@@ -488,6 +524,9 @@ h2 small{font-weight:400;color:var(--muted);margin-left:10px;font-size:.8em}
 .case{width:570px;background:var(--case);border:1px solid var(--edge);border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:.95em}
 .case.back{border-right:3px solid var(--c)}
 .case:last-child{margin-bottom:0}
+.tree .tree{margin:0 0 8px 46px}
+.tree .tree:last-child{margin-bottom:0}
+.tree .tree .case{width:524px}
 .cond{font-weight:600}
 .tag{display:inline-block;font-size:.8em;line-height:1.5;border:1px solid;border-radius:4px;padding:0 6px;margin-left:6px}
 .tag.back{color:var(--c);border-color:var(--c)}
@@ -510,7 +549,7 @@ code{font:.9em ui-monospace,Menlo,Consolas,monospace;background:rgba(99,110,123,
 <div class="lg-row"><b>線</b>
 <span><i class="lg-trunk"></i>Phase 的主幹</span>
 <span><i class="lg-step"></i>步驟的主幹，往下就是其他情況</span>
-<span><i class="lg-branch"></i>這一步的子情境</span>
+<span><i class="lg-branch"></i>這一步的子情境；一組 if、else if、else 由上往下看，只走第一個符合的</span>
 <span><i class="lg-back"></i>回頭，從右邊繞回目標步驟；線、箭頭、卡片右緣與標籤同色</span></div>
 <div class="lg-row"><b>框</b>
 <span><i class="lg-box lg-optional"></i>虛線框、<span class="pre">青色字</span>：這一步的前提，不成立就整步不做</span></div>
@@ -549,9 +588,9 @@ function draw(canvas){
     steps.forEach(function(s){out.push(wire([[SX,prev],[SX,s.t]],'w-step','arrow'));prev=s.b;});
     var pb=B(ph).b-12;out.push(wire([[SX,prev],[SX,pb],[TX,pb]],'w-step'));
   });
-  canvas.querySelectorAll('.block').forEach(function(blk){
-    var cases=[].map.call(blk.querySelectorAll('.case'),B);if(!cases.length)return;
-    var s=B(blk.querySelector('.step')),BX=s.l+48,last=cases[cases.length-1];
+  canvas.querySelectorAll('.tree').forEach(function(tree){
+    var cases=[].map.call(tree.querySelectorAll(':scope>.case'),B),from=tree.previousElementSibling;
+    var s=B(from),BX=s.l+(from.classList.contains('step')?48:24),last=cases[cases.length-1];
     out.push(wire([[BX,s.b],[BX,last.cy],[last.l,last.cy]],'w-branch'));
     cases.slice(0,-1).forEach(function(c){out.push(wire([[BX,c.cy],[c.l,c.cy]],'w-branch'));});
   });

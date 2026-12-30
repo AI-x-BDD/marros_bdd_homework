@@ -206,7 +206,7 @@ flowchart TD
    - 對照：中文版
    - if：英文版有漏譯
      - then：帶著漏譯的條目回到 Phase 1 Step 4。
-   - if：前面以外、日文版有漏譯
+   - else if：日文版有漏譯
      - then：帶著漏譯的條目回到 Phase 1 Step 5。
 ```
 
@@ -318,7 +318,7 @@ flowchart TD
    - 對照：書稿的目錄
    - if：校對的 skill 依照它自己的子情境交回、到此結束
      - then：將交回的事交給使用者，到此結束。
-   - if：前面以外、有章節未交回
+   - else if：有章節未交回
      - then：帶著那幾章回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
@@ -343,7 +343,7 @@ flowchart TD
      - 例：原稿缺頁。
      - 例：原稿不是可讀的檔案。
      - 例：作者的批註與編輯的修改衝突。
-   - if：前面以外、有漏改的錯字
+   - else if：有漏改的錯字
      - then：帶著那幾處回到 Phase 1 Step 1。
 3. DELEGATE 執行本 skill 的 [`skills/typeset/SKILL.md`](skills/typeset/SKILL.md)。
    - 輸入：校對好的書稿
