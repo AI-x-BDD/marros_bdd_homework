@@ -29,5 +29,5 @@ description: 列出 skill 點名但不存在的檔案、無步驟點名的檔案
      - 每個 skill 只有一份 SOP。
    - if：結束碼表示讀不到 SKILL.md
      - then：將讀不到的資料夾交回給交辦它的 skill，到此結束。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：將 Phase 1 Step 1 列出的問題原樣交回給交辦它的 skill。

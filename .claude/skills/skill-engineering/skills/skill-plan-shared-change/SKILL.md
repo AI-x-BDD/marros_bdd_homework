@@ -41,9 +41,9 @@ description: 將一個要同時改動好幾支 skill 的需求，擬成共同的
      - 需求的每一點，都寫進了共同做法。
    - if：有遺漏的 skill
      - then：帶著遺漏的 skill 回到 Phase 1 Step 2。
-   - if：前面以外、需求有未寫進共同做法的地方
+   - else if：需求有未寫進共同做法的地方
      - then：帶著那幾點回到 Phase 1 Step 3。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：回到點名那份檔案的步驟。
-   - if：前面以外
+   - else
      - then：將方案的路徑與內容交回給交辦它的 skill。

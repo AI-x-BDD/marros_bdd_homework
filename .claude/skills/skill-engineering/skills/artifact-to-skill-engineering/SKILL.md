@@ -27,7 +27,7 @@ description: 從使用者認可的一份現成的產出檔，反推出做出它�
      - 流程圖的路徑
    - if：目標 skill 尚無 SOP
      - then：執行 [`../skill-build-orchestrator/SKILL.md`](../skill-build-orchestrator/SKILL.md)。
-   - if：目標 skill 已有 SOP
+   - else
      - then：執行 [`../skill-optimize-orchestrator/SKILL.md`](../skill-optimize-orchestrator/SKILL.md)，將現成的產出檔與目標 skill 現在的產出不同的地方，作為使用者的不滿意。
 2. THINK 檢查 Phase 2 Step 1 交回的目標 skill。
    - 對照：
@@ -39,5 +39,5 @@ description: 從使用者認可的一份現成的產出檔，反推出做出它�
      - 每個動作與要求都寫進了目標 skill。
    - if：接手的 skill 依照它自己的子情境交回做不下去的原因
      - then：將原因交回給交辦它的 skill，到此結束。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：帶著那幾處回到 Phase 2 Step 1。

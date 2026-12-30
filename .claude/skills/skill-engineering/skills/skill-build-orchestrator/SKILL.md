@@ -101,15 +101,15 @@ description: 依照使用者要的流程，建立 SOP、規則、樣板與腳本
      - 本 skill `rules/` 與 [`templates/`](templates/) 底下的全部檔案
    - if：目標 skill 有改寫自外部來源的內容，卻未交給 Phase 3 Step 1 或未寫進授權宣告
      - then：帶著這些來源回到 Phase 3 Step 1。
-   - if：Phase 3 Step 1 交回了規則、樣板或腳本保留的大段原文
+   - else if：Phase 3 Step 1 交回了規則、樣板或腳本保留的大段原文
      - then：帶著這幾段回到 Phase 2 Step 1。
-   - if：Phase 3 Step 1 交回了 SKILL.md 保留的大段原文、Phase 3 Step 3 交回了畫不出來的行或整份不是 SOP 格式，或 Phase 3 Step 2 交回了一個 skill 有多份 SOP 的地方
+   - else if：Phase 3 Step 1 交回了 SKILL.md 保留的大段原文、Phase 3 Step 3 交回了畫不出來的行或整份不是 SOP 格式，或 Phase 3 Step 2 交回了一個 skill 有多份 SOP 的地方
      - then：帶著這幾處回到 Phase 1 Step 2。
-   - if：Phase 3 Step 2 交回了點名但不存在的檔案、無步驟點名的檔案，或目標不存在的 Markdown 連結
+   - else if：Phase 3 Step 2 交回了點名但不存在的檔案、無步驟點名的檔案，或目標不存在的 Markdown 連結
      - then：回到 Phase 2 Step 1。
-   - if：Phase 3 Step 2 或 Phase 3 Step 3 交回讀不到 SKILL.md
+   - else if：Phase 3 Step 2 或 Phase 3 Step 3 交回讀不到 SKILL.md
      - then：改傳目標 skill 與它每個子 skill 實際的資料夾，回到 Phase 3 Step 2。
-   - if：Phase 3 Step 3 交回流程圖寫不進暫存資料夾
+   - else if：Phase 3 Step 3 交回流程圖寫不進暫存資料夾
      - then：將原因交回給交辦它的 skill，到此結束。
-   - if：有其他不符合的
+   - else if：有不符合的
      - then：回到點名那份檔案的步驟。

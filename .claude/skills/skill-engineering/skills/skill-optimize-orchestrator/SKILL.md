@@ -46,7 +46,7 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 根因分析的預期，依照使用者描述的不滿意撰寫。
    - if：Phase 1 Step 3 交回讀不到的資料夾
      - then：將那些資料夾交回給交辦它的 skill，到此結束。
-   - if：前面以外、有不滿意未分析到，或預期與使用者描述的不滿意不同
+   - else if：有不滿意未分析到，或預期與使用者描述的不滿意不同
      - then：帶著那些不滿意回到 Phase 1 Step 3。
 
 ## Phase 2 -- 改寫好的 SOP 與改動方案
@@ -109,9 +109,9 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 同一層的 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md) 的 description
    - if：這一步的改動已在 Phase 2 Step 2 交出
      - then：不再選定。
-   - if：前面以外、這一步的文字由共同改動方案指定
+   - else if：這一步的文字由共同改動方案指定
      - then：不交給 derive skill，依照方案的文字。
-   - if：前面以外、使用者對這一步的要求只有動作本身，點名的 RuleFile 中也無應寫成樣板或腳本的內容
+   - else if：使用者對這一步的要求只有動作本身，點名的 RuleFile 中也無應寫成樣板或腳本的內容
      - then：不交給 derive skill，要求留在步驟中。
 8. WRITE 將改動方案寫入本次優化專用、repo 以外的暫存資料夾。
    - 目的：
@@ -143,7 +143,7 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 點名這些檔案的步驟
    - if：這一步選定了 [`../skill-derive-script/SKILL.md`](../skill-derive-script/SKILL.md)
      - then：先執行它，再將它改寫後的步驟，連同它未接手的要求，交給其他選定的 derive skill。
-   - if：前面以外、這一步選定了 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 或 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)
+   - else if：這一步選定了 [`../skill-derive-rule/SKILL.md`](../skill-derive-rule/SKILL.md) 或 [`../skill-derive-template/SKILL.md`](../skill-derive-template/SKILL.md)
      - then：執行選定的那幾個。
 2. THINK 檢查 Phase 3 Step 1 交出與交回的步驟。
    - 前提：改動方案有要新增或修改的規則、樣板或腳本
@@ -153,7 +153,7 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 每一項都交回了寫好的檔案。
    - if：derive skill 交回這一步無可寫的內容
      - then：視為已交回，該步驟維持原樣，不回頭。
-   - if：前面以外、有漏交或未交回的項目
+   - if：有漏交或未交回的項目
      - then：帶著那幾項回到 Phase 3 Step 1。
 3. WRITE 刪除改動方案列為要刪除的規則、樣板與腳本。
    - 目的：使目標 skill 只留下新設計用得到的檔案
@@ -192,17 +192,17 @@ description: 依照使用者的不滿意，或自主優化時找出的問題，�
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - if：有改寫自外部來源、卻未交出或未寫進授權宣告的內容
      - then：帶著那些來源回到 Phase 4 Step 1。
-   - if：前面以外、授權宣告交回了規則、樣板或腳本保留的大段原文
+   - else if：授權宣告交回了規則、樣板或腳本保留的大段原文
      - then：帶著那幾段回到 Phase 2 Step 7，替點名那幾份檔案的步驟選定改寫它們的 derive skill。
-   - if：前面以外、授權宣告交回了 SKILL.md 保留的大段原文、流程圖交回畫不出來的行或整份不是 SOP 格式，或引用檢查交回一個 skill 有多份 SOP 的地方
+   - else if：授權宣告交回了 SKILL.md 保留的大段原文、流程圖交回畫不出來的行或整份不是 SOP 格式，或引用檢查交回一個 skill 有多份 SOP 的地方
      - then：帶著那幾處回到 Phase 2 Step 4，列進要改的動作。
-   - if：前面以外、有點名但不存在的檔案、目標不存在的 Markdown 連結，或改動方案要留下卻無步驟點名的檔案
+   - else if：有點名但不存在的檔案、目標不存在的 Markdown 連結，或改動方案要留下卻無步驟點名的檔案
      - then：帶著那幾個檔案與連結回到 Phase 2 Step 7。
-   - if：前面以外、有改動方案未列出、也無步驟點名的檔案
+   - else if：有改動方案未列出、也無步驟點名的檔案
      - then：帶著那幾個檔案回到 Phase 2 Step 4。
-   - if：前面以外、引用檢查或流程圖讀不到 SKILL.md
+   - else if：引用檢查或流程圖讀不到 SKILL.md
      - then：改為傳入目標 skill 與它每個子 skill 實際的資料夾，回到 Phase 4 Step 2。
-   - if：前面以外、流程圖寫不進暫存資料夾
+   - else if：流程圖寫不進暫存資料夾
      - then：將原因交回給交辦它的 skill，到此結束。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：回到點名那份檔案的步驟。

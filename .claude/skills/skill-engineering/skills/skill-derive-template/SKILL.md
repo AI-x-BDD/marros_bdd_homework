@@ -72,5 +72,5 @@ description: 替已寫好的 SOP 中產出檔案的步驟，抽出、約束或�
      - 同一層的 [`../skill-form-sop/rules/SOP-步驟寫法.md`](../skill-form-sop/rules/SOP-步驟寫法.md)
    - if：Phase 3 Step 3 交回的 RuleFile 仍留有待刪除的格式描述
      - then：帶著那幾處回到 Phase 3 Step 3。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：回到點名那份檔案的步驟。

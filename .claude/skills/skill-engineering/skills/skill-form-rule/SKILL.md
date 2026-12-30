@@ -30,7 +30,7 @@ description: 將使用者或其他 skill 交來的規則，寫成每條都附好
    - 範例：本 skill 的 [`templates/RuleFile.example.md`](templates/RuleFile.example.md)
    - if：RuleFile 尚不存在
      - then：複製樣板撰寫。
-   - if：RuleFile 已經存在
+   - else
      - then：依照樣板的結構改寫。
 6. WRITE 將 RuleFile 新用到的領域概念詞加入外觀 skill 的 `詞彙表.md`。
    - 前提：RuleFile 用到外觀 skill 的詞彙表未收錄的領域概念詞
@@ -54,5 +54,5 @@ description: 將使用者或其他 skill 交來的規則，寫成每條都附好
      - skill-engineering 的 [`詞彙表.md`](../../詞彙表.md)
    - if：結束碼表示讀不到 RuleFile
      - then：回到 Phase 1 Step 5 寫出那份 RuleFile。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：回到點名那份檔案的步驟。

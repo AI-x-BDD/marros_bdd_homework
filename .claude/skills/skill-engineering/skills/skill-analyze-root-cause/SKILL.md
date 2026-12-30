@@ -26,7 +26,7 @@ description: 找出使用者不滿意的 skill 產出，或優化時找出的問
    - 對照：Phase 1 Step 1 寫成的不變量
    - if：Phase 1 Step 2 的結束碼表示讀不到 SKILL.md
      - then：將讀不到的資料夾交回給交辦它的 skill，到此結束。
-   - if：前面以外、交回的點名關係遺漏了重演用到的 skill
+   - else if：交回的點名關係遺漏了重演用到的 skill
      - then：帶著遺漏的 skill 回到 Phase 1 Step 2。
 4. THINK 替 Phase 1 Step 3 找到的根因與攔不住的檢查，擬定分層的對策與先做的層。
    - 目的：使對策解決根因，也不推翻該部位當初要解決的問題

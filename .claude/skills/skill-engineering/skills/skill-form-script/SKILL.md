@@ -20,7 +20,7 @@ description: 將交來的自動化工作，寫成 skill 的 scripts/ 底下執�
    - 範例：本 skill 的 [`templates/腳本.example.py`](templates/腳本.example.py)
    - if：腳本尚不存在
      - then：複製樣板新增。
-   - if：腳本已經存在
+   - else
      - then：依照樣板的結構改寫。
 4. DELEGATE 執行寫好的每支腳本。
    - 輸入：目標步驟實際會遇到的輸入

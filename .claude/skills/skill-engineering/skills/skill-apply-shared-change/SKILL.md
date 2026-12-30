@@ -29,7 +29,7 @@ description: 依照使用者認可的共同改動方案，逐支改好受影響�
      - 該支 skill 的改動方案與流程圖的路徑
    - if：該支 skill 要新建
      - then：執行 [`../skill-build-orchestrator/SKILL.md`](../skill-build-orchestrator/SKILL.md)。
-   - if：該支 skill 已經存在
+   - else
      - then：執行 [`../skill-optimize-orchestrator/SKILL.md`](../skill-optimize-orchestrator/SKILL.md)。
 4. THINK 檢查 Phase 1 Step 3 交回的每支 skill。
    - 對照：使用者認可的共同改動方案
@@ -40,9 +40,9 @@ description: 依照使用者認可的共同改動方案，逐支改好受影響�
      - 方案未列出的 skill，未被改動。
    - if：有一支 skill 交回做不下去的原因，或套不上共同做法
      - then：將原因、已改好的與尚未改的 skill 交回給交辦它的 skill，到此結束。
-   - if：前面以外、共用的檔案漏寫或內容不同
+   - else if：共用的檔案漏寫或內容不同
      - then：回到 Phase 1 Step 2。
-   - if：前面以外、有漏改或做法不一致的 skill
+   - else if：有漏改或做法不一致的 skill
      - then：帶著那幾支回到 Phase 1 Step 3。
-   - if：前面以外、改到了方案未列出的 skill
+   - else if：改到了方案未列出的 skill
      - then：還原那幾支 skill 的改動。
