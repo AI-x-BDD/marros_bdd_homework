@@ -36,6 +36,9 @@ li span{color:#c2c2c2;font-size:16px;line-height:1.5;display:block}
 .brace{border:2px solid #8ab8ff;border-bottom:0;border-radius:8px 8px 0 0;height:12px;margin:8px 6px 4px}
 .brace.web{border-color:#f2a65a}
 .value{background:#2e2e2e;padding:9px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.flow .value{position:relative;padding-right:34px}
+.flow .value::after{content:"→";position:absolute;right:9px;top:8px;color:#9a9a9a}
+.flow .value:last-of-type::after{content:none}
 .under{padding:12px 14px 0 12px;display:grid;gap:12px;align-content:start}
 .around{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:44px;align-items:start}
 .side.left li{flex-direction:row-reverse}
@@ -61,6 +64,7 @@ dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
   .strip,.over,.around,.state,.two{grid-template-columns:minmax(0,1fr)!important;gap:12px}
   .strip>*{grid-column:auto!important;grid-row:auto!important}
   .brace{display:none}
+  .flow .value::after{content:"↓"}
 }
 </style>
 <style>

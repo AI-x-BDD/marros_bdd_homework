@@ -36,6 +36,9 @@ li span{color:#c2c2c2;font-size:16px;line-height:1.5;display:block}
 .brace{border:2px solid #8ab8ff;border-bottom:0;border-radius:8px 8px 0 0;height:12px;margin:8px 6px 4px}
 .brace.web{border-color:#f2a65a}
 .value{background:#2e2e2e;padding:9px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.flow .value{position:relative;padding-right:34px}
+.flow .value::after{content:"→";position:absolute;right:9px;top:8px;color:#9a9a9a}
+.flow .value:last-of-type::after{content:none}
 .under{padding:12px 14px 0 12px;display:grid;gap:12px;align-content:start}
 .around{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:44px;align-items:start}
 .side.left li{flex-direction:row-reverse}
@@ -61,6 +64,7 @@ dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
   .strip,.over,.around,.state,.two{grid-template-columns:minmax(0,1fr)!important;gap:12px}
   .strip>*{grid-column:auto!important;grid-row:auto!important}
   .brace{display:none}
+  .flow .value::after{content:"↓"}
 }
 </style>
 <style>
@@ -79,7 +83,8 @@ dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
 
 <!-- 等使用者決定的事：每一段說明的標題，最前面加上「⚠️ 等你決定：」 -->
 
-<!-- 一列東西：說明放在正下方，不用線。規格無畫面時，每一格是資料經過的一步。畫面中無這種區塊時，整個 div 刪除 -->
+<!-- 一列東西：說明放在正下方，不用線。畫面中無這種區塊時，整個 div 刪除 -->
+<!-- 規格無畫面時：每一格是資料經過的一步，class 寫成「strip flow」，格與格之間會畫出箭頭；上面的圖例改寫成「程式在這裡做的決定」與「流程中看不到的」，第三節的標題也跟著改 -->
 <div class="screen"><h3>{{這一塊的名稱}}</h3>
 <div class="strip" style="grid-template-columns:{{每一格的寬度，例：1fr 1fr 2fr}}">
 <ul class="over" style="grid-column:{{括號框住的第一格}}/{{括號框住的最後一格的下一格}};grid-row:1;grid-template-columns:repeat({{括號上的說明有幾段}},minmax(0,1fr))">
