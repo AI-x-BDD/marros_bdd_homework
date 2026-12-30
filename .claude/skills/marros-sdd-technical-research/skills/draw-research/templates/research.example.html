@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日 K 線圖的 8 個決定</title>
+<style>
+/* 固定的樣式：維持原樣 */
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:#e8e8e8;font:17px/1.6 -apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+main{max-width:1480px;margin:0 auto;padding:28px 24px 60px}
+a{color:#8ab8ff}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:22px;margin:40px 0 4px}
+h3{color:#9a9a9a;font-size:15px;font-weight:600;margin:16px 0 8px}
+p{margin:0 0 14px;color:#b8b8b8}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;min-width:0}
+li div{min-width:0}
+li strong{display:block;line-height:26px}
+li span{color:#c2c2c2;font-size:16px;line-height:1.5;display:block}
+.pin{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#f2a65a;color:#1b1b1b;font-size:15px;line-height:1;font-weight:700;vertical-align:middle;position:relative;z-index:2}
+.pin.back{background:#8ab8ff}
+.pin.none{background:#9a9a9a}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:8px}
+.key span{display:flex;align-items:center;gap:8px}
+.map{position:relative}
+.map>svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wires path{fill:none;stroke:#8ab8ff;stroke-width:1.75;opacity:.9}
+.wires path.web{stroke:#f2a65a}
+.screen{background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:4px 18px 20px;margin-bottom:16px}
+.group{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.strip{display:grid}
+.strip>*{min-width:0}
+.over{display:grid;gap:20px;padding:0 6px}
+.brace{border:2px solid #8ab8ff;border-bottom:0;border-radius:8px 8px 0 0;height:12px;margin:8px 6px 4px}
+.brace.web{border-color:#f2a65a}
+.value{background:#2e2e2e;padding:9px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.under{padding:12px 14px 0 12px;display:grid;gap:12px;align-content:start}
+.around{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:44px;align-items:start}
+.side.left li{flex-direction:row-reverse}
+.side.left li div{flex:1}
+.picture{position:relative}
+.picture>svg{display:block;width:100%}
+.picture>.pin{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #212121}
+.state{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:80px;background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.cell{background:#2e2e2e;padding:12px 16px;display:flex;align-items:center;justify-content:center;min-height:76px}
+.aside{align-self:center;padding:8px 0}
+.aside li{align-items:center}
+.two{display:grid;gap:12px 22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+table{width:100%;border-collapse:collapse;background:#212121;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 18px;border-bottom:1px solid #3a3a3a}
+th{color:#9a9a9a;font-weight:600;font-size:15px}
+td.new{color:#f2a65a;font-weight:600}
+.off{margin-top:12px}
+section{background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:4px 18px 16px}
+dl{margin:0}
+dt{font-weight:600;margin-top:10px}
+dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
+@media(max-width:687px){
+  .strip,.over,.around,.state,.two{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .strip>*{grid-column:auto!important;grid-row:auto!important}
+  .brace{display:none}
+}
+</style>
+<style>
+/* 這一頁的畫面自己用到的樣式 */
+.price{font-size:34px;font-weight:700;color:#f04848;line-height:1.2}
+.up{color:#f04848}
+.dim{color:#a8a8a8;font-size:15px}
+.value i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.value em{font-style:normal;font-weight:700}
+.spin{width:28px;height:28px;border:3px solid #555;border-top-color:#f2a65a;border-radius:50%}
+.button{background:#444;border-radius:6px;padding:3px 16px}
+.old{width:330px;opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<h1>日 K 線圖的 8 個決定</h1>
+<p>這一頁給人看，理由和細節寫在同一個資料夾的 <a href="research.md">research.md</a>。數字是它的編號，4 就是 R4。同一個決定影響幾個地方，就貼幾次。圖是示意，價格是台積電 2026-12-18 的真實資料。</p>
+<div class="key"><span><b class="pin back">4</b>後端決定，影響畫面這裡</span><span><b class="pin">7</b>網頁自己決定</span><span><b class="pin none">1</b>畫面上看不到</span></div>
+
+<div class="map">
+<h2>一、看得到圖的時候</h2>
+
+<div class="screen"><h3>價格列</h3>
+<div class="strip" style="grid-template-columns:1.15fr 1.1fr 1.4fr 2fr 1.1fr">
+<ul class="over" style="grid-column:2/6;grid-row:1;grid-template-columns:repeat(1,minmax(0,1fr))">
+<li><b class="pin back">2</b><div><strong>這些數字全部從 FinMind 抓</strong><span>第一次打開就抓完全部歷史，之後只抓新的。</span></div></li>
+</ul>
+<div class="brace" style="grid-column:2/6;grid-row:2"></div>
+<div class="value" style="grid-column:1;grid-row:3"><strong>2330 台積電</strong></div>
+<div class="value" style="grid-column:2;grid-row:3"><span class="price">2125</span></div>
+<div class="value" style="grid-column:3;grid-row:3"><span class="up">▲ 35.00　1.67%</span></div>
+<ul class="under" style="grid-column:3;grid-row:4">
+<li><b class="pin back">4</b><div><strong>和誰比</strong><span>用來源給的。除權息那天來源會給 0，後端就自己算。</span></div></li>
+</ul>
+<div class="value" style="grid-column:4;grid-row:3"><span>總量 54350 張</span><span class="dim">開 2155　高 2165　低 2105</span></div>
+<div class="value" style="grid-column:5;grid-row:3"><span class="dim">2026-12-18</span></div>
+</div></div>
+
+<div class="screen"><h3>均線列</h3>
+<div class="strip" style="grid-template-columns:repeat(5,1fr) 1.75fr">
+<ul class="over" style="grid-column:1/7;grid-row:1;grid-template-columns:repeat(1,minmax(0,1fr))">
+<li><b class="pin back">5</b><div><strong>6 條都由後端算</strong><span>用十進位一次算好，網頁不算。</span></div></li>
+</ul>
+<div class="brace" style="grid-column:1/7;grid-row:2"></div>
+<div class="value" style="grid-column:1;grid-row:3"><span><i style="background:#FAE44B"></i> <em style="color:#FAE44B">5</em> 2057.00</span></div>
+<div class="value" style="grid-column:2;grid-row:3"><span><i style="background:#4BE2EE"></i> <em style="color:#4BE2EE">10</em> 2079.50</span></div>
+<div class="value" style="grid-column:3;grid-row:3"><span><i style="background:#F3963D"></i> <em style="color:#F3963D">20</em> 2148.75</span></div>
+<div class="value" style="grid-column:4;grid-row:3"><span><i style="background:#F469C5"></i> <em style="color:#F469C5">60</em> 2304.92</span></div>
+<div class="value" style="grid-column:5;grid-row:3"><span><i style="background:#097FFF"></i> <em style="color:#097FFF">120</em> 2350.96</span></div>
+<div class="value" style="grid-column:6;grid-row:3"><span><i style="background:#9453B7"></i> <em style="color:#9453B7">240</em> 2170.92</span></div>
+<ul class="under" style="grid-column:6;grid-row:4">
+<li><b class="pin back">2</b><div><strong>240 才算得出來</strong><span>要有 240 天。抓完全部歷史，天數才夠。</span></div></li>
+</ul>
+</div></div>
+
+<div class="screen"><h3>K 線圖</h3>
+<div class="around"><ul class="side left">
+<li><b class="pin" data-to="C7">7</b><div><strong>整張圖</strong><span>用 Lightweight Charts 畫。量柱、拖曳、縮放它都有，不自己做。</span></div></li>
+<li><b class="pin back" data-to="C5">5</b><div><strong>6 條線</strong><span>括號框住的就是。每一點都是後端算好的，網頁只負責畫。</span></div></li>
+<li><b class="pin back" data-to="C2">2</b><div><strong>往右拖，最早看到哪裡</strong><span>FinMind 有多早，就看得到多早。</span></div></li>
+</ul><div class="picture"><svg viewBox="-30 0 930 464" role="img" aria-label="台積電最近 24 個交易日的日 K 線圖"><g id="k-line"><g fill="#22b573"><path stroke="#22b573" d="M18,127V204"/><rect x="6" y="177" width="23" height="17"/><rect x="6" y="385" width="23" height="49"/></g><g fill="#22b573"><path stroke="#22b573" d="M53,167V207"/><rect x="41" y="173" width="23" height="17"/><rect x="41" y="394" width="23" height="40"/></g><g fill="#22b573"><path stroke="#22b573" d="M88,180V250"/><rect x="77" y="197" width="23" height="43"/><rect x="77" y="389" width="23" height="45"/></g><g fill="#22b573"><path stroke="#22b573" d="M123,267V327"/><rect x="112" y="284" width="23" height="23"/><rect x="112" y="364" width="23" height="70"/></g><g fill="#f04848"><path stroke="#f04848" d="M158,274V327"/><rect x="147" y="287" width="23" height="27"/><rect x="147" y="379" width="23" height="55"/></g><g fill="#ffffff"><path stroke="#ffffff" d="M193,153V153"/><rect x="182" y="153" width="23" height="2"/><rect x="182" y="424" width="23" height="10"/></g><g fill="#ffffff"><path stroke="#ffffff" d="M229,194V294"/><rect x="217" y="207" width="23" height="2"/><rect x="217" y="367" width="23" height="67"/></g><g fill="#22b573"><path stroke="#22b573" d="M264,194V227"/><rect x="252" y="207" width="23" height="3"/><rect x="252" y="398" width="23" height="36"/></g><g fill="#f04848"><path stroke="#f04848" d="M299,187V217"/><rect x="288" y="187" width="23" height="23"/><rect x="288" y="400" width="23" height="34"/></g><g fill="#f04848"><path stroke="#f04848" d="M334,110V170"/><rect x="323" y="120" width="23" height="37"/><rect x="323" y="381" width="23" height="53"/></g><g fill="#f04848"><path stroke="#f04848" d="M369,83V127"/><rect x="358" y="120" width="23" height="7"/><rect x="358" y="402" width="23" height="32"/></g><g fill="#22b573"><path stroke="#22b573" d="M404,73V120"/><rect x="393" y="80" width="23" height="20"/><rect x="393" y="410" width="23" height="24"/></g><g fill="#f04848"><path stroke="#f04848" d="M440,87V120"/><rect x="428" y="97" width="23" height="10"/><rect x="428" y="414" width="23" height="20"/></g><g fill="#22b573"><path stroke="#22b573" d="M475,83V137"/><rect x="463" y="87" width="23" height="47"/><rect x="463" y="411" width="23" height="23"/></g><g fill="#22b573"><path stroke="#22b573" d="M510,150V214"/><rect x="499" y="163" width="23" height="50"/><rect x="499" y="407" width="23" height="27"/></g><g fill="#f04848"><path stroke="#f04848" d="M545,207V237"/><rect x="534" y="220" width="23" height="3"/><rect x="534" y="403" width="23" height="31"/></g><g fill="#f04848"><path stroke="#f04848" d="M580,217V240"/><rect x="569" y="227" width="23" height="7"/><rect x="569" y="410" width="23" height="24"/></g><g fill="#22b573"><path stroke="#22b573" d="M615,200V234"/><rect x="604" y="200" width="23" height="33"/><rect x="604" y="412" width="23" height="22"/></g><g fill="#ffffff"><path stroke="#ffffff" d="M651,284V307"/><rect x="639" y="301" width="23" height="2"/><rect x="639" y="402" width="23" height="32"/></g><g fill="#f04848"><path stroke="#f04848" d="M686,254V287"/><rect x="674" y="274" width="23" height="3"/><rect x="674" y="411" width="23" height="23"/></g><g fill="#ffffff"><path stroke="#ffffff" d="M721,297V311"/><rect x="710" y="307" width="23" height="2"/><rect x="710" y="405" width="23" height="29"/></g><g fill="#f04848"><path stroke="#f04848" d="M756,291V334"/><rect x="745" y="294" width="23" height="27"/><rect x="745" y="401" width="23" height="33"/></g><g fill="#f04848"><path stroke="#f04848" d="M791,237V267"/><rect x="780" y="247" width="23" height="7"/><rect x="780" y="407" width="23" height="27"/></g><g fill="#22b573"><path stroke="#22b573" d="M826,197V237"/><rect x="815" y="204" width="23" height="20"/><rect x="815" y="391" width="23" height="43"/></g><polyline fill="none" stroke="#FAE44B" stroke-width="2" points="18,111 53,140 88,172 123,219 158,244 193,236 229,239 264,233 299,209 334,175 369,169 404,147 440,125 475,114 510,133 545,153 580,178 615,206 651,239 686,251 721,268 756,282 791,285 826,269"/><polyline fill="none" stroke="#4BE2EE" stroke-width="2" points="18,132 53,137 88,147 123,156 158,169 193,173 229,190 264,203 299,214 334,210 369,202 404,193 440,179 475,161 510,154 545,161 580,163 615,165 651,177 686,192 721,211 756,230 791,245 826,254"/><polyline fill="none" stroke="#F3963D" stroke-width="2" points="18,90 53,98 88,109 123,123 158,135 193,140 229,149 264,158 299,165 334,166 369,167 404,165 440,163 475,159 510,162 545,167 580,176 615,184 651,195 686,201 721,206 756,212 791,212 826,208"/><polyline fill="none" stroke="#F469C5" stroke-width="2" points="18,34 53,36 88,39 123,44 158,47 193,49 229,52 264,55 299,58 334,59 369,61 404,62 440,63 475,64 510,68 545,72 580,76 615,79 651,84 686,88 721,92 756,96 791,100 826,103"/><polyline fill="none" stroke="#097FFF" stroke-width="2" points="18,45 53,46 88,47 123,48 158,50 193,50 229,52 264,53 299,54 334,55 369,55 404,55 440,55 475,55 510,56 545,57 580,58 615,60 651,62 686,64 721,67 756,69 791,71 826,73"/><polyline fill="none" stroke="#9453B7" stroke-width="2" points="18,238 53,236 88,234 123,232 158,230 193,228 229,226 264,224 299,222 334,220 369,217 404,215 440,212 475,210 510,208 545,207 580,205 615,203 651,202 686,200 721,198 756,197 791,195 826,193"/></g><text x="852" y="312" fill="#999" font-size="16">2000</text><text x="852" y="245" fill="#999" font-size="16">2100</text><text x="852" y="178" fill="#999" font-size="16">2200</text><text x="852" y="112" fill="#999" font-size="16">2300</text><text x="852" y="45" fill="#999" font-size="16">2400</text><path d="M-6,34h-6q-6,0 -6,6V232q0,6 6,6h6" fill="none" stroke="#8ab8ff" stroke-width="2"/></svg><b class="pin" data-from="C7" style="left:5.8%;top:3.0%">7</b><b class="pin back" data-from="C5" style="left:1.3%;top:29.3%">5</b><b class="pin back" data-from="C2" style="left:4.9%;top:76.7%">2</b><b class="pin back" data-from="C3" style="left:84.3%;top:76.7%">3</b></div><ul class="side">
+<li><b class="pin back" data-to="C3">3</b><div><strong>某一天的資料有錯時</strong><span>那天不畫。只用 FinMind，沒有別的來源可以補。</span></div></li>
+</ul></div></div>
+
+<h2>二、有狀況的時候</h2><p>平常看不到，有狀況才會出現在畫面上。</p>
+<div class="state">
+<div class="cell"><span class="group"><span class="spin"></span><strong>載入中</strong><b class="pin back" data-from="D2">2</b></span></div>
+<ul class="aside"><li><b class="pin back" data-to="D2">2</b><div><strong>為什麼要等</strong><span>第一次打開，要抓完全部的歷史。</span></div></li></ul>
+</div>
+<div class="state">
+<div class="cell"><span class="group"><strong>目前資料來源有問題，請稍後再試（S2）</strong><b class="pin back" data-from="E6">6</b></span></div>
+<ul class="aside"><li><b class="pin back" data-to="E6">6</b><div><strong>這句說明和代碼</strong><span>後端把真正的原因換成自己的代碼，網頁只寫一句說明。</span></div></li></ul>
+<div class="cell"><span class="group"><span class="button">重試</span><b class="pin back" data-from="E3">3</b></span></div>
+<ul class="aside"><li><b class="pin back" data-to="E3">3</b><div><strong>重試時找誰</strong><span>還是找 FinMind。只有它一個來源，不會改抓交易所。</span></div></li></ul>
+<div class="cell"><span class="group"><svg class="old" viewBox="-30 0 930 464" role="img" aria-label="上次的圖"><use href="#k-line"/></svg><b class="pin back" data-from="E2">2</b></span></div>
+<ul class="aside"><li><b class="pin back" data-to="E2">2</b><div><strong>以前看過這一檔的話</strong><span>存下的歷史還在，所以舊圖照常顯示，說明改放在圖的上方。</span></div></li></ul>
+</div>
+</div>
+
+<h2>三、畫面上看不到的</h2><p>不影響你看到的東西。</p>
+<ul class="two">
+<li><b class="pin none">1</b><div><strong>舊的程式要不要留</strong><span>計算和網站的骨架留著。讀資料、畫圖和失敗說明要改。</span></div></li>
+<li><b class="pin none">8</b><div><strong>怎麼測試</strong><span>用原本的測試，再加一個會自己開瀏覽器操作的工具（Playwright）。</span></div></li>
+</ul>
+
+<h2>四、技術</h2>
+<h3>這次改了什麼</h3>
+<table><thead><tr><th>改動</th><th>技術</th><th>改了什麼</th><th>用在哪裡</th></tr></thead><tbody>
+<tr><td class="new">新增</td><td>Playwright <b class="pin none">8</b></td><td>測試畫面和速度。安裝前會先問你</td><td>全專案</td></tr>
+<tr><td>修改</td><td>FinMind <b class="pin back">2</b></td><td>從只抓測試資料，改成正式的資料來源</td><td>看盤</td></tr>
+</tbody></table>
+<h3>沿用的，由大到小</h3>
+<table><thead><tr><th>層級</th><th>整個專案都用</th><th>只有某些地方用</th></tr></thead><tbody>
+<tr><td>語言和執行環境</td><td>Python（後端）、TypeScript（網頁）</td><td></td></tr>
+<tr><td>資料庫和資料來源</td><td>PostgreSQL</td><td></td></tr>
+<tr><td>框架</td><td>FastAPI（後端）、React（網頁）</td><td></td></tr>
+<tr><td>功能套件</td><td>psycopg（連資料庫）</td><td>Lightweight Charts：只有有圖的畫面 <b class="pin">7</b></td></tr>
+<tr><td>開發工具</td><td>Vite（建置網頁）、pytest（測試後端）</td><td></td></tr>
+</tbody></table>
+<p class="off">這次不用：交易所的資料 <b class="pin back">3</b></p>
+
+<h2>五、還要留意的</h2><p>這裡是還沒有定案的事。</p>
+<div class="two">
+<section><h3>規格沒寫清楚，AI 先這樣做，不對再說</h3><dl>
+<dt>一次有很多天的資料有問題</dt><dd>只寫一句「有 N 天的資料有問題，先不顯示」，不逐天列。</dd>
+<dt>按「恢復預設」</dt><dd>只恢復均線的天數，開關不動。</dd></dl></section>
+<section><h3>還沒真的試過，寫程式以前要先試</h3><dl>
+<dt>除權息結果，當天幾點看得到</dt><dd>還看不到的時候，那天先不顯示漲跌。</dd>
+<dt>減資和變更面額那天的漲跌</dt><dd>來源給的不對，就要多查兩份紀錄。</dd></dl></section>
+</div>
+
+<script>
+/* 固定的程式：維持原樣 */
+// Lines are measured from the laid-out page. They are straight unless the two ends are far apart in height.
+const map = document.querySelector(".map"), WIDTH = 1300, PHONE = 640, RADIUS = 9, SLOPE = 18;
+function elbow(points) {
+  let d = `M${points[0]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+    const before = Math.hypot(b[0] - a[0], b[1] - a[1]), after = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(RADIUS, before / 2, after / 2);
+    if (r < 0.5) continue;
+    d += ` L${b[0] - (b[0] - a[0]) / before * r},${b[1] - (b[1] - a[1]) / before * r} Q${b} ${b[0] + (c[0] - b[0]) / after * r},${b[1] + (c[1] - b[1]) / after * r}`;
+  }
+  return d + ` L${points.at(-1)}`;
+}
+function wire() {
+  map.querySelector(":scope > svg.wires")?.remove();
+  const sides = map.querySelectorAll(".side"), room = map.parentElement.clientWidth - 48;
+  // A narrow window shrinks the whole picture, so the arrangement stays the same.
+  const scale = room < WIDTH && room >= PHONE ? room / WIDTH : 1;
+  map.style.zoom = scale;
+  for (const side of sides) for (const item of side.children) item.style.marginTop = "";
+  if (room < PHONE) return;
+  const frame = map.getBoundingClientRect(), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const middle = node => { const box = node.getBoundingClientRect(); return [(box.x + box.width / 2 - frame.x) / scale, (box.y + box.height / 2 - frame.y) / scale]; };
+  const source = note => map.querySelector(`[data-from="${note.dataset.to}"]`);
+  // Move each note beside the picture to the height of its number, so the line between them is straight.
+  for (const side of sides) for (const [i, item] of [...side.children].entries()) {
+    const note = item.querySelector("[data-to]"), drop = middle(source(note))[1] - middle(note)[1];
+    item.style.marginTop = `${Math.max(drop, i ? 14 : -13)}px`;
+  }
+  svg.setAttribute("class", "wires");
+  for (const note of map.querySelectorAll("[data-to]")) {
+    const from = middle(source(note)), to = middle(note);
+    const picture = note.closest(".around")?.querySelector(".picture").getBoundingClientRect();
+    const lane = picture ? (to[0] < from[0] ? (picture.left - frame.x) / scale - 22 : (picture.right - frame.x) / scale + 22) : (from[0] + to[0]) / 2;
+    const line = document.createElementNS(svg.namespaceURI, "path");
+    line.setAttribute("d", Math.abs(from[1] - to[1]) <= SLOPE ? `M${from} L${to}` : elbow([from, [lane, from[1]], [lane, to[1]], to]));
+    if (!note.classList.contains("back")) line.setAttribute("class", "web");
+    svg.append(line);
+  }
+  map.append(svg);
+}
+wire(); addEventListener("resize", wire); addEventListener("load", wire);
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+# /// script
+# requires-python = ">=3.10"
+# ///
+"""替寫 research.md 的 Phase 1 Step 3，檢查總表與內文、連結、填位符號，與技術草稿的每一條是否都有去處。"""
+import argparse
+import enum
+import re
+import sys
+import urllib.parse
+from pathlib import Path
+
+ROW = re.compile(r"^\| \[R(\d+)\]\(#([^)]+)\) \| (.+?) \| (.+?) \|\s*$", re.M)
+SECTION = re.compile(r"^## R(\d+)\. (.+)$", re.M)
+HEADING = re.compile(r"^#{1,6} (.+)$", re.M)
+FENCE = re.compile(r"^(`{3,})[^\n]*\n.*?^\1[ \t]*$", re.M | re.S)
+LINK = re.compile(r"\]\(([^)\s]+)\)")
+DRAFT_ITEM = re.compile(r"^- \*\*([TQ]-\d{3})\*\*", re.M)
+ITEM_RANGE = re.compile(r"([TQ])-(\d{3}) 到 \1-(\d{3})")
+PARTS = ("**Decision**", "**Rationale**", "**Alternatives considered**")
+DRAFT_SECTION = "## 技術草稿的核對"
+
+
+class ExitCode(enum.IntEnum):
+    OK = 0
+    FILE_UNREADABLE = 3
+    BAD_RESEARCH = 4
+
+
+def anchor(heading: str) -> str:
+    """The id Markdown viewers give a heading."""
+    return re.sub(r"[^\w\- ]", "", heading.strip()).lower().replace(" ", "-")
+
+
+def section_text(text: str, start: int) -> str:
+    """From one heading up to the next one of the same level."""
+    following = re.search(r"^## ", text[start + 1:], re.M)
+    return text[start:start + 1 + following.start()] if following else text[start:]
+
+
+def decision_problems(text: str) -> list[str]:
+    """The table and the body must list the same decisions, in order, each with its three parts."""
+    rows = {int(number): (target, title) for number, target, title, _ in ROW.findall(text)}
+    sections = {int(match.group(1)): match for match in SECTION.finditer(text)}
+    if not sections:
+        return ["沒有任何一個決定；標題的格式是「## R1. 要決定什麼」"]
+    found = []
+    if list(sections) != list(range(1, len(sections) + 1)):
+        found.append(f"決定的編號未從 1 起連號：{'、'.join(f'R{number}' for number in sections)}")
+    if list(rows) != list(sections):
+        found.append(f"總表的編號與內文不同：總表 {len(rows)} 個，內文 {len(sections)} 個")
+    for number, match in sections.items():
+        title = match.group(2).strip()
+        target, listed = rows.get(number, (None, None))
+        if listed is not None and listed != title:
+            found.append(f"R{number}: 總表寫「{listed}」，內文寫「{title}」")
+        if target is not None and target != anchor(f"R{number}. {title}"):
+            found.append(f"R{number}: 總表的連結對不到標題，應為 #{anchor(f'R{number}. {title}')}")
+        body = section_text(text, match.start())
+        found += [f"R{number}: 缺少 {part}" for part in PARTS if part not in body]
+    return found
+
+
+def link_problems(path: Path, text: str, written_later: set[str]) -> list[str]:
+    """Every link must open, except to files that a later step of the skill writes."""
+    found = []
+    for link in LINK.findall(FENCE.sub("", text)):
+        if re.match(r"^[a-z]+:", link):
+            continue
+        name, _, fragment = urllib.parse.unquote(link).partition("#")
+        target = path.parent / name if name else path
+        if not target.exists():
+            if target.name in written_later:
+                continue
+            found.append(f"{path.name}: 連結的目標不存在 {link}")
+        elif fragment and target.suffix == ".md":
+            if fragment not in {anchor(heading) for heading in HEADING.findall(target.read_text(encoding="utf-8"))}:
+                found.append(f"{path.name}: 連結的標題不存在 {link}")
+    return found
+
+
+def draft_problems(draft: str, text: str) -> list[str]:
+    """Every T and Q of the draft is either used here or said to belong elsewhere."""
+    start = text.find(DRAFT_SECTION)
+    if start < 0:
+        return [f"專案有技術草稿，research.md 缺少「{DRAFT_SECTION[3:]}」"]
+    listed = section_text(text, start)
+    handled = set(re.findall(r"[TQ]-\d{3}", listed))
+    for kind, first, last in ITEM_RANGE.findall(listed):
+        handled |= {f"{kind}-{number:03d}" for number in range(int(first), int(last) + 1)}
+    items = DRAFT_ITEM.findall(draft)
+    return [f"技術草稿的 {item} 沒有去處" for item in items if item not in handled]
+
+
+def main() -> ExitCode:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="結束碼：\n" + "\n".join(f"  {code.value} {code.name}" for code in ExitCode),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("research", type=Path, help="寫好的 research.md")
+    parser.add_argument("--techstack", type=Path, help="整個專案共用的 techstack.md；尚未建立時省略，連到它的連結就不檢查")
+    parser.add_argument("--draft", type=Path, help="專案既有的技術草稿")
+    parser.add_argument("--max-problems", type=int, default=30, help="最多列出幾個不符合的地方")
+    args = parser.parse_args()
+
+    texts = {}
+    for path in filter(None, (args.research, args.techstack, args.draft)):
+        try:
+            texts[path] = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            print(f"{path}: 讀不到檔案（{error}）", file=sys.stderr)
+            return ExitCode.FILE_UNREADABLE
+
+    # A project without techstack.md gets one only after the user has answered the questions.
+    written_later = {"research.html"} if args.techstack else {"research.html", "techstack.md"}
+    problems = decision_problems(texts[args.research])
+    for path in filter(None, (args.research, args.techstack)):
+        problems += [f"{path.name}: 留有填位符號 {mark}" for mark in re.findall(r"\{\{[^}]{0,20}", texts[path])]
+        problems += link_problems(path, texts[path], written_later)
+    if args.draft:
+        problems += draft_problems(texts[args.draft], texts[args.research])
+    for problem in problems[:args.max_problems]:
+        print(problem)
+    if len(problems) > args.max_problems:
+        print(f"另有 {len(problems) - args.max_problems} 個未列出；需要時用 --max-problems 調高")
+    return ExitCode.BAD_RESEARCH if problems else ExitCode.OK
+
+
+if __name__ == "__main__":
+    code = main()
+    if code != ExitCode.OK:
+        print(f"結束碼 {code.value} {code.name}", file=sys.stderr)
+    sys.exit(code)

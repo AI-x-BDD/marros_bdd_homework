@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{規格的名稱}}的 {{決定的數量}} 個決定</title>
+<style>
+/* 固定的樣式：維持原樣 */
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:#e8e8e8;font:17px/1.6 -apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif}
+main{max-width:1480px;margin:0 auto;padding:28px 24px 60px}
+a{color:#8ab8ff}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:22px;margin:40px 0 4px}
+h3{color:#9a9a9a;font-size:15px;font-weight:600;margin:16px 0 8px}
+p{margin:0 0 14px;color:#b8b8b8}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:10px;min-width:0}
+li div{min-width:0}
+li strong{display:block;line-height:26px}
+li span{color:#c2c2c2;font-size:16px;line-height:1.5;display:block}
+.pin{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#f2a65a;color:#1b1b1b;font-size:15px;line-height:1;font-weight:700;vertical-align:middle;position:relative;z-index:2}
+.pin.back{background:#8ab8ff}
+.pin.none{background:#9a9a9a}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:8px}
+.key span{display:flex;align-items:center;gap:8px}
+.map{position:relative}
+.map>svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.wires path{fill:none;stroke:#8ab8ff;stroke-width:1.75;opacity:.9}
+.wires path.web{stroke:#f2a65a}
+.screen{background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:4px 18px 20px;margin-bottom:16px}
+.group{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.strip{display:grid}
+.strip>*{min-width:0}
+.over{display:grid;gap:20px;padding:0 6px}
+.brace{border:2px solid #8ab8ff;border-bottom:0;border-radius:8px 8px 0 0;height:12px;margin:8px 6px 4px}
+.brace.web{border-color:#f2a65a}
+.value{background:#2e2e2e;padding:9px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:0 12px}
+.under{padding:12px 14px 0 12px;display:grid;gap:12px;align-content:start}
+.around{display:grid;grid-template-columns:230px minmax(0,1fr) 230px;gap:44px;align-items:start}
+.side.left li{flex-direction:row-reverse}
+.side.left li div{flex:1}
+.picture{position:relative}
+.picture>svg{display:block;width:100%}
+.picture>.pin{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #212121}
+.state{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);column-gap:80px;background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.cell{background:#2e2e2e;padding:12px 16px;display:flex;align-items:center;justify-content:center;min-height:76px}
+.aside{align-self:center;padding:8px 0}
+.aside li{align-items:center}
+.two{display:grid;gap:12px 22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+table{width:100%;border-collapse:collapse;background:#212121;border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 18px;border-bottom:1px solid #3a3a3a}
+th{color:#9a9a9a;font-weight:600;font-size:15px}
+td.new{color:#f2a65a;font-weight:600}
+.off{margin-top:12px}
+section{background:#212121;border:1px solid #3a3a3a;border-radius:10px;padding:4px 18px 16px}
+dl{margin:0}
+dt{font-weight:600;margin-top:10px}
+dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
+@media(max-width:687px){
+  .strip,.over,.around,.state,.two{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  .strip>*{grid-column:auto!important;grid-row:auto!important}
+  .brace{display:none}
+}
+</style>
+<style>
+/* 這一頁的畫面自己用到的樣式 */
+{{畫面自己用到的樣式，例：價格的字級與顏色；無時，連同這個 style 刪除}}
+</style>
+</head>
+<body>
+<main>
+<h1>{{規格的名稱}}的 {{決定的數量}} 個決定</h1>
+<p>這一頁給人看，理由和細節寫在同一個資料夾的 <a href="research.md">research.md</a>。數字是它的編號，{{其中一個編號}} 就是 R{{其中一個編號}}。同一個決定影響幾個地方，就貼幾次。{{畫面中的資料出自哪裡，例：圖是示意，價格是台積電 2026-12-18 的真實資料}}</p>
+<div class="key"><span><b class="pin back">{{後端決定的其中一個編號；無時刪除這個 span}}</b>後端決定，影響畫面這裡</span><span><b class="pin">{{網頁決定的其中一個編號；無時刪除這個 span}}</b>網頁自己決定</span><span><b class="pin none">{{不影響畫面的其中一個編號；無時刪除這個 span}}</b>畫面上看不到</span></div>
+
+<div class="map">
+<h2>一、{{平常的畫面叫什麼，例：看得到圖的時候；規格無畫面時，寫「資料怎麼流動」}}</h2>
+
+<!-- 一列東西：說明放在正下方，不用線。規格無畫面時，每一格是資料經過的一步。畫面中無這種區塊時，整個 div 刪除 -->
+<div class="screen"><h3>{{這一塊的名稱}}</h3>
+<div class="strip" style="grid-template-columns:{{每一格的寬度，例：1fr 1fr 2fr}}">
+<ul class="over" style="grid-column:{{括號框住的第一格}}/{{括號框住的最後一格的下一格}};grid-row:1;grid-template-columns:repeat({{括號上的說明有幾段}},minmax(0,1fr))">
+<li><b class="pin {{後端決定時寫 back；網頁決定時刪除}}">{{編號}}</b><div><strong>{{管好幾格的決定，在這裡做了什麼，幾個字；無這種決定時，連同下面的 brace 刪除}}</strong><span>{{說明，一到兩句}}</span></div></li>
+</ul>
+<div class="brace {{網頁決定時寫 web；後端決定時刪除}}" style="grid-column:{{括號框住的第一格}}/{{括號框住的最後一格的下一格}};grid-row:2"></div>
+<div class="value" style="grid-column:{{第幾格}};grid-row:3">{{畫面上看到的內容}}</div>
+<ul class="under" style="grid-column:{{第幾格}};grid-row:4">
+<li><b class="pin {{後端決定時寫 back；網頁決定時刪除}}">{{編號}}</b><div><strong>{{這個決定在這一格做了什麼，幾個字；這一格無決定時，整個 ul 刪除}}</strong><span>{{說明，一到兩句}}</span></div></li>
+</ul>
+</div></div>
+
+<!-- 一張圖：要解釋的東西在圖的裡面，說明放在左右兩側，由程式畫線。畫面中無這種區塊時，整個 div 刪除 -->
+<div class="screen"><h3>{{這一塊的名稱}}</h3>
+<div class="around"><ul class="side left">
+<li><b class="pin {{後端決定時寫 back；網頁決定時刪除}}" data-to="{{這條線的代號，整頁不重複，例：C10}}">{{編號}}</b><div><strong>{{這個決定在這裡做了什麼，幾個字；同一側依標號的高低由上往下排}}</strong><span>{{說明，一到兩句}}</span></div></li>
+</ul><div class="picture">{{圖，寫成 svg；括號也畫在 svg 中}}<b class="pin {{後端決定時寫 back；網頁決定時刪除}}" data-from="{{這條線的代號，與說明的 data-to 相同}}" style="left:{{橫向的百分比}}%;top:{{縱向的百分比}}%">{{編號}}</b></div><ul class="side">
+<li><b class="pin {{後端決定時寫 back；網頁決定時刪除}}" data-to="{{這條線的代號，整頁不重複，例：C10}}">{{編號}}</b><div><strong>{{這個決定在這裡做了什麼，幾個字；同一側依標號的高低由上往下排}}</strong><span>{{說明，一到兩句}}</span></div></li>
+</ul></div></div>
+
+<h2>二、有狀況的時候</h2><p>平常看不到，有狀況才會出現在畫面上。{{無這種畫面時，連同標題與下面的 state 刪除，後面的節次往前遞補}}</p>
+<!-- 一種狀況一個 state，一列一個決定：左邊是畫面，右邊是說明，由程式畫線 -->
+<div class="state">
+<div class="cell"><span class="group">{{畫面上看到的內容}}<b class="pin {{後端決定時寫 back；網頁決定時刪除}}" data-from="{{這條線的代號，整頁不重複，例：D4}}">{{編號}}</b></span></div>
+<ul class="aside"><li><b class="pin {{後端決定時寫 back；網頁決定時刪除}}" data-to="{{這條線的代號，與畫面的 data-from 相同}}">{{編號}}</b><div><strong>{{這個決定在這裡做了什麼，幾個字}}</strong><span>{{說明，一到兩句}}</span></div></li></ul>
+</div>
+</div>
+
+<h2>三、畫面上看不到的</h2><p>不影響你看到的東西。{{無這種決定時，連同標題與清單刪除，後面的節次往前遞補}}</p>
+<ul class="two">
+<li><b class="pin none">{{編號}}</b><div><strong>{{要決定什麼}}</strong><span>{{選了什麼，一到兩句}}</span></div></li>
+</ul>
+
+<h2>四、技術</h2>
+<h3>這次改了什麼</h3>
+<table><thead><tr><th>改動</th><th>技術</th><th>改了什麼</th><th>用在哪裡</th></tr></thead><tbody>
+<tr><td class="{{新增時寫 new；其他時刪除 class}}">{{新增、修改或刪除；本次無改變時，整張表換成一句「沒有新的技術。」}}</td><td>{{技術}} <b class="pin {{後端決定時寫 back；不影響畫面時寫 none}}">{{寫出理由的決定的編號}}</b></td><td>{{改了什麼；須安裝時，寫「安裝前會先問你」}}</td><td>{{全專案、某個模組，或某幾份規格}}</td></tr>
+</tbody></table>
+<h3>沿用的，由大到小</h3>
+<table><thead><tr><th>層級</th><th>整個專案都用</th><th>只有某些地方用</th></tr></thead><tbody>
+<tr><td>{{層級，與 techstack.md 相同；無沿用的技術時，連同上面的標題與整張表刪除}}</td><td>{{技術與用途}}</td><td>{{技術與用在哪裡；無時留空}}</td></tr>
+</tbody></table>
+<p class="off">這次不用：{{查證過而不採用的技術，每一項後面附上決定的標號；無時刪除此段}}</p>
+
+<h2>五、還要留意的</h2><p>這裡是還沒有定案的事。{{兩塊都無內容時，連同標題刪除}}</p>
+<div class="two">
+<section><h3>規格沒寫清楚，AI 先這樣做，不對再說</h3><dl>
+<dt>{{哪裡不清楚；無時刪除這個 section}}</dt><dd>{{先採用的做法}}</dd></dl></section>
+<section><h3>還沒真的試過，寫程式以前要先試</h3><dl>
+<dt>{{要試什麼；無時刪除這個 section}}</dt><dd>{{結果不同時，使用者會看到什麼}}</dd></dl></section>
+</div>
+
+<script>
+/* 固定的程式：維持原樣 */
+// Lines are measured from the laid-out page. They are straight unless the two ends are far apart in height.
+const map = document.querySelector(".map"), WIDTH = 1300, PHONE = 640, RADIUS = 9, SLOPE = 18;
+function elbow(points) {
+  let d = `M${points[0]}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [a, b, c] = [points[i - 1], points[i], points[i + 1]];
+    const before = Math.hypot(b[0] - a[0], b[1] - a[1]), after = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(RADIUS, before / 2, after / 2);
+    if (r < 0.5) continue;
+    d += ` L${b[0] - (b[0] - a[0]) / before * r},${b[1] - (b[1] - a[1]) / before * r} Q${b} ${b[0] + (c[0] - b[0]) / after * r},${b[1] + (c[1] - b[1]) / after * r}`;
+  }
+  return d + ` L${points.at(-1)}`;
+}
+function wire() {
+  map.querySelector(":scope > svg.wires")?.remove();
+  const sides = map.querySelectorAll(".side"), room = map.parentElement.clientWidth - 48;
+  // A narrow window shrinks the whole picture, so the arrangement stays the same.
+  const scale = room < WIDTH && room >= PHONE ? room / WIDTH : 1;
+  map.style.zoom = scale;
+  for (const side of sides) for (const item of side.children) item.style.marginTop = "";
+  if (room < PHONE) return;
+  const frame = map.getBoundingClientRect(), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const middle = node => { const box = node.getBoundingClientRect(); return [(box.x + box.width / 2 - frame.x) / scale, (box.y + box.height / 2 - frame.y) / scale]; };
+  const source = note => map.querySelector(`[data-from="${note.dataset.to}"]`);
+  // Move each note beside the picture to the height of its number, so the line between them is straight.
+  for (const side of sides) for (const [i, item] of [...side.children].entries()) {
+    const note = item.querySelector("[data-to]"), drop = middle(source(note))[1] - middle(note)[1];
+    item.style.marginTop = `${Math.max(drop, i ? 14 : -13)}px`;
+  }
+  svg.setAttribute("class", "wires");
+  for (const note of map.querySelectorAll("[data-to]")) {
+    const from = middle(source(note)), to = middle(note);
+    const picture = note.closest(".around")?.querySelector(".picture").getBoundingClientRect();
+    const lane = picture ? (to[0] < from[0] ? (picture.left - frame.x) / scale - 22 : (picture.right - frame.x) / scale + 22) : (from[0] + to[0]) / 2;
+    const line = document.createElementNS(svg.namespaceURI, "path");
+    line.setAttribute("d", Math.abs(from[1] - to[1]) <= SLOPE ? `M${from} L${to}` : elbow([from, [lane, from[1]], [lane, to[1]], to]));
+    if (!note.classList.contains("back")) line.setAttribute("class", "web");
+    svg.append(line);
+  }
+  map.append(svg);
+}
+wire(); addEventListener("resize", wire); addEventListener("load", wire);
+</script>
+</main>
+</body>
+</html>
