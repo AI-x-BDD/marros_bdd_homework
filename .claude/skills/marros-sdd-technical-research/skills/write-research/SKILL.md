@@ -48,7 +48,7 @@ description: 將決定清單寫成給代理讀取的 research.md，無要問使�
    - 檢查項目：
      - 決定清單的每一件事都寫進了 `research.md`。
      - 等使用者決定的事，在總表與內文都標出「⚠️ 等使用者決定」。
-     - 更新了 `techstack.md` 時，「這次技術改了什麼」的每一列都反映在其中。
+     - 更新了 `techstack.md` 時，「這次技術改了什麼」的每一列都反映在其中，等使用者決定的除外。
    - if：結束碼表示讀不到 `research.md`
      - then：回到 Phase 1 Step 1。
    - else if：結束碼表示讀不到 `techstack.md`，或 `techstack.md` 有不符合的
