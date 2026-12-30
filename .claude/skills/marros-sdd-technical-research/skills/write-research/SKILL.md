@@ -1,6 +1,6 @@
 ---
 name: write-research
-description: 將決定清單寫成給代理讀取的 research.md，無等使用者決定的問題時，並更新整個專案共用的 techstack.md。決定清單整理好或改動之後使用。
+description: 將決定清單寫成給代理讀取的 research.md，無要問使用者的問題時，並更新整個專案共用的 techstack.md。決定清單整理好或改動之後使用。
 ---
 
 # SOP
@@ -19,7 +19,7 @@ description: 將決定清單寫成給代理讀取的 research.md，無等使用�
    - if：該資料夾已有 `research.md`
      - then：依照骨架檔的結構改寫，既有決定的編號維持不變，新的決定接在最後。
 2. WRITE 將本次改變的技術寫入整個專案共用的 `techstack.md`。
-   - 前提：無等使用者決定的問題，而且本次改變了技術或專案尚無 `techstack.md`
+   - 前提：無要問使用者的問題，而且本次改變了技術或專案尚無 `techstack.md`
    - 目的：使之後每一份規格都沿用同一組技術
    - 輸入：
      - `research.md` 的「這次技術改了什麼」

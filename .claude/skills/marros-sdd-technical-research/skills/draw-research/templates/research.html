@@ -77,6 +77,8 @@ dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
 <div class="map">
 <h2>一、{{平常的畫面叫什麼，例：看得到圖的時候；規格無畫面時，寫「資料怎麼流動」}}</h2>
 
+<!-- 等使用者決定的事：每一段說明的標題，最前面加上「⚠️ 等你決定：」 -->
+
 <!-- 一列東西：說明放在正下方，不用線。規格無畫面時，每一格是資料經過的一步。畫面中無這種區塊時，整個 div 刪除 -->
 <div class="screen"><h3>{{這一塊的名稱}}</h3>
 <div class="strip" style="grid-template-columns:{{每一格的寬度，例：1fr 1fr 2fr}}">
@@ -122,8 +124,10 @@ dd{margin:0;color:#c2c2c2;font-size:16px;line-height:1.5}
 </tbody></table>
 <p class="off">這次不用：{{查證過而不採用的技術，每一項後面附上決定的標號；無時刪除此段}}</p>
 
-<h2>五、還要留意的</h2><p>這裡是還沒有定案的事。{{兩塊都無內容時，連同標題刪除}}</p>
+<h2>五、還要留意的</h2><p>這裡是還沒有定案的事。{{每一塊都無內容時，連同標題刪除}}</p>
 <div class="two">
+<section><h3>等你決定的</h3><dl>
+<dt>{{要決定什麼；無時刪除這個 section}}</dt><dd>{{一個選項與它的差別，建議的寫出「建議」；一個選項一個 dd}}</dd></dl></section>
 <section><h3>規格沒寫清楚，AI 先這樣做，不對再說</h3><dl>
 <dt>{{哪裡不清楚；無時刪除這個 section}}</dt><dd>{{先採用的做法}}</dd></dl></section>
 <section><h3>還沒真的試過，寫程式以前要先試</h3><dl>
