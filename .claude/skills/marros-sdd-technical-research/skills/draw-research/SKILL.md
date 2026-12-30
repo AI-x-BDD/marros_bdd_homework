@@ -28,7 +28,17 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
      - then：複製骨架檔，樣式與程式的部分維持原樣，只填寫其他部分。
    - else
      - then：只改寫決定有改動的那幾塊。
-2. DELEGATE 執行本 skill 的 [`scripts/check_page.py`](scripts/check_page.py)。
+2. DELEGATE 執行本 skill 的 [`scripts/renumber_decisions.py`](scripts/renumber_decisions.py)。
+   - 前提：本次執行之前尚無 `research.html`，也無 `techstack.md` 以外的檔案引用 `research.md` 的編號
+   - 目的：使編號由上到下遞增，並使引用編號的檔案一起改
+   - 輸入：
+     - `research.html`
+     - `research.md`
+     - `techstack.md`，以 `--techstack` 交付；尚無時省略
+   - 交回：
+     - 舊編號與新編號的對照
+     - 結束碼
+3. DELEGATE 執行本 skill 的 [`scripts/check_page.py`](scripts/check_page.py)。
    - 輸入：
      - `research.html`
      - `research.md`
@@ -37,18 +47,19 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
      - 不符合的地方
      - 整頁的圖片
      - 結束碼
-3. THINK 看著 Phase 2 Step 2 交回的圖片，逐條檢查 `research.html`。
+4. THINK 看著 Phase 2 Step 3 交回的圖片，逐條檢查 `research.html`。
    - 對照：
-     - Phase 2 Step 2 交回的不符合的地方與結束碼
+     - Phase 2 Step 2 交回的結束碼；未執行時省略
+     - Phase 2 Step 3 交回的不符合的地方與結束碼
      - `research.md`
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - 檢查項目：
      - 每一段說明的意思，都與 `research.md` 的決定相同。
      - 等使用者決定的事，每一段說明都標出「⚠️ 等你決定」，並在「等你決定的事項」列出選項。
      - 圖片中無重疊、被切掉或看不清楚的地方。
-   - if：結束碼表示讀不到檔案
+   - if：任一個結束碼表示讀不到檔案
      - then：回到 Phase 2 Step 1。
-   - else if：結束碼表示找不到瀏覽器，或瀏覽器執行失敗
+   - else if：Phase 2 Step 3 的結束碼表示找不到瀏覽器，或瀏覽器執行失敗
      - then：交回 `research.html`，並寫明線與文字未經檢查，到此結束。
    - else if：有不符合的
      - if：`research.md` 有寫錯的地方

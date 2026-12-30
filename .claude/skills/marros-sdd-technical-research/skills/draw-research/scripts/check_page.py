@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替畫 research.html 的 Phase 2 Step 2，檢查每個決定都出現、每條線都接得到，並以瀏覽器在幾種視窗寬度下檢查線與文字，再將整頁存成圖片。"""
+"""替畫 research.html 的 Phase 2 Step 3，檢查每個決定都出現、每條線都接得到，並以瀏覽器在幾種視窗寬度下檢查線與文字，再將整頁存成圖片。"""
 import argparse
 import enum
 import html
