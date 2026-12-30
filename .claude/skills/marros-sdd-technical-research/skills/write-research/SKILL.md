@@ -29,7 +29,7 @@ description: 將決定清單寫成給代理讀取的 research.md，無等使用�
    - 範例：本 skill 的 [`templates/techstack.example.md`](templates/techstack.example.md)
    - if：專案已有 `techstack.md`
      - then：只改動本次改變的那幾列。
-   - if：專案尚無 `techstack.md`
+   - else
      - then：複製骨架檔新增，將專案已經決定的技術全部列入。
 3. DELEGATE 執行本 skill 的 [`scripts/check_research.py`](scripts/check_research.py)。
    - 輸入：
@@ -50,7 +50,7 @@ description: 將決定清單寫成給代理讀取的 research.md，無等使用�
      - 更新了 `techstack.md` 時，「這次技術改了什麼」的每一列都反映在其中。
    - if：結束碼表示讀不到 `research.md`
      - then：回到 Phase 1 Step 1。
-   - if：前面以外、結束碼表示讀不到 `techstack.md`，或 `techstack.md` 有不符合的
+   - else if：結束碼表示讀不到 `techstack.md`，或 `techstack.md` 有不符合的
      - then：帶著那幾處回到 Phase 1 Step 2。
-   - if：前面以外、有不符合的
+   - else if：有不符合的
      - then：帶著那幾處回到 Phase 1 Step 1。

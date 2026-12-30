@@ -26,7 +26,7 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
    - 範例：本 skill 的 [`templates/research.example.html`](templates/research.example.html)
    - if：`research.html` 不存在
      - then：複製骨架檔，樣式與程式的部分維持原樣，只填寫其他部分。
-   - if：`research.html` 已經存在
+   - else
      - then：只改寫決定有改動的那幾塊。
 2. DELEGATE 執行本 skill 的 [`scripts/check_page.py`](scripts/check_page.py)。
    - 輸入：
@@ -47,13 +47,14 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
      - 圖片中無重疊、被切掉或看不清楚的地方。
    - if：結束碼表示讀不到檔案
      - then：回到 Phase 2 Step 1。
-   - if：前面以外、結束碼表示找不到瀏覽器，或瀏覽器執行失敗
+   - else if：結束碼表示找不到瀏覽器，或瀏覽器執行失敗
      - then：交回 `research.html`，並寫明線與文字未經檢查，到此結束。
-   - if：前面以外、`research.md` 有寫錯的地方
-     - then：將寫錯的地方交回給交辦它的 skill，到此結束。
-   - if：前面以外、有決定未出現或貼錯位置
-     - then：帶著那幾個決定回到 Phase 1 Step 1。
-   - if：前面以外、連線碰到文字、互相交叉，或說明擺放的方式不符合
-     - then：帶著那幾處回到 Phase 1 Step 2。
-   - if：前面以外、有不符合的
-     - then：回到 Phase 2 Step 1。
+   - else if：有不符合的
+     - if：`research.md` 有寫錯的地方
+       - then：將寫錯的地方交回給交辦它的 skill，到此結束。
+     - else if：有決定未出現或貼錯位置
+       - then：帶著那幾個決定回到 Phase 1 Step 1。
+     - else if：連線碰到文字、互相交叉，或說明擺放的方式不符合
+       - then：帶著那幾處回到 Phase 1 Step 2。
+     - else
+       - then：回到 Phase 2 Step 1。
