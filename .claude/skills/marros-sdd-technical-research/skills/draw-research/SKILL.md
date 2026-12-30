@@ -38,7 +38,15 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
    - 交回：
      - 舊編號與新編號的對照
      - 結束碼
-3. DELEGATE 執行本 skill 的 [`scripts/check_page.py`](scripts/check_page.py)。
+3. DELEGATE 執行本 skill 的 [`scripts/add_decision_bubbles.py`](scripts/add_decision_bubbles.py)。
+   - 目的：使使用者滑到或點到標號、說明時，以泡泡視窗讀到該決定在 `research.md` 的全文
+   - 輸入：
+     - `research.html`
+     - `research.md`
+   - 交回：
+     - 放入全文的決定
+     - 結束碼
+4. DELEGATE 執行本 skill 的 [`scripts/check_page.py`](scripts/check_page.py)。
    - 輸入：
      - `research.html`
      - `research.md`
@@ -47,10 +55,11 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
      - 不符合的地方
      - 整頁的圖片
      - 結束碼
-4. THINK 看著 Phase 2 Step 3 交回的圖片，逐條檢查 `research.html`。
+5. THINK 看著 Phase 2 Step 4 交回的圖片，逐條檢查 `research.html`。
    - 對照：
      - Phase 2 Step 2 交回的結束碼；未執行時省略
-     - Phase 2 Step 3 交回的不符合的地方與結束碼
+     - Phase 2 Step 3 交回的結束碼
+     - Phase 2 Step 4 交回的不符合的地方與結束碼
      - `research.md`
      - 本 skill [`rules/`](rules/) 與 [`templates/`](templates/) 底下的全部檔案
    - 檢查項目：
@@ -59,7 +68,7 @@ description: 將 research.md 的每個決定貼在它影響的畫面上，畫成
      - 圖片中無重疊、被切掉或看不清楚的地方。
    - if：任一個結束碼表示讀不到檔案
      - then：回到 Phase 2 Step 1。
-   - else if：Phase 2 Step 3 的結束碼表示找不到瀏覽器，或瀏覽器執行失敗
+   - else if：Phase 2 Step 4 的結束碼表示找不到瀏覽器，或瀏覽器執行失敗
      - then：交回 `research.html`，並寫明線與文字未經檢查，到此結束。
    - else if：有不符合的
      - if：`research.md` 有寫錯的地方

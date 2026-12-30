@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.10"
 # ///
-"""替畫 research.html 的 Phase 2 Step 3，檢查每個決定都出現、每條線都接得到，並以瀏覽器在幾種視窗寬度下檢查線與文字，再將整頁存成圖片。"""
+"""替畫 research.html 的 Phase 2 Step 4，檢查每個決定都出現、都有全文、每條線都接得到，並以瀏覽器在幾種視窗寬度下檢查線與文字，再將整頁存成圖片。"""
 import argparse
 import enum
 import html
@@ -17,6 +17,7 @@ DECISION = re.compile(r"^## R(\d+)\. ", re.M)
 PIN = re.compile(r'<b class="pin[^"]*"[^>]*>(\d+)</b>')
 NOTED_PIN = re.compile(r'<li>\s*<b class="pin[^"]*"[^>]*>(\d+)</b>')
 SCRIPT = re.compile(r"<script>.*?</script>", re.S)
+FULL_TEXT = re.compile(r'<template id="decision-(\d+)">.*?</template>', re.S)
 READER_LINK = re.compile(r"<a\b[^>]*>")  # opened by the reader, not loaded by the page
 EXTERNAL = re.compile(r"""(?:src|href)\s*=\s*["']https?:[^"']*|url\(\s*["']?https?:[^)"']*|@import[^;]*""")
 BROWSER_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge")
@@ -89,10 +90,13 @@ class ExitCode(enum.IntEnum):
 def content_problems(page: str, research: str) -> list[str]:
     """What the text alone shows: missing decisions, loose lines, leftovers and outside resources."""
     page = SCRIPT.sub("", page)
+    in_full = {int(number) for number in FULL_TEXT.findall(page)}
+    page = FULL_TEXT.sub("", page)
     decisions = {int(number) for number in DECISION.findall(research)}
     explained, shown = {int(n) for n in NOTED_PIN.findall(page)}, {int(n) for n in PIN.findall(page)}
     starts, ends = re.findall(r'data-from="([^"]+)"', page), re.findall(r'data-to="([^"]+)"', page)
     found = [f"R{number} 沒有出現在網頁的任何一段說明" for number in sorted(decisions - explained)]
+    found += [f"R{number} 沒有放入全文" for number in sorted(decisions - in_full)]
     found += [f"網頁有標號 {number}，research.md 沒有 R{number}" for number in sorted(shown - decisions)]
     found += [f"線的代號重複：{key}" for key in sorted({k for k in starts if starts.count(k) > 1} | {k for k in ends if ends.count(k) > 1})]
     found += [f"線只有一端：{key}" for key in sorted(set(starts) ^ set(ends))]
