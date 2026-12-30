@@ -4,6 +4,7 @@
 """替畫 research.html 的 Phase 2 Step 2，檢查每個決定都出現、每條線都接得到，並以瀏覽器在幾種視窗寬度下檢查線與文字，再將整頁存成圖片。"""
 import argparse
 import enum
+import html
 import json
 import re
 import shutil
@@ -16,6 +17,7 @@ DECISION = re.compile(r"^## R(\d+)\. ", re.M)
 PIN = re.compile(r'<b class="pin[^"]*"[^>]*>(\d+)</b>')
 NOTED_PIN = re.compile(r'<li>\s*<b class="pin[^"]*"[^>]*>(\d+)</b>')
 SCRIPT = re.compile(r"<script>.*?</script>", re.S)
+READER_LINK = re.compile(r"<a\b[^>]*>")  # opened by the reader, not loaded by the page
 EXTERNAL = re.compile(r"""(?:src|href)\s*=\s*["']https?:[^"']*|url\(\s*["']?https?:[^)"']*|@import[^;]*""")
 BROWSER_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge")
 BROWSER_PATHS = (
@@ -28,18 +30,23 @@ BROWSER_PATHS = (
 WIDTHS = (1920, 1440, 1280, 1000, 760)
 PICTURE_WIDTH = 1440
 TIMEOUT_SECONDS = 60
+NO_MAP = "缺少 class 是 map 的區塊，線畫不出來"
+
+# Goes in before the page's own script, which draws the lines: when it fails, there are no lines left to find fault with.
+WATCH = """<script>window.pageErrors = []; addEventListener("error", event => pageErrors.push(event.message));</script>"""
 
 # Runs inside the page: what a person would notice at a glance, measured.
 PROBE = """
 <script>
 addEventListener("load", () => setTimeout(() => {
-  const map = document.querySelector(".map"), zoom = +map.style.zoom || 1, frame = map.getBoundingClientRect(), found = [];
+  const map = document.querySelector(".map"), zoom = +map.style.zoom || 1, frame = map.getBoundingClientRect(), cut = text => [...text.trim()].slice(0, 16).join("");
+  const found = (window.pageErrors ?? []).map(message => `網頁的程式出錯：${message}`);
   const texts = [], walker = document.createTreeWalker(map, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const node = walker.currentNode;
     if (!node.data.trim() || node.parentElement.closest(".pin, script, style")) continue;
     const range = document.createRange(); range.selectNodeContents(node);
-    for (const box of range.getClientRects()) texts.push([node.data.trim().slice(0, 16), box]);
+    for (const box of range.getClientRects()) texts.push([cut(node.data), box]);
   }
   const notes = [...map.querySelectorAll("[data-to]")].map(note => note.dataset.to);
   const lines = [...map.querySelectorAll(".wires path")].map((path, i) => {
@@ -47,6 +54,10 @@ addEventListener("load", () => setTimeout(() => {
     for (let at = 0; at <= length; at += 2) { const p = path.getPointAtLength(at); points.push([p.x * zoom + frame.x, p.y * zoom + frame.y]); }
     return [notes[i] ?? i, points];
   });
+  if (lines.length !== notes.length) found.push(`要有 ${notes.length} 條線，只畫出 ${lines.length} 條`);
+  for (const item of map.querySelectorAll(".side > li, .aside > li"))
+    if (!item.querySelector("[data-to]")) found.push(`說明沒有接線「${cut(item.querySelector("strong")?.textContent ?? item.textContent)}」`);
+  for (const pin of map.querySelectorAll(".picture > .pin:not([data-from])")) found.push(`圖上的標號 ${pin.textContent} 沒有接線`);
   for (const [name, points] of lines)
     for (const [text, box] of texts)
       if (points.some(([x, y]) => x > box.left - 3 && x < box.right + 3 && y > box.top + 2 && y < box.bottom - 2)) found.push(`線 ${name} 碰到文字「${text}」`);
@@ -58,7 +69,7 @@ addEventListener("load", () => setTimeout(() => {
     for (const [text, b] of texts) if (a.left < b.right - 2 && a.right > b.left + 2 && a.top < b.bottom - 2 && a.bottom > b.top + 2) found.push(`標號 ${pin.textContent} 蓋住文字「${text}」`);
   }
   for (const node of document.querySelectorAll("main *"))
-    if (!node.closest("svg, script, style") && getComputedStyle(node).display !== "inline" && node.scrollWidth > node.clientWidth + 1 && node.clientWidth) found.push(`內容超出範圍「${node.textContent.trim().slice(0, 16)}」`);
+    if (!node.closest("svg, script, style") && getComputedStyle(node).display !== "inline" && node.scrollWidth > node.clientWidth + 1 && node.clientWidth) found.push(`內容超出範圍「${cut(node.textContent)}」`);
   const report = document.createElement("pre");
   report.id = "check-page"; report.textContent = JSON.stringify({ lines: lines.length, height: document.documentElement.scrollHeight, found: [...new Set(found)] });
   document.body.append(report);
@@ -86,7 +97,9 @@ def content_problems(page: str, research: str) -> list[str]:
     found += [f"線的代號重複：{key}" for key in sorted({k for k in starts if starts.count(k) > 1} | {k for k in ends if ends.count(k) > 1})]
     found += [f"線只有一端：{key}" for key in sorted(set(starts) ^ set(ends))]
     found += [f"留有填位符號 {mark}" for mark in re.findall(r"\{\{[^}]{0,20}", page)]
-    found += [f"從網路載入 {target}" for target in EXTERNAL.findall(page)]
+    found += [f"從網路載入 {target}" for target in EXTERNAL.findall(READER_LINK.sub("", page))]
+    if not re.search(r'class="map"', page):
+        found.append(NO_MAP)
     return found
 
 
@@ -105,7 +118,7 @@ def run_browser(browser: str, folder: Path, size: tuple[int, int], *options: str
 def measure(browser: str, folder: Path, width: int) -> dict | None:
     """The probe's report at one window width; None when the page never finished."""
     match = re.search(r'<pre id="check-page">(.*?)</pre>', run_browser(browser, folder, (width, 2000), "--dump-dom"), re.S)
-    return json.loads(match.group(1).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")) if match else None
+    return json.loads(html.unescape(match.group(1))) if match else None
 
 
 def main() -> ExitCode:
@@ -132,10 +145,11 @@ def main() -> ExitCode:
     if browser is None:
         print("這台電腦找不到 Chrome、Edge 或 Chromium，線與文字未檢查", file=sys.stderr)
         failure = ExitCode.BROWSER_NOT_FOUND
-    elif not any(problem.startswith("線只有一端") for problem in problems):  # the page's script needs both ends
+    elif not any(problem == NO_MAP or problem.startswith("線只有一端") for problem in problems):  # the page's script needs them
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as name:
             folder = Path(name)
-            (folder / "page.html").write_text(page.replace("</body>", PROBE + "</body>"), encoding="utf-8")
+            probed = re.sub(r"<head[^>]*>", lambda head: head.group(0) + WATCH, page, count=1)
+            (folder / "page.html").write_text(probed.replace("</body>", PROBE + "</body>") if "</body>" in page else probed + PROBE, encoding="utf-8")
             try:
                 reports = {width: measure(browser, folder, width) for width in WIDTHS}
                 if None in reports.values():
@@ -144,6 +158,7 @@ def main() -> ExitCode:
                     problems += [f"視窗寬 {width}：{problem}" for problem in report["found"]]
                 (folder / "page.html").write_text(page, encoding="utf-8")
                 args.picture.parent.mkdir(parents=True, exist_ok=True)
+                args.picture.unlink(missing_ok=True)  # a picture left from an earlier run must not pass for this one
                 run_browser(browser, folder, (PICTURE_WIDTH, reports[PICTURE_WIDTH]["height"]), f"--screenshot={args.picture.resolve()}")
                 if not args.picture.is_file():
                     raise RuntimeError("圖片沒有存下來")

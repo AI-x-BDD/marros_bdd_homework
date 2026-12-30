@@ -39,15 +39,17 @@ def section_text(text: str, start: int) -> str:
 
 def decision_problems(text: str) -> list[str]:
     """The table and the body must list the same decisions, in order, each with its three parts."""
+    listed_numbers = [int(number) for number, *_ in ROW.findall(text)]
+    numbers = [int(match.group(1)) for match in SECTION.finditer(text)]
     rows = {int(number): (target, title) for number, target, title, _ in ROW.findall(text)}
     sections = {int(match.group(1)): match for match in SECTION.finditer(text)}
     if not sections:
         return ["沒有任何一個決定；標題的格式是「## R1. 要決定什麼」"]
     found = []
-    if list(sections) != list(range(1, len(sections) + 1)):
-        found.append(f"決定的編號未從 1 起連號：{'、'.join(f'R{number}' for number in sections)}")
-    if list(rows) != list(sections):
-        found.append(f"總表的編號與內文不同：總表 {len(rows)} 個，內文 {len(sections)} 個")
+    if numbers != list(range(1, len(numbers) + 1)):
+        found.append(f"決定的編號未從 1 起連號：{'、'.join(f'R{number}' for number in numbers)}")
+    if listed_numbers != numbers:
+        found.append(f"總表的編號與內文不同：總表是 {'、'.join(f'R{number}' for number in listed_numbers)}，內文是 {'、'.join(f'R{number}' for number in numbers)}")
     for number, match in sections.items():
         title = match.group(2).strip()
         target, listed = rows.get(number, (None, None))
@@ -88,6 +90,8 @@ def draft_problems(draft: str, text: str) -> list[str]:
     for kind, first, last in ITEM_RANGE.findall(listed):
         handled |= {f"{kind}-{number:03d}" for number in range(int(first), int(last) + 1)}
     items = DRAFT_ITEM.findall(draft)
+    if not items:
+        return ["技術草稿中找不到「- **T-001**」這種編號，無法核對"]
     return [f"技術草稿的 {item} 沒有去處" for item in items if item not in handled]
 
 
