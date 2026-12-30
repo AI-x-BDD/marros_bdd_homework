@@ -3,7 +3,7 @@
 ## 1. Skills · `SKILL`
 
 <details open>
-<summary>32 項 — ✅ 23 · 📋 7 · ⏳ 1 · ⏸️ 1</summary>
+<summary>35 項 — ✅ 24 · 📋 9 · ⏳ 1 · ⏸️ 1</summary>
 
 - ⏸️ **SKILL-1** design-class-diagram 的 SOLID 待精修：`rules/類別職責與關係.md` 目前只寫了 S（每個類別只有一個改變的理由）和 D（依賴介面），O、L、I 和高內聚、低耦合還沒寫成可檢查的規則 · 觸發：下次要用類別圖設計功能時
 - 📋 **SKILL-2** 實測驗證所有 skill，含類別圖畫法 Rule 2 的 stereotype 去留、不互相點名的 skill 在 `.claude`、`.agents` 兩邊是否都會被觸發，以及 skill-engineering 的建立、優化兩個入口各走一次 · 觸發：交作業之前
@@ -36,6 +36,9 @@
 - ✅ **SKILL-29** marros-sdd-specify 的規格寫法變精簡：每條需求分成「必須」與「不可」兩組，沒有可做可不做的；AI 的假設列在規格最後一節的一張表，正文不加括號，使用者同意一條就刪一條。使用者提到的技術只在技術草稿記摘要和提醒，不在寫規格時討論。公式和規定寫進整個專案共用的領域草稿，每一條標明確認過了沒有。用虛構的洗衣機預約試跑過兩次，交誼廳登記和羽球社借球拍各試跑過一次
 - ✅ **SKILL-30** 用 SKILL-29 的寫法改寫 `stock-watch/specs/` 的規格，一份一份改：只換寫法，情境和要求一條都不少，逐條對照
 - ✅ **SKILL-31** skill-engineering 加上依賴的宣告：會用到外面另一支 skill 時，在 `SKILL.md` 最上面用 `compatibility` 寫明，動手之前先確認它在，不在就停下來說清楚缺哪一支、放哪裡、從哪裡取得（使用者，2026-12-28）。用到卻沒寫明的，由檢查引用的腳本報錯。拿掉 clarify 試跑過兩支：寫規格、改一群 skill 都會停下來，用不到它的畫流程圖照常執行
-- ✅ **SKILL-32** 做自己的技術研究 skill「marros-sdd-technical-research」：規格寫好以後，查證每一種做法做不做得到，寫成 `research.md` 給 AI，畫成 `research.html` 給使用者看，並更新整個專案共用的一份 `techstack.md`。從使用者認可的「日 K 線圖」成品反推。用「查價線」和虛構的社區包裹登記各試跑過一次，照結果改了規則；改完只重現過卡住的地方，沒有整個重跑
+- ✅ **SKILL-32** 做自己的技術研究 skill「marros-sdd-technical-research」：規格寫好以後，查證每一種做法做不做得到，寫成 `research.md` 給 AI，畫成 `research.html` 給使用者看，並更新整個專案共用的一份 `techstack.md`。從使用者認可的「日 K 線圖」成品反推。試跑過四份規格：看盤的「查價線」和「技術指標」，虛構的社區包裹登記和沒有畫面的食材比價。先提問再繼續、使用者說先不決定、畫圖時發現寫錯退回去改，都實際走過
+- ✅ **SKILL-33** skill-engineering 的分支改用 `if`、`else if`、`else`，可以往內再分一層，不再每一條都寫「前面以外」（使用者，2026-12-30）。流程圖認得新舊兩種寫法；它自己的流程和 marros-sdd-technical-research 已經改完，用程式比對過，結果和順序都沒有改變
+- 📋 **SKILL-34** 其他 skill 的分支還是「前面以外」的舊寫法：clarify、double-diamond-principle、git-conventional-commit、git-squash-before-push、marros-sdd-specify、trunk-based-development · 觸發：下次改到其中一支 skill 時
+- 📋 **SKILL-35** 做抽領域規則的 skill（使用者，2026-12-30）：公式和市場的規定一個主題一份，一直留著，附上標準答案，網頁、後端和以後的 app 都照它檢驗。現在的 `stock-watch/specs/領域草稿.md` 是比對過就刪掉，做的時候一起決定兩者怎麼接 · 觸發：marros-sdd-technical-research 合回 `main` 時
 
 </details>
